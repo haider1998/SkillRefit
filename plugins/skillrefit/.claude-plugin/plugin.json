@@ -1,0 +1,8 @@
+{
+  "name": "skillrefit",
+  "version": "0.1.0-alpha.1",
+  "description": "Learn scoped project preferences from repeated corrections and preserve them across skill updates.",
+  "author": {"name": "haider1998"},
+  "homepage": "https://github.com/haider1998/SkillRefit",
+  "license": "Apache-2.0"
+}

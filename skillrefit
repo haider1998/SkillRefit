@@ -1,0 +1,14 @@
+#!/bin/sh
+# Project-local controls. Works from any project without installing a package.
+set -eu
+plugin=$(CDPATH='' cd -P "$(dirname "$0")/plugins/skillrefit" && pwd)
+control="$plugin/scripts/control.py"
+if [ "${1:-}" = start ]; then
+    shift
+    # Refresh installed plugin versions once before a new CLI session.
+    if ! claude plugin list --json | python3 -I -S "$control" inventory >/dev/null; then
+        echo "SkillRefit: inventory unavailable. Check evaluations before relying on them." >&2
+    fi
+    exec claude --plugin-dir "$plugin" "$@"
+fi
+exec python3 -I -S "$control" "$@"

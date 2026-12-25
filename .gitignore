@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.db*
+*.jsonl
+*.log
+.env*
+.venv/
+.claude/
+.DS_Store
+.local/
+results/
+market-validation.md
+claude-code-strategy.md
+docs/strategy/
