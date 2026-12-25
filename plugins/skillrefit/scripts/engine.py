@@ -58,50 +58,94 @@ def prompt(store, session, sid, event):
             r"(please )?(use (the )?(compact )?datagrid|make (it|this) (more )?compact)[.!]?", text.strip(), re.I):
         eligible, wants, cmd = classify(text + " for the admin table")
     session["admin"] = bool(eligible & UI)
-    session.update(turn=token, skills=[], sent=[], wants=sorted(wants), verified={})
+    session.update(turn=token, skills=[], routes=[], sent=[], wants=sorted(wants), verified={})
+    session.pop("pattern_sent", None)
+    session.pop("draft", None)
     if cmd:
         session["skills"].append(digest(cmd.split(":")[0]))
-    if store.get("mode") == "observe" and not wants:
-        return
-    if not eligible and not wants:
+    if not eligible and not wants and not store.get("adaptive"):
         return
     pm = manager(store.root) if (eligible | wants) & PM else ""
     if pm and pm in wants:
         # An explicit manifest is independent project evidence for this fact.
         session["verified"][pm] = sid
+    facts = []
+    if store.get("adaptive"):
+        import adaptive
+        if adaptive.prepare(session, text):
+            if cmd:
+                session["routes"].append(digest(cmd))
+            recall(store, session, facts, digest(cmd) if cmd else None)
     if store.get("mode") == "observe":
         return
-    facts = []
     for name in sorted(eligible - wants):
-        row = store.rule(name)
-        if not row or row["state"] not in LIVE:
+        if name == "brief" and session.get("pattern_sent"):
             continue
-        if name in PM and pm != name:
-            if pm:
-                store.change(name, "held", "package manager changed", row["source"])
-            continue
-        if name in UI and row["source"] == "learned" and not store.get("example"):
-            continue
-        model = session.get("model", "")
-        if model:
-            check = store.sql("SELECT verdict FROM checks WHERE name=? AND config=?",
-                              (name, config(store, model, name))).fetchone()
-            if check and check[0] in ("redundant", "harmful"):
-                continue
-        if row["state"] == "trial" and row["uses"] >= 5:
-            store.change(name, "held", "trial missing verification")
-            continue
-        if row["source"] == "learned" and row["uses"] >= 30:
-            store.change(name, "held", "needs revalidation")
-            continue
-        facts.append(FACTS[name])
-        session["sent"].append(name)
-        for skill in session["skills"]:
-            link(store, name, skill)
-        store.sql("UPDATE rules SET uses=uses+1 WHERE name=?", (name,))
+        if len(" ".join(facts + [FACTS[name]])) <= 300:
+            deliver(store, session, name, FACTS[name], facts, pm)
+    return context(store, event, facts)
+
+
+def context(store, event, facts):
     if facts:
-        return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
-                                      "additionalContext": " ".join(facts)}}
+        content = " ".join(facts)
+        store.metric("reminders")
+        store.metric("context_bytes", len(content.encode()))
+        return {"hookSpecificOutput": {"hookEventName": event["hook_event_name"],
+                                      "additionalContext": content}}
+
+
+def recall(store, session, facts, route):
+    if store.get("mode") == "observe" or not store.get("adaptive"):
+        return
+    import adaptive
+    pair = adaptive.match(store, session, route)
+    if pair and pair[1] and deliver(store, session, *pair, facts):
+        session["pattern_sent"] = pair[0]
+        store.metric("adaptive_reminders")
+
+
+def deliver(store, session, name, fact, facts, pm=""):
+    row = store.rule(name)
+    if not row or row["state"] not in LIVE:
+        return False
+    if name in PM and pm != name:
+        if pm:
+            store.change(name, "held", "package manager changed", row["source"])
+        return False
+    if name in UI and row["source"] == "learned" and not store.get("example"):
+        return False
+    model = session.get("model", "")
+    if model:
+        check = store.sql("SELECT verdict FROM checks WHERE name=? AND config=?",
+                          (name, config(store, model, name))).fetchone()
+        if check and check[0] in ("redundant", "harmful"):
+            return False
+    if row["state"] == "trial" and row["uses"] >= 5:
+        store.change(name, "held", "trial missing verification")
+        return False
+    if row["source"] == "learned" and row["uses"] >= 30:
+        store.change(name, "held", "needs revalidation")
+        return False
+    facts.append(fact)
+    session["sent"].append(name)
+    for skill in session["skills"]:
+        link(store, name, skill)
+    store.sql("UPDATE rules SET uses=uses+1 WHERE name=?", (name,))
+    return True
+
+
+def register_skill(store, session, skill):
+    if SKILL.fullmatch(skill) and not skill.startswith("skillrefit:"):
+        route = digest(skill.lower())
+        routes = session.setdefault("routes", [])
+        if route not in routes and len(routes) < 12:
+            routes.append(route)
+        ref = digest(skill.split(":")[0].lower())
+        if ref not in session["skills"] and len(session["skills"]) < 12:
+            session["skills"].append(ref)
+            for name in session["sent"]:
+                link(store, name, ref)
 
 
 def tool(store, session, sid, event):
@@ -112,12 +156,7 @@ def tool(store, session, sid, event):
         return
     if tool_name == "Skill" and not failed:
         skill = data.get("skill", "")
-        if SKILL.fullmatch(skill) and not skill.startswith("skillrefit:"):
-            ref = digest(skill.split(":")[0])
-            if ref not in session["skills"] and len(session["skills"]) < 12:
-                session["skills"].append(ref)
-                for name in session["sent"]:
-                    link(store, name, ref)
+        register_skill(store, session, skill)
     elif tool_name in ("Edit", "Write") and not failed and store.get("example"):
         names = (set(session["wants"]) | set(session["sent"])) & UI
         if not names:
@@ -173,18 +212,45 @@ def process(store, event):
         if not store.sql("INSERT OR IGNORE INTO seen VALUES(?,?)", (unique, store.now)).rowcount:
             return
     output = None
+    store.metric("events")
     if kind in ("SessionStart", "PostModelSwitch"):
-        model = event.get("model") or event.get("new_model")
-        session = {"model": digest(model) if model else ""}
+        model = event.get("to_model") or event.get("model") or event.get("new_model")
+        session = {"model": digest(model) if model else "", "native": session.get("native", [])}
+        if kind == "SessionStart" and store.get("native_index"):
+            import adaptive
+            session["native"] = adaptive.native_matches(store)
     elif kind == "UserPromptSubmit":
         output = prompt(store, session, sid, event)
+    elif kind in ("PreToolUse", "UserPromptExpansion") and session.get("turn"):
+        skill = (event.get("command_name", "") if kind == "UserPromptExpansion"
+                 else event.get("tool_input", {}).get("skill", ""))
+        if SKILL.fullmatch(skill) and not skill.startswith("skillrefit:"):
+            facts = []
+            recall(store, session, facts, digest(skill.lower()))
+            output = context(store, event, facts)
+            if kind == "UserPromptExpansion":
+                register_skill(store, session, skill)
     elif kind in ("PostToolUse", "PostToolUseFailure"):
+        duration = event.get("duration_ms")
+        if type(duration) is int and 0 <= duration <= 86400000:
+            store.metric("timed_tools")
+            store.metric("tool_ms", duration)
+        store.metric("tool_ok" if kind == "PostToolUse" else "tool_failed")
+        if kind == "PostToolUse" and store.get("adaptive") and event.get("tool_name") in ("Edit", "Write"):
+            import adaptive
+            adaptive.observe_edit(store, session, event)
         tool(store, session, sid, event)
+    elif kind == "StopFailure":
+        store.metric("failed_turns")
+        session = {"model": session.get("model", ""), "native": session.get("native", [])}
     elif kind == "Stop" and session.get("turn"):
         if store.get("brief_check") and ("brief" in session["wants"] or "brief" in session["sent"]):
             reply = event.get("last_assistant_message")
             if isinstance(reply, str) and 0 < len(reply.strip()) <= 400 and len(reply.splitlines()) <= 3:
                 session["verified"]["brief"] = sid
+        if store.get("adaptive") and not event.get("stop_hook_active"):
+            import adaptive
+            adaptive.record(store, session, sid, event.get("last_assistant_message"))
         finish(store, session, sid)
     else:
         return

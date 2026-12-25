@@ -73,6 +73,11 @@ class Store:
             raise ValueError("Unsupported database version")
         self.sql("BEGIN IMMEDIATE")
 
+    def metric(self, key, increment=1):
+        self.sql("""INSERT INTO meta(k,v) VALUES(?,?)
+                    ON CONFLICT(k) DO UPDATE SET v=CAST(v AS INTEGER)+excluded.v""",
+                 ("metric:" + key, increment))
+
     def get(self, k, default=""):
         row = self.sql("SELECT v FROM meta WHERE k=?", (k,)).fetchone()
         return row[0] if row else default
@@ -111,6 +116,7 @@ class Store:
                         (name, kind)).fetchone()[0]
 
     def forget(self, name):
+        self.sql("DELETE FROM meta WHERE k=?", ("shape:" + name,))
         for table in ("history", "rules", "checks", "links", "evidence"):
             self.sql(f"DELETE FROM {table} WHERE name=?", (name,))
         self.sql("DELETE FROM sessions")
@@ -121,4 +127,8 @@ class Store:
             self.sql(f"DELETE FROM {table} WHERE ts < ?", (self.now - days * 86400,))
         self.sql("DELETE FROM seen WHERE rowid NOT IN (SELECT rowid FROM seen ORDER BY rowid DESC LIMIT 5000)")
         self.sql("DELETE FROM history WHERE id NOT IN (SELECT id FROM history ORDER BY id DESC LIMIT 500)")
+        for row in self.sql("""SELECT name FROM rules WHERE state='candidate'
+                               AND name LIKE 'pattern-%'
+                               AND NOT EXISTS (SELECT 1 FROM evidence WHERE evidence.name=rules.name)""").fetchall():
+            self.forget(row[0])
         self.set("cleaned", str(self.now))

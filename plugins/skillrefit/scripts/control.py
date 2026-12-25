@@ -9,6 +9,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from engine import config
+from adaptive import definitions, render
 from signals import FACTS, PM, UI, ui_result, manager
 from store import digest, locate, Store
 
@@ -20,16 +21,20 @@ def parse():
     sub = p.add_subparsers(dest="action", required=True)
     enable = sub.add_parser("enable", help="opt in the current project")
     enable.add_argument("--mode", choices=MODES, default="auto")
+    enable.add_argument("--adaptive", action="store_true",
+                        help="learn project conventions, storing corroborated labels and identifiers locally")
+    enable.add_argument("--native-index", type=Path,
+                        help="read this project's MEMORY.md at session start to skip duplicate output reminders")
     enable.add_argument("--learn-brief", action="store_true",
                         help="allow learning short-report preferences using final reply length")
     enable.add_argument("--example", type=Path, help="approved compact admin DataGrid TSX/JSX file")
     sub.add_parser("example", help="register an approved admin component").add_argument("path", type=Path)
     sub.add_parser("mode").add_argument("mode", choices=MODES)
-    for cmd in ("pause", "resume", "disable", "status", "export", "inventory"):
+    for cmd in ("pause", "resume", "disable", "status", "export", "inventory", "stats"):
         sub.add_parser(cmd)
     for cmd in ("why", "approve", "undo", "forget", "evaluate", "restore"):
         c = sub.add_parser(cmd)
-        c.add_argument("rule", choices=sorted(FACTS))
+        c.add_argument("rule", help="built-in name or pattern ID from status")
         if cmd == "evaluate":
             c.add_argument("--model", required=True, help="exact observed model identifier")
     return p.parse_args()
@@ -52,12 +57,13 @@ def register_example(s, path):
 
 def report(s, only=None):
     items = []
+    patterns = definitions(s)
     for row in s.sql("SELECT * FROM rules ORDER BY name"):
         name = row["name"]
         if only and only != name:
             continue
         item = dict(row)
-        item.update(fact=FACTS[name], support=s.count(name, "support"),
+        item.update(fact=render(patterns[name]) if name in patterns else FACTS[name], support=s.count(name, "support"),
                     verified=s.count(name, "pass"),
                     linked_plugins=s.sql("SELECT count(*) FROM links WHERE name=?", (name,)).fetchone()[0],
                     evaluations=[r[0] for r in s.sql("SELECT verdict FROM checks WHERE name=?", (name,))])
@@ -66,7 +72,8 @@ def report(s, only=None):
                 "SELECT reason,ts FROM history WHERE name=? ORDER BY id DESC LIMIT 10", (name,))]
         items.append(item)
     repairs = {r[0]: r[1] for r in s.sql("SELECT kind,count(*) FROM recovery GROUP BY kind")}
-    return dict(enabled=bool(s.get("mode")), paused=bool(s.get("paused")), mode=s.get("mode"),
+    return dict(adaptive=bool(s.get("adaptive")), native_index=bool(s.get("native_index")),
+                enabled=bool(s.get("mode")), paused=bool(s.get("paused")), mode=s.get("mode"),
                 ui_example=bool(s.get("example")), learn_brief=bool(s.get("brief_check")), rules=items, possible_repairs=repairs)
 
 
@@ -138,9 +145,20 @@ def control(a):
         raise ValueError("Run enable first, or switch to the registered project root")
     s = Store(*target, create=action == "enable")
     with s.db:
+        if hasattr(a, "rule") and a.rule not in FACTS and a.rule not in definitions(s):
+            raise ValueError("Unknown preference. Check status for IDs.")
+        if action == "stats":
+            return {r[0][7:]: int(r[1]) for r in s.sql("SELECT k,v FROM meta WHERE k GLOB 'metric:*'")}
         if action == "enable":
             if target[0] in (Path.home().resolve(), Path("/")):
                 raise ValueError("Choose a project folder, not your home or filesystem root")
+            index = a.native_index.absolute() if a.native_index else None
+            if index and (not a.adaptive or index.name != "MEMORY.md" or index.resolve() != index
+                          or (index.exists() and not index.is_file())):
+                raise ValueError("Use --adaptive and a direct path to the project's MEMORY.md")
+            s.sql("DELETE FROM sessions")
+            s.set("native_index", str(index or ""))
+            s.set("adaptive", "on" if a.adaptive else "")
             s.set("brief_check", "on" if a.learn_brief else "")
             if a.example:
                 register_example(s, a.example)

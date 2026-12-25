@@ -31,19 +31,67 @@
             "timeout": 2
           }
         ],
-        "matcher": "Skill|Edit|Write|Bash"
-      }
-    ],
-    "PostToolUseFailure": [
+        "matcher": "Skill|Edit|Write"
+      },
       {
+        "matcher": "Bash",
         "hooks": [
           {
             "type": "command",
             "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
-            "timeout": 2
+            "timeout": 2,
+            "if": "Bash(npm test)"
+          },
+          {
+            "type": "command",
+            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
+            "timeout": 2,
+            "if": "Bash(pnpm test)"
+          },
+          {
+            "type": "command",
+            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
+            "timeout": 2,
+            "if": "Bash(pytest)"
+          },
+          {
+            "type": "command",
+            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
+            "timeout": 2,
+            "if": "Bash(python3 -m unittest)"
           }
-        ],
-        "matcher": "Bash"
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
+            "timeout": 2,
+            "if": "Bash(npm test)"
+          },
+          {
+            "type": "command",
+            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
+            "timeout": 2,
+            "if": "Bash(pnpm test)"
+          },
+          {
+            "type": "command",
+            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
+            "timeout": 2,
+            "if": "Bash(pytest)"
+          },
+          {
+            "type": "command",
+            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
+            "timeout": 2,
+            "if": "Bash(python3 -m unittest)"
+          }
+        ]
       }
     ],
     "Stop": [
@@ -55,6 +103,51 @@
             "timeout": 2
           }
         ]
+      }
+    ],
+    "UserPromptExpansion": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "PostModelSwitch": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
+            "timeout": 2
+          }
+        ],
+        "matcher": "Skill"
       }
     ]
   }

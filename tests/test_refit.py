@@ -13,7 +13,7 @@ CORRECTION = "Please use compact DataGrid for admin tables"
 TASK = "Build an admin table"
 
 
-class Refit(unittest.TestCase):
+class RefitFixture:
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -63,6 +63,8 @@ class Refit(unittest.TestCase):
     def rule(self, name="compact"):
         return self.cli("why", name)["rules"][0]
 
+
+class Refit(RefitFixture, unittest.TestCase):
     def test_auto_trial_and_verified_followups(self):
         self.learn()
         self.assertEqual(self.rule()["state"], "trial")

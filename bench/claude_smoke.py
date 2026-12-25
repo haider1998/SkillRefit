@@ -22,13 +22,16 @@ class Messages(BaseHTTPRequestHandler):
         request = json.loads(payload or b"{}")
         if "messages" in request:
             self.server.matches.append(FACT in json.dumps(request["messages"]))
+            if hasattr(self.server, "requests"):
+                self.server.requests.append(request["messages"])
+        reply = getattr(self.server, "reply", "OK")
         message = dict(id="msg_fixture", type="message", role="assistant", model="claude-sonnet-4-5",
                        content=[], stop_reason=None, stop_sequence=None,
                        usage=dict(input_tokens=1, output_tokens=1))
         events = [
             dict(type="message_start", message=message),
             dict(type="content_block_start", index=0, content_block=dict(type="text", text="")),
-            dict(type="content_block_delta", index=0, delta=dict(type="text_delta", text="OK")),
+            dict(type="content_block_delta", index=0, delta=dict(type="text_delta", text=reply)),
             dict(type="content_block_stop", index=0),
             dict(type="message_delta", delta=dict(stop_reason="end_turn", stop_sequence=None),
                  usage=dict(output_tokens=1)),
@@ -40,7 +43,7 @@ class Messages(BaseHTTPRequestHandler):
             data = "".join("event: %s\ndata: %s\n\n" % (e["type"], json.dumps(e)) for e in events)
         else:
             self.send_header("Content-Type", "application/json")
-            data = json.dumps({**message, "content": [dict(type="text", text="OK")], "stop_reason": "end_turn"})
+            data = json.dumps({**message, "content": [dict(type="text", text=reply)], "stop_reason": "end_turn"})
         self.end_headers()
         self.wfile.write(data.encode())
 

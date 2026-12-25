@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="#b2fa50">
+ <path id="bar" d="M1 12 20 1l19 11-6 3.5-13-7.4-13 7.4Z"/>
+ <use href="#bar" y="11"/><use href="#bar" y="22"/>
+</svg>
