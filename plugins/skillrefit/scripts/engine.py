@@ -340,6 +340,9 @@ def process(store, event):
                 from recovery import success
                 success(store, session, event)
         if kind == "PostToolUse" and store.get("adaptive") and event.get("tool_name") in ("Edit", "Write"):
+            if event["tool_name"] == "Edit" and session.get("sent"):
+                from recovery import refresh_location
+                refresh_location(store, session, event)
             import adaptive
             adaptive.observe_edit(store, session, event)
         if kind == "PostToolUse" and store.get("adaptive") and event.get("tool_name") == "AskUserQuestion":

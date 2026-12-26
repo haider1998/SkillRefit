@@ -1,6 +1,24 @@
 # SkillRefit 0.4 alpha results
 
-## Do public skills get the right information sooner?
+## Claude Code auto memory vs SkillRefit
+
+**4 of 4 follow-ups had the right context before a memory lookup.** The previous build reached 3 of 4. Native memory reached 4 of 4 after reading the linked note.
+
+| Five paired runs | Native | Previous build | Updated build |
+|---|---:|---:|---:|
+| Meeting format before lookup | 0/10 | 10/10 | 10/10 |
+| Checkout path before lookup | 0/10 | 5/10 | 10/10 |
+| Reminders on exceptions | 0/10 | 0/10 | 0/10 |
+| Median wall time for four follow-ups | 1.06 s | 2.87 s | 2.49 s |
+| Median extra time over paired native run | — | 1.86 s | 1.63 s |
+
+The median overhead fell **12%**. Three of five pairs improved. Each skill activation now uses one hook instead of two. A verified edit refreshes the saved file identity after Claude replaces the file. Unobserved replacements still suspend the hint.
+
+The [160 session measurements](../bench/popular-atomic.csv) cover five repeats of the same tasks on macOS with Claude Code 2.1.352. Each pair alternated build order. We subtracted the native wall time within each run before taking the median overhead. Timings varied with machine load.
+
+Both builds used scripted decisions and identical linked notes. Every follow-up read its note. The updated build added 580 bytes across four post-activation message snapshots. Live token, cost and task savings remain unmeasured.
+
+## Earlier public skill replay
 
 **Sometimes. Savings remain unproven.** We ran two identical 16-session replays on macOS with Claude Code 2.1.352 and SkillRefit 0.4.0-alpha.1. Both used Anthropic's [internal-comms and frontend-design](https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills) and native auto memory. The CLI, hooks and file operations were real. A local responder supplied the decisions and answers. [Per-session measurements](../bench/popular-scripted.csv) exclude transcripts.
 

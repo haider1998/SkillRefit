@@ -148,6 +148,29 @@ def failure(store, session, event):
         return hint
 
 
+def refresh_location(store, session, event):
+    """Follow a verified atomic save only for the exact path suggested this turn."""
+    routes = session.get("observed_routes", [])
+    if len(routes) != 1 or event.get("is_interrupt") or not store.get("remember_paths"):
+        return
+    prefix = lesson_id(routes[0], "path") + "-"
+    name = next((n for n in session.get("sent", []) if n.startswith(prefix)), None)
+    if not name:
+        return
+    data = event["tool_input"]
+    path = target(store, data)
+    current = location(store, path) if path else None
+    saved = json.loads(store.get("location:" + name, "{}"))
+    if not current or saved.get("path") != current["path"] or saved.get("identity") == current["identity"]:
+        return
+    content = read_small(store.root, path)
+    old, new = data.get("old_string"), data.get("new_string")
+    if content and old and new and old != new and new in content and old not in content:
+        saved["identity"] = current["identity"]
+        store.set("location:" + name, json.dumps(saved))
+        store.metric("location_refreshes")
+
+
 def success(store, session, event):
     previous = session.pop("retry", {})
     if not previous or event.get("is_interrupt") or not 0 <= store.now - previous["ts"] <= 300:

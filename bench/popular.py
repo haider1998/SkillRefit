@@ -136,6 +136,7 @@ def session(work, env, fixture, server, kind, i, arm, retry, seen):
         args.extend(["--max-budget-usd", "0.08"])
     start = time.perf_counter()
     proc = subprocess.run([*args, "-p", prompt], env=env, cwd=work, capture_output=True,
+                          stdin=subprocess.DEVNULL,
                           text=True, encoding="utf-8", timeout=120)
     wall = round((time.perf_counter() - start) * 1000)
     events = [json.loads(line) for line in proc.stdout.splitlines() if line.strip()]

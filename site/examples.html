@@ -34,8 +34,8 @@
 <main class="guide wrap">
 <small>Practical guide</small>
 <h1>Four Claude Code skill examples <em>you can try.</em></h1>
-<p>SkillRefit is a local Claude Code plugin that adds short, project-specific reminders. These examples show when a reminder helps, when it should stay out, and how to test the decision.</p>
-<p>Each example links to a relevant public skill from Anthropic. They illustrate where you could use these preferences. The offline tests run SkillRefit hooks with synthetic data, without invoking those skills or a live model. The sample outputs are illustrative.</p>
+<p>Try four ways Claude Code can reuse a project preference.</p>
+<p>The offline demo uses sample replies. <a href="./#results">See the public skill benchmark →</a></p>
 <ol>
 <li><a href="#habits">Organize meeting notes</a></li>
 <li><a href="#skills">Keep expense columns in order</a></li>
@@ -50,9 +50,9 @@ python3 bench/scenarios.py</code></pre>
 <p>For a real project, follow the <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md">launcher setup</a>. Enable <code>--adaptive</code> for the first two examples. The host must provide final replies to Stop hooks. Adaptive mode stores the learned labels locally, so use non-sensitive examples.</p>
 <h2 id="habits">1. How can I keep the same meeting recap headings?</h2>
 <p><strong>Before</strong> — “The launch is Friday. Maya will send invites.” You still have to pull out the action and owner before sharing it.</p>
-<p>For a team update like those covered by <a href="https://github.com/anthropics/skills/tree/main/skills/internal-comms">Anthropic’s internal-comms skill</a>, give this instruction in two sessions with different notes.</p>
+<p>For a team update with <a href="https://github.com/anthropics/skills/tree/main/skills/internal-comms">Anthropic’s internal-comms skill</a>, try this in two chats with different notes.</p>
 <blockquote>For meeting recaps use headings Decisions, Next Steps and Owners.</blockquote>
-<p><strong>After</strong> — Once both replies match the Markdown headings, ask “Draft our team meeting recap.” SkillRefit can remind Claude to use the three headings in order.</p>
+<p><strong>After</strong> — Ask “Draft our team meeting recap.” Claude gets a reminder of your headings.</p>
 <pre class="terminal">## Decisions
 Launch Friday.
 ## Next Steps

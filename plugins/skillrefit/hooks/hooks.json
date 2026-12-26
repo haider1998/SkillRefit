@@ -190,24 +190,6 @@
           }
         ]
       }
-    ],
-    "PreToolUse": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3",
-            "timeout": 2,
-            "args": [
-              "-I",
-              "-S",
-              "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
-            ],
-            "onFailure": "continue"
-          }
-        ],
-        "matcher": "Skill"
-      }
     ]
   }
 }

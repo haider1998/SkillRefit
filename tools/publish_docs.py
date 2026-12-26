@@ -11,13 +11,10 @@ from catalog import RAW, REPO, ROOT, SITE, URL, VERSION, recipes
 
 ROWS = list(recipes())
 TITLE = "Claude Code skill examples and prompts for SkillRefit"
-INTRO = ("Personalize the final reply when working with Anthropic’s public skills. "
-         "These examples use a local SkillRefit trial to remember your preferred headings, CSV columns or JSON keys.")
-HOW = ("Enable adaptive learning in a trusted project. For the ordinary learning path, use the teaching prompt in two separate sessions "
-       "with different source material. Ask for the sample format directly in the final reply. "
-       "Then ask the follow-up in a fresh session. Try the exception separately. For an ongoing preference, start the prompt with “From now on” to try learning from one matching reply.")
-LIMIT = ("The offline replay tests SkillRefit hooks using synthetic replies. It does not run Anthropic’s skills. "
-         "SkillRefit checks the reply structure, not the contents of a binary file. A reminder cannot guarantee a result.")
+INTRO = "Teach Claude Code your preferred headings, CSV columns or JSON keys."
+HOW = ("Enable adaptive learning. Give the same format request in two chats with different inputs. "
+       "For a permanent preference, start with “From now on” and check the first reply.")
+LIMIT = "The offline test checks reminders using sample replies. Claude chooses the final format."
 PAGE = URL + "skills.html"
 
 
@@ -96,7 +93,7 @@ def html():
 {cards('')}
 <h2>How do I teach a preference?</h2>
 <p>{HOW}</p>
-<p><a href="{REPO}/blob/main/docs/usage.md">Enable adaptive learning ↗</a> · <a href="{REPO}/blob/main/docs/skills.md">Markdown guide ↗</a> · <a href="{REPO}/blob/main/bench/skill_guides.py">Offline replay ↗</a></p>
+<p><a href="{REPO}/blob/main/docs/usage.md">Enable adaptive learning ↗</a> · <a href="./#results">Benchmark ↗</a> · <a href="{REPO}/blob/main/bench/skill_guides.py">Offline replay ↗</a></p>
 <img src="learning.svg" class="diagram-wide" width="960" height="304" alt="Two matching replies start a local trial. Plain text requests skip the reminder.">
 <p>{LIMIT}</p>
 """
@@ -156,6 +153,11 @@ def build():
 - [Meeting recaps, expenses, model changes and pnpm]({URL}examples.html)
 - [Short summaries]({URL}short-summaries.html)
 - [Project README]({RAW}README.md)
+
+## Claude Code auto memory comparison
+
+- In scripted follow-ups, SkillRefit supplied the right context before a linked note was read in 4 of 4 cases. Native memory supplied it in 0 of 4 before the read and 4 of 4 afterward.
+- The test covers meeting headings and a checkout file path. It measures context delivery.
 
 ## Evidence and limitations
 

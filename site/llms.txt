@@ -12,6 +12,11 @@
 - [Short summaries](https://haider1998.github.io/SkillRefit/short-summaries.html)
 - [Project README](https://raw.githubusercontent.com/haider1998/SkillRefit/main/README.md)
 
+## Claude Code auto memory comparison
+
+- In scripted follow-ups, SkillRefit supplied the right context before a linked note was read in 4 of 4 cases. Native memory supplied it in 0 of 4 before the read and 4 of 4 afterward.
+- The test covers meeting headings and a checkout file path. It measures context delivery.
+
 ## Evidence and limitations
 
 - [Test results and native memory comparison](https://raw.githubusercontent.com/haider1998/SkillRefit/main/docs/results.md) — context delivery only. Live answer quality remains unmeasured.

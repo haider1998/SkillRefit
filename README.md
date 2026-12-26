@@ -114,14 +114,15 @@ Replace `RULE` with an ID from `status`. For example, run `"$refit" why brief` o
 
 ## How does this work with Claude Code memory?
 
-Claude’s [auto memory](https://code.claude.com/docs/en/memory) can already include project guidance. SkillRefit adds a local record of which corrections repeated, when to suggest them and when to stop. An optional `--native-index` check skips some reminders already in your project’s MEMORY.md.
+**4 of 4 follow-ups got the right context before a lookup.** Native auto memory reached the same result after reading a linked note.
 
-| In a 48-session simulation | Native memory | With SkillRefit |
+| Scripted Claude Code test | Native memory | With SkillRefit |
 |---|---:|---:|
-| Preferences present in the first request when written inline | 4/4 | 4/4 |
-| Preferences present when the index only linked to notes | 0/4 | 4/4 |
+| Meeting headings before lookup | 0/2 | 2/2 |
+| Checkout path before lookup | 0/2 | 2/2 |
+| Reminders on exceptions | 0/2 | 0/2 |
 
-This measures **context delivery**. Claude can read linked notes later. The experiment used the real CLI with a simulated responder and cannot establish better answers. [Read the methodology and latency results →](docs/results.md)
+Five repeats gave the same counts. [See the timing, test design and raw results →](docs/results.md)
 
 ## How does learning stay under control?
 

@@ -80,6 +80,28 @@ class Context(RefitFixture, unittest.TestCase):
         self.assertFalse(self.cli("status")["rules"])
         self.assertFalse(self.recall("off"))
 
+    def test_verified_atomic_save(self):
+        path = self.repair()
+        self.prompt("Update guide.md", "edit")
+        self.assertIn("docs/guide.md", self.event("PostToolUse", "edit", tool_name="Skill",
+                                                  tool_input={"skill": "editor:revise"}))
+        replacement = path.with_suffix(".tmp")
+        replacement.write_text("final title")
+        replacement.replace(path)
+        self.event("PostToolUse", "edit", tool_name="Edit",
+                   tool_input=dict(file_path=str(path), old_string="new title", new_string="final title"))
+        self.event("Stop", "edit")
+        self.assertIn("docs/guide.md", self.recall())
+        self.assertEqual(self.cli("stats")["location_refreshes"], 1)
+
+    def test_unobserved_replacement(self):
+        path = self.repair()
+        replacement = path.with_suffix(".tmp")
+        replacement.write_text("different file")
+        replacement.replace(path)
+        self.assertFalse(self.recall())
+        self.assertEqual(self.cli("status")["rules"][0]["state"], "held")
+
     def test_stale_path(self):
         p = self.repair()
         p.rename(p.with_name("moved.md"))

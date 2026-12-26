@@ -275,3 +275,14 @@ pre{padding:26px 22px;line-height:1.8;font-size:clamp(13px,1.12vw,15px);margin:0
 .guide .library-grid span{font-size:15px}
 .guide .library-grid a:after{display:none}
 }
+
+.recall{margin:0;padding:clamp(18px,3vw,34px);border:1px solid var(--line);border-radius:18px;background:#101214;min-width:0}
+.recall figcaption{font-weight:600;font-size:19px;letter-spacing:-.4px}
+.recall div{display:flex;justify-content:space-between;margin:22px 0 8px;gap:10px}
+.recall strong{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--lime)}
+.recall meter{width:100%;height:14px;display:block;accent-color:var(--lime)}
+.recall meter::-webkit-meter-bar{background:#303439;border:0;border-radius:6px}
+.recall meter::-webkit-meter-optimum-value{background:var(--lime);border-radius:6px}
+.recall meter::-moz-meter-bar{background:var(--lime)}
+.recall p,.recall p:last-child{font-size:15px;margin-top:20px}
+#results .note{margin-top:18px}
