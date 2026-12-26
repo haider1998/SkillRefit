@@ -34,7 +34,7 @@
     "priceCurrency": "USD"
   },
   "@id": "https://haider1998.github.io/SkillRefit/#plugin",
-  "softwareVersion": "0.3.0-alpha.1",
+  "softwareVersion": "0.4.0-alpha.1",
   "isAccessibleForFree": true,
   "subjectOf": {
     "@type": "TechArticle",
@@ -227,11 +227,13 @@ python3 bench/scenarios.py</code></pre></div>
 <p class="note">Ready to use Claude Code? <a href="examples.html">Set up these examples →</a> · <a href="short-summaries.html">Short summaries →</a></p>
 </section>
 <section class="wrap faq"><small>Before you install</small><h2>Common questions</h2>
+<details><summary>Will a new Claude Code chat remember what worked?</summary><p>With <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#load-automatically-in-one-project">a project-local installation</a>, launch Claude normally. Relevant lessons can follow you into a new chat without loading the old conversation. You can also opt in to verified project-relative path reminders.</p></details>
+<details><summary>Does SkillRefit learn from my choices?</summary><p>It can learn a preferred output format when Claude offers a supported choice and the reply matches. For example, choose JSON for shipment receipts in two sessions and the next receipt can get a JSON reminder. You can still request CSV.</p></details>
 <details><summary>Do I have to ask twice?</summary><p>A clear ongoing preference like “From now on, use these headings for meeting recaps” can start a trial after one matching result. Ordinary requests usually need a second example for broader use. Adaptive mode recognizes some paraphrases, including “meeting minutes” and “meeting recap”.</p></details>
 <details><summary>Can a skill learn from a fix Claude made on its own?</summary><p>Yes, for supported recoveries. If one skill looks in the wrong folder and Claude then edits the same filename in the correct folder, SkillRefit can remind that skill to check the project tree in a fresh chat. A failed attempt alone teaches no lasting fix. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#learning-across-chats">See how it works ↗</a></p></details>
 <details><summary>What can it learn?</summary><p>The alpha recognizes specific English corrections for short summaries, npm or pnpm, and admin tables. Optional adaptive mode can also learn some repeated output formats and naming preferences. It cannot learn arbitrary workflows or rewrite installed skills.</p></details>
 <details><summary>Does SkillRefit change Claude or my installed skills?</summary><p>SkillRefit adds short reminders to Claude Code’s context. The underlying model and skill files stay unchanged. Claude can still ignore a reminder. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md">Read the alpha test results ↗</a></p></details>
-<details><summary>What stays on my machine?</summary><p>The learning engine processes hook events locally. It stores decisions, counters and opaque identifiers outside the repository. Adaptive mode also saves readable labels and code names locally. It has no telemetry or network client. Reminders enter Claude’s normal model context and can add tokens.</p></details>
+<details><summary>What stays on my machine?</summary><p>The learning engine processes hook events locally. It stores decisions, counters and opaque identifiers outside the repository. Adaptive mode also saves readable labels and code names locally. Optional path memory can save and suggest verified project-relative filenames. It has no telemetry or network client. Reminders enter Claude’s normal model context and can add tokens.</p></details>
 <details><summary>How do I turn it off?</summary><p>From your project, run the SkillRefit launcher with <code>pause</code> to suspend learning and reminders. Use <code>status</code> to review decisions or <code>undo brief</code> to suspend just the short-summary preference.</p></details>
 </section>
 </main>

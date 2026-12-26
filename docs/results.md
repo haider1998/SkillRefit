@@ -1,8 +1,23 @@
-# SkillRefit 0.3 alpha results
+# SkillRefit 0.4 alpha results
+
+## Does a normal new Claude chat use earlier learning?
+
+The [automatic loading test](../bench/autoload_smoke.py) installed SkillRefit in a disposable project at local scope on Claude Code 2.1.352 on macOS. Each CLI process started with session persistence disabled and no plugin directory flag. A local responder supplied synthetic replies and the SDK host supplied the two test selections. No paid model calls were involved.
+
+| Observation | Result |
+|---|---|
+| One explicit ongoing request followed by a matching response | A paraphrased request in a fresh process got the heading preference |
+| Explicit plain-text exception | No heading reminder |
+| Two JSON selections for shipment receipts, each with a matching final reply | A new shipping receipt request got the JSON preference |
+| Missing file, then verified edit at a corrected location with path memory enabled | A fresh process got `docs/sample.txt` when the same fixture skill ran. The initial request contained no file reminder |
+
+The [recovery test](../bench/retry_smoke.py) uses real local file operations and fixed tool decisions. The tests measure what reached the model request. They cannot estimate how often a live model will obey a hint, avoid a failure or use fewer tokens. Automatic loading and choice handling were verified with the CLI on macOS. Other platforms use offline hook tests.
+
+## Prior 0.3 alpha results
 
 ## Can the next chat use a fix?
 
-**Yes, for a verified file-location recovery.** The [real CLI smoke test](../bench/retry_smoke.py) uses Claude Code 2.1.352, a temporary local skill, synthetic tool decisions from a loopback server and a disposable text file. It disables session persistence and makes no paid model calls.
+**Yes, for a verified file-location recovery.** The original CLI smoke test used Claude Code 2.1.352, a temporary local skill, synthetic tool decisions from a loopback server and a disposable text file. It disables session persistence and makes no paid model calls.
 
 1. Two identical failed reads produced a single hint in the third request. The first two requests had none.
 2. In another process, the fixture skill tried the wrong folder, read the correct file and successfully edited it. The plugin recorded one skill-specific repair.

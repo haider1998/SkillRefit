@@ -26,7 +26,7 @@ def main():
             return subprocess.run(args, cwd=project, env=env, text=True, capture_output=True,
                                   timeout=40, check=True).stdout
         ctl = [sys.executable, "-I", "-S", PLUGIN / "scripts/control.py"]
-        run(*ctl, "enable", "--adaptive")
+        run(*ctl, "enable", "--adaptive", "--remember-paths")
         server.actions = [("Read", {"file_path": str(project / "missing.txt")})] * 2
         run("claude", "--plugin-dir", PLUGIN, "--setting-sources", "", "--strict-mcp-config",
                      "--tools", "Read", "--allowedTools", "Read(./missing.txt)", "--permission-mode", "dontAsk",
@@ -46,7 +46,8 @@ def main():
         skill = fixture / "skills/copyedit"
         skill.mkdir(parents=True)
         (skill / "SKILL.md").write_text("---\ndescription: Revise a synthetic title.\n---\nImprove the title.")
-        sample = project / "sample.txt"
+        sample = project / "docs/sample.txt"
+        sample.parent.mkdir()
         sample.write_text("old title")
         read = ("Read", {"file_path": str(sample)})
         edit = ("Edit", {"file_path": str(sample), "old_string": "old title", "new_string": "new title"})
@@ -57,8 +58,8 @@ def main():
             server.actions = actions
             run("claude", "--plugin-dir", PLUGIN, "--plugin-dir", fixture, "--setting-sources", "",
                 "--strict-mcp-config", "--tools", "Skill,Read,Edit", "--allowedTools",
-                "Skill(fixture:copyedit)", "Read(./sample.txt)", "Read(./wrong/sample.txt)", "Edit(./sample.txt)",
-                "--permission-mode", "dontAsk", "--no-session-persistence", "-p", "Check the title.")
+                "Skill(fixture:copyedit)", "Read(./docs/sample.txt)", "Read(./wrong/sample.txt)", "Edit(./docs/sample.txt)",
+                "--permission-mode", "dontAsk", "--no-session-persistence", "-p", "Check the title in sample.txt.")
             return [json.dumps(r) for r in server.requests]
 
         first = session([activate, ("Read", {"file_path": str(project / "wrong/sample.txt")}), read, edit])
@@ -68,9 +69,11 @@ def main():
             print(run(*ctl, "stats"), [r[-300:] for r in first])
             raise RuntimeError("No verified edit recovery")
         second = session([activate])
-        if len(second) < 2 or "different folder" in second[0] or "different folder" not in second[-1]:
+        if len(second) < 2 or "Previously verified project file for this skill" in second[0] or "Previously verified project file for this skill" not in second[-1]:
             raise RuntimeError("No scoped follow-up")
-        print("PASS New Claude process received recovery advice on skill invocation.")
+        if "docs/sample.txt" not in second[-1]:
+            raise RuntimeError("No verified relative path in the reminder")
+        print("PASS New Claude process received docs/sample.txt on skill invocation.")
 
 
 if __name__ == "__main__":

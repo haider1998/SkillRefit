@@ -1,6 +1,6 @@
 # SkillRefit
 
-> Open-source Claude Code plugin 0.3.0-alpha.1. Learns selected project preferences and verified fixes across chats. Reminders enter normal model context. No extra learning calls or edits to installed skills.
+> Open-source Claude Code plugin 0.4.0-alpha.1. Learns selected project preferences and verified fixes across chats. Reminders enter normal model context. No extra learning calls or edits to installed skills.
 
 ## Documentation
 

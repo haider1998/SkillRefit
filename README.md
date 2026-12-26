@@ -8,7 +8,7 @@
 
 <!-- sync:release -->
 
-**0.3.0-alpha.1** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · No extra learning calls
+**0.4.0-alpha.1** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · No extra learning calls
 
 <!-- /sync:release -->
 
@@ -34,7 +34,8 @@ On Windows, use `py -3 bench/demo.py`. The demo runs in a disposable project and
 |---|---|
 | “From now on, for meeting recaps use headings Decisions, Next Steps and Owners.” Claude returns those headings. | “Prepare meeting minutes.” can get the reminder after one verified request. |
 | You give a less explicit format request while using one skill. The reply matches. | The same skill on a matching topic can preview it. An ordinary request without a skill generally needs a second independent example for project-wide use. |
-| A skill looks in the wrong folder. Claude then edits the same filename in the correct folder. | The next invocation of that skill can get a reminder to check the project tree. Other skills stay quiet. |
+| A skill looks in the wrong folder. Claude then edits the same filename in the correct folder. | That skill can get a reminder to check the project tree. With optional path memory, it can get the verified relative location. |
+| You choose JSON twice for shipment receipts and the output matches. | A fresh receipt request can get a JSON reminder. An explicit CSV request takes priority. |
 | One test runner fails. Switching to the package manager declared in the project succeeds. | A later test request can get a package manager reminder. |
 
 Run `python3 bench/continuity.py` for the offline demo. These features use `--adaptive` in automatic mode. [How evidence, paraphrases and failures work](docs/usage.md#learning-across-chats)
@@ -62,6 +63,25 @@ The [prompt guide](docs/skills.md) pairs real Anthropic skills with sample tasks
 
 Start in the cloned SkillRefit folder with Python 3.11+ and the Claude Code CLI installed. Choose a project you trust.
 
+### Load automatically in this project
+
+Run once from the clone in a POSIX shell. Replace the example project path. This uses Claude Code’s local installation scope and requires a real `python3` executable on Claude’s PATH.
+
+```sh
+refit_root="$PWD"
+cd /path/to/your/project
+"$refit_root/skillrefit" enable --adaptive --learn-brief
+claude plugin marketplace add "$refit_root" --scope local
+claude plugin install skillrefit@skillrefit --scope local
+claude
+```
+
+Next time, just open `claude` in the same project. Lessons stay in the local store until a relevant prompt or skill calls for them. [Windows instructions, removal and optional path memory](docs/usage.md#load-automatically-in-one-project)
+
+### Or load for individual sessions
+
+Use this option if you prefer to avoid a persistent installation. Choose one loading method per session.
+
 **macOS, Linux and WSL**
 
 ```sh
@@ -80,7 +100,7 @@ py -3 $refit enable --adaptive --learn-brief
 py -3 $refit start
 ```
 
-Run `start` each time you want the plugin in a new Claude session. To keep new suggestions pending for manual review, add `--mode review` to the enable command.
+With the per-session option, run `start` each time you want the plugin. To keep new suggestions pending for manual review, add `--mode review` to the enable command.
 
 | After the launcher | What happens |
 |---|---|
