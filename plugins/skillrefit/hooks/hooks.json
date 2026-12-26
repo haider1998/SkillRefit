@@ -49,7 +49,7 @@
             "onFailure": "continue"
           }
         ],
-        "matcher": "Skill|Edit|Write"
+        "matcher": "^(Skill|Edit|Write|AskUserQuestion)$"
       },
       {
         "matcher": "Bash",

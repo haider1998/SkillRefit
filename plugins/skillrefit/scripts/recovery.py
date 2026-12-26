@@ -1,4 +1,4 @@
-"""Bounded failure feedback and verified skill-specific recovery. No commands, paths or error strings are persisted."""
+"""Bounded recovery. Only explicitly enabled projects may save relative locations."""
 import json
 import re
 
@@ -28,6 +28,53 @@ def target(store, data):
     scope = locate(path.parent)
     if scope and scope[0] == store.root:
         return path
+
+
+def location(store, path):
+    """Only ordinary project files. Keep paths out of the model unless explicitly enabled."""
+    if not store.get("remember_paths"):
+        return
+    relative = path.relative_to(store.root).as_posix()
+    if (len(relative) > 120 or len(relative.split("/")) > 8
+            or not all(re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,47}", part)
+                       for part in relative.split("/"))
+            or re.search(r"secret|token|password|credential|private|api.?key|\.pem|\.key|"
+                         r"node_modules|__pycache__|\.env|\d{6}|ignore|execute|bypass", relative, re.I)):
+        return
+    return {"path": relative, "identity": digest(str((path.stat().st_dev, path.stat().st_ino)))}
+
+
+def specific_hint(store, session, route):
+    """Bounded indexed lookup. Never search the repository or redirect a tool."""
+    if not store.get("remember_paths") or session.get("explicit_path"):
+        return
+    prefix = lesson_id(route, "path") + "-"
+    matches = []
+    for row in store.sql("SELECT name,source FROM rules WHERE name GLOB ? AND state IN ('trial','active')",
+                         (prefix + "*",)).fetchall():
+        name = row["name"]
+        saved = json.loads(store.get("location:" + name, "{}"))
+        if not saved:
+            continue
+        filename = saved["path"].split("/")[-1]
+        # A concrete filename is stronger than inferred topic overlap.
+        named = session.get("filenames", [])
+        score = len(set(saved["topics"]).intersection(session.get("topics", [])))
+        if named:
+            if digest(filename.lower()) not in named:
+                continue
+        elif score < 2:
+            continue
+        path = target(store, {"file_path": saved["path"]})
+        current = location(store, path) if path else None
+        if not current or current["identity"] != saved["identity"]:
+            store.change(name, "held", "file missing, replaced or outside project", row["source"])
+            store.sql("DELETE FROM meta WHERE k=?", ("location:" + name,))
+            continue
+        matches.append((name, f'Previously verified project file for this skill: "{current["path"]}". '
+                              'Confirm it is the intended target.'))
+    if len(matches) == 1:
+        return matches[0]
 
 
 TOOLS = {"Read", "Write", "Edit", "Skill", "Bash", "PowerShell"}
@@ -127,6 +174,8 @@ def success(store, session, event):
             if not old or not new or old == new or new not in content:
                 return
         session["edit_repair"] = [previous["route"], "path" if previous.get("missing") else "edit"]
+        if previous.get("missing"):
+            session["location"] = location(store, path)
         return
     pm = previous.get("alternative")
     # Only the immediate, matching successful test with independent manifest
@@ -141,9 +190,20 @@ def success(store, session, event):
 
 def record_edit(store, session, sid):
     route, kind = session.pop("edit_repair")
+    saved = session.pop("location", None)
     if session.get("observed_routes") != [route]:
         return
     name = lesson_id(route, kind)
+    if saved and kind == "path":
+        name += "-" + digest(saved["path"].split("/")[-1])[:16]
+        path = target(store, {"file_path": saved["path"]})
+        if not path or location(store, path) != saved:
+            return
+        prior = json.loads(store.get("location:" + name, "{}"))
+        if prior and prior["path"] != saved["path"]:
+            store.change(name, "held", "conflicting locations for the same filename")
+            store.sql("DELETE FROM meta WHERE k=?", ("location:" + name,))
+            return
     row = store.rule(name)
     if row and (row["state"] == "held" or row["source"] != "learned"):
         return
@@ -152,6 +212,9 @@ def record_edit(store, session, sid):
             return
         store.change(name, "candidate", "missing path followed by verified edit in another folder"
                      if kind == "path" else "failed edit followed by verified same-file recovery")
+    if saved:
+        saved["topics"] = session.get("topics", [])
+        store.set("location:" + name, json.dumps(saved))
     store.vote(name, "support", sid, sid)
     if store.get("mode") == "auto" and (not row or row["state"] == "candidate"):
         store.change(name, "trial", "skill-specific edit recovery")

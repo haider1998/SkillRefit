@@ -102,6 +102,11 @@ def prompt(store, session, sid, event):
     session.pop("retry", None)
     session.pop("repair", None)
     session.pop("edit_repair", None)
+    session.pop("location", None)
+    if store.get("remember_paths"):
+        session["explicit_path"] = "/" in text.lstrip("/") or "\\" in text
+        session["filenames"] = [digest(x.lower()) for x in re.findall(
+            r"\b[\w-]+(?:\.[\w-]+)+\b", text[:900])[:8]]
     session.pop("pattern_sent", None)
     session.pop("draft", None)
     if cmd:
@@ -149,14 +154,19 @@ def recall(store, session, facts, route):
 def recall_repair(store, session, facts, route, sid):
     if not store.get("adaptive") or store.get("mode") == "observe" or session.get("skip_repair"):
         return
-    from recovery import lesson_id, lesson_text
+    from recovery import lesson_id, lesson_text, specific_hint
+    specific = specific_hint(store, session, route)
+    if specific:
+        if try_repair(store, session, facts, *specific, sid):
+            store.metric("location_reminders")
+        return
     for kind in ("path", "edit"):
         name = lesson_id(route, kind)
-        if try_repair(store, session, facts, name, sid, lesson_text(name)):
+        if try_repair(store, session, facts, name, lesson_text(name), sid):
             return
 
 
-def try_repair(store, session, facts, name, sid, advice):
+def try_repair(store, session, facts, name, advice, sid):
     row = store.rule(name)
     if not row or row["state"] not in LIVE or name in session["sent"]:
         return
@@ -322,6 +332,7 @@ def process(store, event):
                 from recovery import failure
                 session.pop("repair", None)
                 session.pop("edit_repair", None)
+                session.pop("location", None)
                 hint = failure(store, session, event)
                 if hint:
                     output = context(store, event, [hint])
@@ -331,6 +342,9 @@ def process(store, event):
         if kind == "PostToolUse" and store.get("adaptive") and event.get("tool_name") in ("Edit", "Write"):
             import adaptive
             adaptive.observe_edit(store, session, event)
+        if kind == "PostToolUse" and store.get("adaptive") and event.get("tool_name") == "AskUserQuestion":
+            import adaptive
+            adaptive.observe_choice(session, event)
         tool(store, session, sid, event)
         if (kind == "PostToolUse" and event.get("tool_name") == "Skill" and session.get("turn")
                 and not event.get("is_interrupt") and session.get("observed_routes")):

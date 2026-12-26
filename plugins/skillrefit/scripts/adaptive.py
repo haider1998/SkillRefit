@@ -43,6 +43,10 @@ SWAP = re.compile(r"\b(?:use|prefer|switch to)\s+([A-Za-z][A-Za-z0-9_]+)\s+"
 FORMAT = re.compile(r"\b(json|csv|markdown|keys?|headings?|fields?|columns?|format|labels?|schema|table)\b", re.I)
 LIST = re.compile(r"\b[A-Za-z][\w ]{0,31},\s+(?:and\s+)?[A-Za-z]", re.I)
 KIND = re.compile(r"\b(json|csv|headings|table)\b", re.I)
+CHOICES = {"json": "JSON", "csv": "CSV", "markdown table": "table",
+           "markdown headings": "headings"}
+FORMAT_NAMES = {value: label if label.startswith("markdown") else value
+                for label, value in CHOICES.items()}
 
 
 def valid(label):
@@ -95,11 +99,50 @@ def result_shape(reply):
 
 def render(rule):
     labels = rule["labels"]
+    if rule["kind"] == "choice":
+        label = FORMAT_NAMES.get(labels[0])
+        return f"Preferred format for this task: {label}. Follow any explicit override." if label else ""
     if not all(map(valid, labels)):
         return ""
     if rule["kind"] == "symbol":
         return f'Project code convention: prefer identifier "{labels[0]}" over "{labels[1]}".'
     return f'Project output convention ({rule["kind"]}, in order): ' + json.dumps(labels) + "."
+
+
+def observe_choice(session, event):
+    """Accept one exact, offered output format. Never infer consent or keep free text."""
+    draft = session.get("draft")
+    if not draft or draft["explicit"] or session.get("pattern_sent") or draft.get("covered"):
+        return
+    if "choice" in draft:
+        draft["choice"] = None
+        return
+    draft["choice"] = None
+    data = event.get("tool_input", {})
+    result = event.get("tool_response")
+    if not isinstance(result, dict) or not isinstance(data, dict) or event.get("is_interrupt"):
+        return
+    questions = data.get("questions")
+    answers = result.get("answers")
+    if (not isinstance(questions, list) or len(questions) != 1 or not isinstance(questions[0], dict)
+            or not isinstance(answers, dict) or len(answers) != 1 or result.get("response")
+            or (data.get("answers") and data["answers"] != answers)):
+        return
+    item = questions[0]
+    question = item.get("question")
+    if (not isinstance(question, str) or item.get("multiSelect") or len(question) > 180
+            or not re.search(r"\b(?:format|layout)\b", question, re.I)
+            or re.search(r"\b(?:input|source|temporary|once|this time|only|today|sample)\b", question, re.I)
+            or BAD.search(question)):
+        return
+    options = item.get("options")
+    answer = answers.get(question)
+    if not isinstance(options, list) or not 2 <= len(options) <= 4 or not isinstance(answer, str):
+        return
+    labels = [option.get("label") for option in options if isinstance(option, dict)]
+    if len(labels) != len(options) or labels.count(answer) != 1:
+        return
+    draft["choice"] = CHOICES.get(answer.lower())
 
 
 def definitions(s):
@@ -255,13 +298,21 @@ def record(s, session, sid, reply):
             if draft.get("edited"):
                 session["verified"][sent] = draft["edited"]
             return
-        if shape == (rule["kind"], rule["labels"]):
+        if shape == (rule["kind"], rule["labels"]) or (
+                rule["kind"] == "choice" and shape and shape[0] == rule["labels"][0]):
             session["verified"][sent] = sid
         elif shape and s.rule(sent)["source"] == "learned":
             if s.vote(sent, "miss", sid, sid) >= 2:
                 s.change(sent, "held", "two mismatching structured outcomes")
         return
     if not draft["explicit"]:
+        choice = draft.get("choice")
+        if not choice or not shape or shape[0] != choice or len(draft["topics"]) < 2:
+            return
+        s.metric("verified_choices")
+        # Only the fixed format survives. Output keys need separate user evidence.
+        session["durable"] = False
+        save_pattern(s, session, sid, draft, catalog, "choice", [choice], draft["topics"])
         return
     if draft.get("edited"):
         kind, labels = "symbol", draft["swap"]
@@ -285,6 +336,10 @@ def record(s, session, sid, reply):
         return
     if draft.get("correction"):
         session["corrected"] = True
+    save_pattern(s, session, sid, draft, catalog, kind, labels, topics)
+
+
+def save_pattern(s, session, sid, draft, catalog, kind, labels, topics):
     plugins = session.get("observed_routes", [])
     if len(plugins) != 1:
         plugins = []

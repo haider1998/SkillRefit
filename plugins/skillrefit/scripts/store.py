@@ -124,6 +124,7 @@ class Store:
                         (name, kind)).fetchone()[0]
 
     def forget(self, name):
+        self.sql("DELETE FROM meta WHERE k=?", ("location:" + name,))
         self.sql("DELETE FROM meta WHERE k=?", ("shape:" + name,))
         for table in ("history", "rules", "checks", "links", "evidence"):
             self.sql(f"DELETE FROM {table} WHERE name=?", (name,))

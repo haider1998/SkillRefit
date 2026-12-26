@@ -24,6 +24,8 @@ def parse():
     enable.add_argument("--mode", choices=MODES, default="auto")
     enable.add_argument("--adaptive", action="store_true",
                         help="learn project conventions, storing corroborated labels and identifiers locally")
+    enable.add_argument("--remember-paths", action="store_true",
+                        help="store verified project-relative file locations and suggest them to matching skills")
     enable.add_argument("--native-index", type=Path,
                         help="read this project's MEMORY.md at session start to skip duplicate output reminders")
     enable.add_argument("--learn-brief", action="store_true",
@@ -64,6 +66,8 @@ def report(s, only=None):
         if only and only != name:
             continue
         item = dict(row)
+        if name.startswith("repair-path-") and s.get("location:" + name):
+            item["relative_path"] = json.loads(s.get("location:" + name))["path"]
         fact = lesson_text(name) if name.startswith("repair-") else (
             render(patterns[name]) if name in patterns else FACTS[name])
         item.update(fact=fact, support=s.count(name, "support"),
@@ -75,7 +79,8 @@ def report(s, only=None):
                 "SELECT reason,ts FROM history WHERE name=? ORDER BY id DESC LIMIT 10", (name,))]
         items.append(item)
     repairs = {r[0]: r[1] for r in s.sql("SELECT kind,count(*) FROM recovery GROUP BY kind")}
-    return dict(adaptive=bool(s.get("adaptive")), native_index=bool(s.get("native_index")),
+    return dict(adaptive=bool(s.get("adaptive")), remember_paths=bool(s.get("remember_paths")),
+                native_index=bool(s.get("native_index")),
                 enabled=bool(s.get("mode")), paused=bool(s.get("paused")), mode=s.get("mode"),
                 ui_example=bool(s.get("example")), learn_brief=bool(s.get("brief_check")), rules=items, possible_repairs=repairs)
 
@@ -160,6 +165,12 @@ def control(a):
                           or (index.exists() and not index.is_file())):
                 raise ValueError("Use --adaptive and a direct path to the project's MEMORY.md")
             s.sql("DELETE FROM sessions")
+            if a.remember_paths and not a.adaptive:
+                raise ValueError("--remember-paths requires --adaptive")
+            if not a.remember_paths:
+                for row in s.sql("SELECT k FROM meta WHERE k GLOB 'location:repair-path-*'").fetchall():
+                    s.forget(row[0].split(":", 1)[1])
+            s.set("remember_paths", "on" if a.remember_paths else "")
             s.set("native_index", str(index or ""))
             s.set("adaptive", "on" if a.adaptive else "")
             s.set("brief_check", "on" if a.learn_brief else "")
