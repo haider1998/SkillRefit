@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to keep Claude Code summaries short with SkillRefit</title>
+<meta name="description" content="Set a short final report preference for one Claude Code project, check what SkillRefit learned, ask for detailed explanations and undo the setting.">
+<link rel="canonical" href="https://haider1998.github.io/SkillRefit/short-summaries.html">
+<meta property="og:title" content="How to keep Claude Code summaries short with SkillRefit">
+<meta property="og:description" content="Set up short reports in one project and ask for details whenever you need them.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://haider1998.github.io/SkillRefit/short-summaries.html">
+<meta property="og:image" content="https://haider1998.github.io/SkillRefit/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="./"><img src="logo.svg" alt="" width="34" height="34">SkillRefit</a>
+<a class="btn github" href="./#demo">Try the demo ↗</a>
+</div></header>
+<main class="guide wrap">
+<small>Claude Code guide</small>
+<h1>How to keep Claude Code summaries <em>short.</em></h1>
+<p>For a routine fix, you might only want to know what changed and whether tests passed. SkillRefit can remind Claude Code to use up to three bullets in one project. You can still ask for a full explanation.</p>
+<p>To see the learning process without installing anything, <a href="./#demo">try the interactive demo</a>. To use the plugin, you’ll need macOS or Linux, Git, Python 3.11+ and the Claude Code CLI.</p>
+<h2>1. Choose a project</h2>
+<p>Clone SkillRefit once. Save the launcher path in your current shell, then replace the example path below with the root of a project you trust.</p>
+<pre class="terminal"><code>git clone https://github.com/haider1998/SkillRefit.git
+cd SkillRefit
+refit="$PWD/skillrefit"
+cd /path/to/your/project</code></pre>
+<h2>2. Choose how to set the preference</h2>
+<p><strong>Set it immediately.</strong> If you already know what you want, approve the preference directly. This also works when your host doesn’t expose Claude’s final message to the plugin.</p>
+<pre class="terminal"><code>"$refit" enable
+"$refit" approve brief
+"$refit" start</code></pre>
+<p><strong>Or let SkillRefit learn.</strong> Use these commands instead to let the local engine check reply length.</p>
+<pre class="terminal"><code>"$refit" enable --learn-brief
+"$refit" start</code></pre>
+<p>After a routine task, ask “Please keep the final summary brief.” Exit Claude and launch <code>"$refit" start</code> again for a second session. Repeat the request after another task. If the host shares both final replies and each fits within three lines and 400 characters, SkillRefit can start a trial.</p>
+<h2>3. Test a routine task and an exception</h2>
+<p>Start a fresh session with the launcher. Ask for a routine change such as “Fix the login button.” The plugin can add this reminder to Claude’s context.</p>
+<blockquote>The preferred completion report is brief, with up to three bullets.</blockquote>
+<p>In another fresh session, try “Explain the login fix in detail.” The plugin skips the reminder. Earlier messages may still affect a resumed conversation, and Claude decides how to respond.</p>
+<h2>4. Inspect or undo it</h2>
+<p>Exit Claude and run these commands in the same shell at the project root to see the decision and its supporting evidence.</p>
+<pre class="terminal"><code>"$refit" status
+"$refit" why brief</code></pre>
+<p>To stop just this reminder, run <code>"$refit" undo brief</code>. To remove the preference and its evidence, run <code>"$refit" forget brief</code>. With learning enabled, new evidence can teach it again.</p>
+<p><a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md">Read the full usage and privacy guide ↗</a></p>
+</main>
+<footer class="wrap"><a href="./" class="brand"><img src="logo.svg" alt="" width="26" height="26">SkillRefit</a><a href="https://github.com/haider1998/SkillRefit">GitHub ↗</a></footer>
+</body></html>

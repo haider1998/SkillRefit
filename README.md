@@ -1,5 +1,7 @@
 # SkillRefit · Self-improving AI skills for Claude Code
 
+[Website](https://haider1998.github.io/SkillRefit/) · [Interactive demo](https://haider1998.github.io/SkillRefit/#demo) · [Setup guide](docs/usage.md)
+
 **Stop repeating the same correction.** SkillRefit learns a small set of project preferences from repeated corrections and supplies short reminders when they apply. The public skills you installed stay untouched.
 
 **Experimental alpha** · Python 3.11+ · Local SQLite · No pip install · No extra model calls from the learning engine
@@ -9,10 +11,12 @@
 ```sh
 git clone https://github.com/haider1998/SkillRefit.git
 cd SkillRefit
-python3 bench/demo.py
+python3 bench/brief_demo.py
 ```
 
-The demo runs the actual hooks against synthetic events in a temporary project. It needs no Claude account.
+Ask twice for a short final summary in separate sessions. After two matching replies, a routine task gets a reminder to keep the report brief. Ask for a detailed explanation and the reminder stays out. The demo runs the real hooks against synthetic events in a temporary project. It needs no Claude account.
+
+For the separate admin table example, run `python3 bench/demo.py`.
 
 | What happens | What SkillRefit does |
 |---|---|
