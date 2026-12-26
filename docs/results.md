@@ -1,5 +1,55 @@
 # SkillRefit 0.4 alpha results
 
+## Do public skills get the right information sooner?
+
+**Sometimes. Savings remain unproven.** We ran two identical 16-session replays on macOS with Claude Code 2.1.352 and SkillRefit 0.4.0-alpha.1. Both used Anthropic's [internal-comms and frontend-design](https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills) and native auto memory. The CLI, hooks and file operations were real. A local responder supplied the decisions and answers. [Per-session measurements](../bench/popular-scripted.csv) exclude transcripts.
+
+| Evidence in each replay | Native | Native + SkillRefit |
+|---|---:|---:|
+| Three requested headings available before a note read | 0/2 | 2/2 |
+| Correct checkout path available before a note read | 0/2 | 1/2 |
+| Required details available after a note read | 4/4 | 4/4 |
+| Tested reminders on exception tasks | 0/2 | 0/2 |
+| Wall time for four follow-ups, replay 1 | 7.44 s | 20.32 s |
+| Wall time for four follow-ups, replay 2 | 6.18 s | 15.52 s |
+
+The format appeared on the initial request. The path appeared after skill activation on the first follow-up. In the instrumented second replay, the successful edit replaced the checkout file. The [identity check](../plugins/skillrefit/scripts/recovery.py) rejects a replaced file, so the next session lost the path hint. By the archive exception the hint was already absent, limiting what that control proves.
+
+Both replays ran on a heavily loaded machine. The plugin arm took longer with the same scripted actions. Across four post-activation request snapshots it also added 427 bytes of serialized message data in each replay. Bytes exclude system and tool definitions and cannot be converted directly to billable tokens. A live model would need to avoid enough work to outweigh this overhead. Repeated prompts, prevented failures, net time, tokens and dollar savings remain unknown.
+
+### Reproduce the paired pilot
+
+Run from the repository root with Python 3.11+, Claude Code and curl. The [runner](../bench/popular.py) downloads six pinned Markdown files from GitHub, verifies their SHA-256 digests, and installs them in a temporary plugin. Pass `--cache /path/to/skills` to use a verified local copy. No other upstream files run.
+
+```sh
+python3 bench/popular.py
+```
+
+The default uses a loopback responder and a dummy key. Each skill gets two isolated projects with separate home directories, plugin stores and auto memory. The native arm uses Claude Code alone with the public skill. The other adds SkillRefit with adaptive learning, path memory and index deduplication enabled. Each task launches a new process with conversation persistence disabled. The order alternates within pairs.
+
+- **Team update** · Teach three Markdown headings once. Ask for meeting minutes and a meeting recap with different people, colors and dates. Then request one plain-text line.
+- **Checkout** · Start with a failed read in the wrong directory and a successful edit in `ui/checkout.html`. Change the button label twice in separate sessions, then explicitly target `archive/checkout.html`. Reset the label in place before each task. This tests locating a file, not visual design.
+
+After teaching, the scripted run puts identical links and notes into native memory on both sides. It verifies a native index marker and the loaded skill body. On follow-ups it checks the messages after skill activation and again after a forced read of the linked note. Both sides receive the same tool decisions. The responder cannot choose to skip a lookup, infer a preference or avoid a mistake. Its usage numbers are discarded.
+
+### Paid outcome pilot
+
+Only run `python3 bench/popular.py --live` with an authorized, funded `ANTHROPIC_API_KEY`. This sends synthetic tasks and public skill content to Anthropic. Live mode starts with empty memory and leaves all tool choices, memory writing and retrieval to Claude. It requests Haiku at low effort. Check the resolved model, skill use, memory file counts and permission denials in the JSON lines. Missing skill use or absent native writes limit interpretation. A model that finds the checkout immediately has no recovery to learn.
+
+There are 16 initial calls plus up to eight corrections. Each CLI session requests a USD 0.08 [budget](https://code.claude.com/docs/en/cli-reference). The runner stops starting sessions at USD 1.90 reported cumulative cost. These are client estimates and a final request can overshoot. A session error aborts the run. Do not compare incomplete totals.
+
+Compare the `transfer` summaries first, then `all` to include setup and exceptions. Report raw counts and the paired difference for each skill.
+
+| Measure | Definition |
+|---|---|
+| Repeated instruction | One fresh corrective request after each failed follow-up. A proxy for user effort. Check unresolved cases too. |
+| First-pass miss | Wrong headings or missing required words, or file contents differ from the fixture. No assessment of prose quality. |
+| Tool failures | Error results, including repeat failures with identical tool and arguments within a session and across earlier sessions in that project. Those two subsets can overlap. |
+| Tokens | Uncached input, cache creation, cache reads and output reported separately. Their sum measures volume. |
+| Time and cost | Process wall time including startup, CLI duration and reported USD. Include corrective sessions. Human time is unmeasured. |
+
+A single run is a feasibility check. Before making savings claims, repeat across independent projects, include native inline preferences and unfamiliar tasks, and check that quality and exceptions hold up.
+
 ## Does a normal new Claude chat use earlier learning?
 
 The [automatic loading test](../bench/autoload_smoke.py) installed SkillRefit in a disposable project at local scope on Claude Code 2.1.352 on macOS. Each CLI process started with session persistence disabled and no plugin directory flag. A local responder supplied synthetic replies and the SDK host supplied the two test selections. No paid model calls were involved.
