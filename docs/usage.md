@@ -2,26 +2,52 @@
 
 ## Setup
 
-Use macOS or Linux with Python 3.11+ and Claude Code CLI. Run `refit="/absolute/path/to/SkillRefit/skillrefit"` in your shell. Keep the clone available. Use the CLI in the root of the project to personalize. Register only projects you trust.
+Use Python 3.11+ with SQLite and the Claude Code CLI on PATH. The integration target is Claude Code 2.1.352. Follow the [quickstart](../README.md) from the clone. Run controls in the project you want to personalize. Register only projects you trust.
+
+| Environment | Command used in this guide | Example |
+|---|---|---|
+| Windows PowerShell | Replace `"$refit"` with `py -3 $refit` after setting `$refit` to the full path of skillrefit.py | `py -3 $refit enable --adaptive` |
+| macOS, Linux or WSL | Set `refit="/absolute/path/to/SkillRefit/skillrefit"` | `"$refit" enable --adaptive` |
+
+Use `python` instead of `py -3` if that starts Python 3.11+ on your computer. Keep Python, Claude and your files in the same OS environment. WSL and native Windows have separate settings and stores. Other systems need a compatible Claude CLI and Python runtime and are unverified.
 
 Choose **one** option.
 
-1. **Per session.** Run `"$refit" enable` and then `"$refit" start`. This loads the plugin using the clone. Supply ordinary Claude flags after `start`. The wrapper snapshots installed versions before startup. No permanent Claude settings change.
-2. **Local marketplace.** From the SkillRefit clone run `claude plugin marketplace add "$PWD"` and `claude plugin install skillrefit@skillrefit`. In your project run `"$refit" enable` and start a new normal CLI session. To refresh inventory between sessions use `claude plugin list --json | "$refit" inventory`. To remove the installation use `claude plugin uninstall skillrefit@skillrefit`. The local data store survives uninstall.
+1. **Per session.** Run `"$refit" enable` and then `"$refit" start`. This loads the plugin using the clone. Supply ordinary Claude flags after `start`. The wrapper snapshots installed versions before startup. No permanent Claude settings change. The Windows launcher copies only the plugin into a temporary directory, binds its hooks to the current Python interpreter and cleans up on normal exit.
+2. **Local marketplace.** Requires an actual `python3` executable on Claude’s PATH. Prefer the portable launcher on Windows. In PowerShell use `claude plugin marketplace add .` and substitute the Windows controls above. From the SkillRefit clone run `claude plugin marketplace add "$PWD"` and `claude plugin install skillrefit@skillrefit`. In your project run `"$refit" enable` and start a new normal CLI session. To refresh inventory between sessions use `claude plugin list --json | "$refit" inventory`. To remove the installation use `claude plugin uninstall skillrefit@skillrefit`. The local data store survives uninstall.
 
-The global installation still starts hook processes in other projects, but they emit no reminders or records until enabled. The per-session option minimizes this overhead. Newer commands may differ by host. The plugin uses the common SessionStart, UserPromptSubmit, PostToolUse, PostToolUseFailure and Stop events. Direct slash command names are inferred when visible in prompt text. The alpha does not register UserPromptExpansion or PostModelSwitch. Start a fresh session after changing models or updating plugins.
+The global installation still starts hook processes in other projects, but they emit no reminders or records until enabled. The per-session option minimizes this overhead. The plugin uses [Claude Code command hooks](https://code.claude.com/docs/en/hooks) in exec form. SessionStart and PostModelSwitch select the model. UserPromptSubmit handles normal prompts. PreToolUse for Skill and UserPromptExpansion can narrow the match. PostToolUse verifies edits and tracks skills. Bash success and PostToolUseFailure use native command filters. Stop checks replies. StopFailure discards unfinished evidence. Start a fresh session after updating plugins.
+
+## Try your own convention
+
+Enable `--adaptive` once. Ask “For meeting recaps use headings Decisions, Next Steps and Owners.” Repeat with different notes in another new session. After matching replies, ask “Draft a team meeting recap.” Look for a `pattern-…` ID in `status`. Use that ID with `why`, `undo` or `forget`. The offline demo reproduces this sequence. More examples you can adapt follow.
+
+| Task | Example preference |
+|---|---|
+| Studying | For study plans use headings Topics, Practice and Deadline. |
+| Clothing design | For sample reviews use headings Fabric, Fit and Changes. |
+| Finance | For expense reviews use CSV columns category, amount, currency. |
+| Manufacturing | For quality checks use table columns Batch, Defect, Action. |
+| Software | For checkout widgets use BlueBasket instead of LegacyCart. |
+
+Short English prompts can supply labels in order, including a comma-separated list without a format keyword. A direct correction beginning with “Actually” can inherit the preceding topic. Matching output must use 2–6 short labels in JSON, CSV, a Markdown table or Markdown headings. Labels use simple ASCII words or identifiers. Code substitutions require a matching Edit in two different files and sessions. Pattern matching uses two shared topic words, or one plus the same namespaced skill observed in both sessions. It skips ties and many explicit overrides. Lexical matching can miss paraphrases or misunderstand intent. Matching output alone cannot establish satisfaction. Use review mode for sensitive work.
+
+At most 48 patterns are stored per project. Two conflicting structured replies in different sessions suspend learned guidance. Failed or unverified turns cannot confirm a trial. SkillRefit never executes a learned command or edits a public skill.
+
+To skip some duplicate reminders, optionally enable with `--adaptive --native-index /absolute/path/to/MEMORY.md` using the actual project index shown by Claude's `/memory`. This reads the first 200 lines up to 25,000 bytes at session start. A short inline fact like `meeting recap: Markdown headings Decisions, Next Steps, Owners` can suppress a matching reminder. Linked notes are never opened. Leave this off if native memory is disabled or you cannot confirm the path. The index path is stored locally. Re-enable without the option to clear it. Include all desired flags when re-enabling.
 
 ## Local controls
 
 | Command after `"$refit"` | Effect |
 |---|---|
-| `enable [--mode auto\|observe\|review] [--learn-brief] [--example PATH]` | Enable at the current root. Default mode is auto. Omit --learn-brief to turn off new length checks. |
+| `enable [--adaptive] [--native-index PATH] [--mode auto\|observe\|review] [--learn-brief] [--example PATH]` | Enable at the current root. Default mode is auto. Omit --learn-brief to turn off new length checks. |
 | `example PATH` | Register the trusted DataGrid import for this project. A different import resets learned UI rules. |
 | `mode observe` | Record eligible evidence without delivering guidance. |
 | `mode review` | Keep new candidates pending. Existing approved or trial preferences can still be delivered. |
 | `mode auto` | Allow new verified candidates to enter trials. |
-| `status`, `why RULE`, `export` | Print sanitized JSON. Export is a report, not a restorable database backup. |
-| `approve RULE` | Directly activate one of grid, compact, brief, npm or pnpm. Package manager must match the manifest. |
+| `stats` | Local counts for processed events, failures, timed tools, aggregate tool milliseconds, reminders, bytes and native matches. Missing counters mean zero. Tool time excludes hook overhead. |
+| `status`, `why RULE`, `export` | Print JSON including learned labels. Export is a report, not a restorable database backup. |
+| `approve RULE` | Directly activate an existing pattern ID or one of grid, compact, brief, npm or pnpm. Package manager must match the manifest. |
 | `undo RULE`, `restore RULE` | Hold one rule or restore its previous state while history is available. |
 | `forget RULE` | Delete the rule, supporting evidence, evaluations, links and pending session state. New evidence may teach it again. |
 | `pause`, `resume` | Stop or resume processing for this project. |
@@ -39,7 +65,7 @@ The global installation still starts hook processes in other projects, but they 
 
 Two distinct supported sessions are required for automatic trials. UI evidence also requires two distinct files. Two independent matching follow-ups confirm a trial. A trial without enough verification is held at the next eligible use after five deliveries. Active learned guidance is held after 30 uses without corroboration. Explicit declarations do not age out. Negative and ambiguous prompts can suppress all reminders.
 
-SkillRefit cannot conclusively tell a person from an unmarked automated prompt. It skips marked synthetic inputs, subagent events and several forms of pasted or ambiguous text. Treat candidate evidence as a heuristic. Use review mode where a false preference matters. Only predefined factual templates can enter future context. No project files or installed skill sources are edited by the engine.
+SkillRefit cannot conclusively tell a person from an unmarked automated prompt. It skips marked synthetic inputs, subagent events and several forms of pasted or ambiguous text. Treat candidate evidence as a heuristic. Use review mode where a false preference matters. The engine renders short templates with validated labels. No project files or installed skill sources are edited by the engine.
 
 ## Version checks
 
@@ -51,8 +77,8 @@ If base passes where advice fails, suspend the reminder for that observed model 
 
 ## Data and recovery
 
-The default private directory is `~/.local/share/skillrefit`. To isolate an experiment, set `SKILLREFIT_HOME` to a new absolute path outside the project for both CLI and Claude. Existing directories must be owner-only (0700). Set `SKILLREFIT_OFF=1` before launching Claude to bypass all hooks. Local SQLite is not encrypted. Store it on an appropriately protected device.
+Windows uses `%LOCALAPPDATA%\SkillRefit` and relies on your profile permissions. Use a private directory with restricted Windows access controls. The plugin does not audit Windows ACLs. The Unix default is `~/.local/share/skillrefit`. To isolate an experiment, set `SKILLREFIT_HOME` to a new absolute path outside the project for both CLI and Claude. On Unix existing directories must be owner-only (0700). Set `SKILLREFIT_OFF=1` before launching Claude to bypass all hooks. Local SQLite is not encrypted. Store it on an appropriately protected device.
 
-The store contains rule states, decisions, counts, coarse test types, timestamps and truncated SHA-256 identifiers for projects, prompts, sessions, model names, files and plugins. Digests are pseudonymous, not anonymous. The engine does not keep raw prompts, file bodies, paths, tool arguments or transcripts. Hooks process event inputs up to 256 KiB and read selected files up to 128 KiB. Session and duplicate records age out after seven days, correction evidence and repair records after 30, history after 90. Cleanup runs on use. Current decisions can persist until forgotten.
+The store contains rule states, decisions, counts, coarse test types, timestamps and truncated SHA-256 identifiers for projects, prompts, sessions, model names, files and plugins. Digests are pseudonymous, not anonymous. Adaptive mode stores readable candidate labels, code identifiers, hashed words and optionally the native index path. Word hashes can be guessed. Use non-sensitive labels. No full prompts, file bodies or transcripts are saved. Hooks process event inputs up to 256 KiB and read selected files up to 128 KiB. Session and duplicate records age out after seven days, correction evidence and repair records after 30, history after 90. Cleanup runs on use. Current decisions can persist until forgotten.
 
 To clear **all projects**, close active sessions and remove the dedicated data directory using your file manager after checking its contents. Uninstall and disable leave the data intact. If a database is locked, too large or incompatible, the hook stays silent. Use `status` for diagnostics. The CLI never needs repository write permissions to operate on a registered project.

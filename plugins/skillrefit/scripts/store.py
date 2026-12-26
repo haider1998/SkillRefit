@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+import stat
 import time
 
 SCHEMA = """
@@ -34,7 +35,7 @@ def key(path):
 def locate(cwd, create=False, exact=False):
     """Never let an enclosing opt-in cover a nested repository."""
     default = Path.home() / ".local/share/skillrefit"
-    if os.name == "nt":
+    if os.name == "nt" and not os.environ.get("SKILLREFIT_HOME"):
         default = Path(os.environ["LOCALAPPDATA"]) / "SkillRefit"
     base = Path(os.environ.get("SKILLREFIT_HOME") or default)
     if not base.is_absolute() or base.is_symlink():
@@ -46,7 +47,7 @@ def locate(cwd, create=False, exact=False):
     info = base.stat()
     # Windows inherits the profile directory ACL. POSIX mode bits cannot describe it.
     if os.name == "nt":
-        if base.resolve() != base:
+        if info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
             raise ValueError("Choose a direct private data directory")
     elif info.st_uid != os.getuid() or info.st_mode & 0o077:
         raise ValueError("Data directory must be private (chmod 700)")

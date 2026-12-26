@@ -14,11 +14,11 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         project = Path(tmp).resolve() / "example"
         project.mkdir()
-        env = {**os.environ, "SKILLREFIT_HOME": tmp + "/store", "SKILLREFIT_OFF": ""}
+        env = {**os.environ, "SKILLREFIT_HOME": str(project.parent / "store"), "SKILLREFIT_OFF": ""}
 
         def run(command, payload=None):
             proc = subprocess.run(command, input=json.dumps(payload), cwd=project, env=env,
-                                  capture_output=True, text=True, check=True)
+                                  stdout=subprocess.PIPE, text=True, check=True)
             return json.loads(proc.stdout or "{}")
 
         def event(sid, kind, **extra):

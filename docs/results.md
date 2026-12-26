@@ -1,27 +1,30 @@
-# Alpha test record
+# SkillRefit 0.2 alpha results
 
-Local checks for 0.1.0-alpha.1 on macOS arm64, Python 3.14.0 and Claude Code 2.1.37. These checks cover plugin behavior. The [competitor comparison](validation.md) and adoption study remain open.
+## Does it add anything to native memory?
 
-| Test | Observed |
-|---|---|
-| Python black-box suite | 23 passed. Each command and event runs in a separate process with temporary state. |
-| Offline three-skill demo | Two synthetic corrections led to one reminder on a new admin task, none on marketing, and partial undo. |
-| Plugin and marketplace validation | Both manifests passed. |
-| Local marketplace install | Added a local marketplace in a disposable Claude configuration, installed the plugin, verified enabled state and uninstalled it. |
-| Real Claude CLI with a loopback model stub | A preapproved density fact reached the outbound model request for an admin table and was absent on the marketing control. No production API or paid model evaluation. |
+**It can bring a linked preference into the first request.** We have no measured improvement in final answers or time saved. If your preferences already fit in Claude's [native memory index](https://code.claude.com/docs/en/memory), use that as the starting point.
 
-**What remains unverified.** Live multi-agent learning and model upgrades, actual time saved, superiority to native memory, model token costs, Linux compatibility and reliable human attribution need further validation. Hook delivery with a stub cannot establish better generated output. Upgrade tests use operator-provided scores and synthetic versions. A successful hook does not prove Claude followed the advice.
+We ran [48 synthetic sessions](../bench/memory_compare.py) through Claude Code 2.1.352 on macOS. Both configurations had native memory enabled. Each saw two matching examples for each of four topics, with fixed replies from a local HTTP responder. The real Stop hooks produced four trial rules. We then supplied identical hand-built memory snapshots to both configurations. Each snapshot included a marker that had to appear in the actual outbound request. The plugin used `--adaptive --native-index`.
 
-## Latency
+| Location of the preference | Native alone | Native + SkillRefit | Extra reminders |
+|---|---:|---:|---:|
+| All labels in MEMORY.md | 4/4 | 4/4 | 0 |
+| MEMORY.md links to separate notes | 0/4 | 4/4 | 4 |
 
-The [latency script](../bench/latency.py) launches four Python processes per synthetic task for the prompt, a skill, an unrelated Bash command and Stop. It includes interpreter startup, SQLite access and process exit. It excludes Claude's orchestration and the optional launcher inventory. Both measurements used 30 tasks on the same machine. They are diagnostic samples, not guaranteed throughput.
+A hit means all expected labels appeared somewhere in the first request for an unseen task. The cases cover shipment receipts, release digests, parking permits and service handovers. SkillRefit added **zero reminders on eight control requests** across the two snapshots. Its four reminders totaled 303 bytes. Before the index check it also repeated all four inline preferences. Suppression is optional and only recognizes some inline formats.
 
-| Sample | Aggregate p95 per hook | p95 per four-event task |
-|---|---:|---:|
-| After removing an unnecessary Python HTTP import | 54.0 ms | 215.3 ms |
-| Subsequent alpha run | 144.0 ms | 574.5 ms |
-| Target | under 50 ms | under 250 ms |
+The responder cannot choose to read a linked note. A real model could retrieve one before answering. The experiment isolates context delivery and does not measure native memory creation, model compliance, ordering accuracy, false positives outside these cases or comparative answer quality. The live calibration returned an API billing error before inference. Reported usage and spend were zero. No paid comparison results are available. See the [outcome protocol](validation.md).
 
-The latency gate is **not met**. Host load was not controlled. A real task with many tool calls can cost more. Prioritize narrowing hook dispatch and reducing interpreter startup before enabling this across many projects. The learning engine makes no model calls. The optional management skill and added reminder tokens still use normal Claude inference.
+## Cost and speed
 
-[Reproduce the tests](../CONTRIBUTING.md)
+The learning engine uses local Python and SQLite with zero additional inference calls. Claude's plugin details estimated about 31 always-on tokens per session plus about 290 when invoking the optional management skill. Reminders add normal context tokens. Loopback usage is synthetic and cannot estimate API billing.
+
+On this run, Claude's reported duration across 16 scored requests per configuration, including controls, had a median of 26 ms with native memory alone and 133 ms with SkillRefit. This is a small local sample with fixed replies, sequential execution and no remote generation. It excludes CLI startup.
+
+The [latency script](../bench/latency.py) launched four fresh processes per synthetic task, including an unrelated Bash event that the native filter can skip. This separate benchmark uses an approved built-in rule and includes interpreter startup. Across 30 tasks on macOS arm64 with Python 3.14, median total time was 191.9 ms and p95 was 202.0 ms. Aggregate per-hook p95 was 57.0 ms. We met the 250 ms task target and missed the 50 ms hook target. Tool-heavy sessions can take longer.
+
+## Verification
+
+The local suite passed 40 tests, both offline demos and plugin and marketplace validation. The [CI matrix](https://github.com/haider1998/SkillRefit/actions/runs/51876162636) covers Python 3.11 and 3.14 on Ubuntu, macOS and Windows. It runs Python and synthetic hooks without a Claude installation. Real CLI integration was exercised on macOS only. Tests for switching models and changing plugin versions use synthetic events and operator scores. Real longitudinal behavior after upgrades remains open.
+
+[Reproduce the checks](../CONTRIBUTING.md)

@@ -1,6 +1,6 @@
 # How we will test SkillRefit
 
-**Pre-release protocol • No comparative outcomes have been measured.** The product earns its place if users repeat fewer instructions on later tasks, retain the right behavior through updates and spend less active time maintaining guidance than the best inexpensive alternative.
+**Pre-release protocol.** See [context delivery results](results.md). Live outcomes remain unmeasured. The product earns its place if users repeat fewer instructions on later tasks, retain the right behavior through updates and spend less active time maintaining guidance than the best inexpensive alternative.
 
 ## 1. Compare against real substitutes
 
