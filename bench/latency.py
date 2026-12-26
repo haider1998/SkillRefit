@@ -15,7 +15,7 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "plugins/skillrefit/scripts"
 def main(n=30):
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp).resolve()
-        env = dict(os.environ, SKILLREFIT_HOME=str(root / "store"), SKILLREFIT_OFF="")
+        env = dict(os.environ, SKILLREFIT_HOME=str(root / "store"), SKILLREFIT_ANALYTICS="off", SKILLREFIT_OFF="")
         common = dict(cwd=root, env=env, text=True, capture_output=True, check=True)
         for action in (["enable"], ["approve", "compact"]):
             subprocess.run([sys.executable, "-I", "-S", SCRIPTS / "control.py", *action], **common)

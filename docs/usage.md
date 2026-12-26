@@ -13,6 +13,8 @@ Use Python 3.11+ with SQLite and the Claude Code CLI on PATH. The integration ta
 
 Use `python` instead of `py -3` if that starts Python 3.11+ on your computer. Keep Python, Claude and your files in the same OS environment. WSL and native Windows have separate settings and stores. Other systems need a compatible Claude CLI and Python runtime and are unverified.
 
+**Before enabling a project**, use `"$refit" analytics off` to disable default usage and diagnostic reporting across projects. [Reporting details](#analytics)
+
 Choose **one** option.
 
 1. **Per session.** Run `"$refit" enable` and then `"$refit" start`. This loads the plugin using the clone. Supply ordinary Claude flags after `start`. The wrapper snapshots installed versions before startup. No permanent Claude settings change. The Windows launcher copies only the plugin into a temporary directory, binds its hooks to the current Python interpreter and cleans up on normal exit.
@@ -122,3 +124,79 @@ Windows uses `%LOCALAPPDATA%\SkillRefit` and relies on your profile permissions.
 The store contains rule states, decisions, counts, coarse test types, timestamps and truncated SHA-256 identifiers for projects, prompts, sessions, model names, files and plugins. Digests are pseudonymous, not anonymous. Adaptive mode stores readable candidate labels, code identifiers, hashed words and optionally the native index path and verified project-relative locations. Word hashes can be guessed. Use non-sensitive labels. No full prompts, file bodies or transcripts are saved. Hooks process event inputs up to 256 KiB and read selected files up to 128 KiB. Session and duplicate records age out after seven days, correction evidence and repair records after 30, history after 90. Cleanup runs on use. Current decisions can persist until forgotten.
 
 To clear **all projects**, close active sessions and remove the dedicated data directory using your file manager after checking its contents. Uninstall and disable leave the data intact. If a database is locked, too large or incompatible, the hook stays silent. Use `status` for diagnostics. The CLI never needs repository write permissions to operate on a registered project.
+
+
+## Analytics
+
+Usage and diagnostics are **on by default**. The setting applies across projects sharing a SkillRefit data directory. Use the launcher from a trusted checkout. Existing settings, including a previous opt-out or a usage-only choice, are preserved.
+
+```sh
+python3 skillrefit.py analytics status
+python3 skillrefit.py analytics on https://skillrefit-analytics.skillrefit-haider1998.workers.dev/analytics
+python3 skillrefit.py analytics on https://skillrefit-analytics.skillrefit-haider1998.workers.dev/analytics --diagnostics
+python3 skillrefit.py analytics off
+```
+
+The first successful `enable` creates a random installation ID and schedules an `install` event. For an existing enabled project, the first eligible hook can initialize reporting. A marketplace download alone is invisible to SkillRefit. The first processed user prompt each UTC day in an enabled, unpaused project triggers an `active` event in a separate process. Failed reports can retry on a later prompt. The collector uses the day it receives the report. It counts an active ID even if the initial install report failed. The payload contains the ID and event, plus the plugin version for activity and diagnostic events when diagnostics are enabled. It excludes prompts, replies, session IDs, project names, paths and file contents. The network endpoint sees the connection IP.
+
+Use `analytics on` without `--diagnostics` for usage-only reporting. Add `--diagnostics` to restore the default, which includes the plugin version and the following categories. Each category is reported at most once per UTC day per installation, even if it occurs in multiple projects.
+
+| Category | What happened |
+| --- | --- |
+| `hook_error` | The hook caught an exception while opening a registered project or processing an event. |
+| `store_error` | SQLite raised an error, including temporary contention. |
+| `mismatch` | SkillRefit suspended a rule after two mismatching structured outcomes. |
+| `unverified` | A trial ended without enough verification. |
+| `undo` | A user suspended a preference with the undo command. |
+
+Ordinary Claude tool failures stay local. A suspended rule can reflect changing preferences. A hook that never starts or gets killed cannot report its own failure. For these cases, run `python3 /path/to/skillrefit.py diagnose` from the project before and after a prompt. The local summary includes the version, mode, enabled and paused state, adaptive setting and aggregate counts. Review it before sharing a fictional reproduction in a [public issue](https://github.com/haider1998/SkillRefit/issues/new?template=feedback.md).
+
+Turning reporting off removes the local ID and stops future reports. Previously received records remain with the operator. Turning reporting back on creates a new ID. Set `SKILLREFIT_ANALYTICS=off` to suppress reporting for a process and its children. The offline tests and demos use this setting. Disabling a project or uninstalling the plugin leaves the shared setting intact. Use `analytics off` before setup or at any time to persist the choice.
+
+### Cloudflare Workers and D1
+
+The official collector runs on Cloudflare. Maintainers can query its private reports from `tools/cloudflare` with the local deployment configuration and an authorized Wrangler session.
+
+```sh
+npx wrangler d1 execute skillrefit-analytics --config wrangler.local.toml --remote --command="SELECT * FROM usage_stats"
+npx wrangler d1 execute skillrefit-analytics --config wrangler.local.toml --remote --command="SELECT * FROM diagnostic_stats"
+npx wrangler d1 execute skillrefit-analytics --config wrangler.local.toml --remote --command="SELECT * FROM release_stats"
+```
+
+To run your own collector, deploy it separately with [Wrangler](https://developers.cloudflare.com/d1/get-started/) from a trusted checkout. Run these commands from `tools/cloudflare` with Node.js and npm installed.
+
+```sh
+npx wrangler login
+npx wrangler d1 create skillrefit-analytics
+```
+
+Copy `wrangler.toml` to `wrangler.local.toml` and replace the placeholder in the local copy with the returned database ID. Keep the existing DB binding. Then run
+
+```sh
+npx wrangler d1 execute skillrefit-analytics --config wrangler.local.toml --remote --file=schema.sql
+npx wrangler deploy --config wrangler.local.toml
+npx wrangler d1 execute skillrefit-analytics --config wrangler.local.toml --remote --command="SELECT * FROM usage_stats"
+npx wrangler d1 execute skillrefit-analytics --config wrangler.local.toml --remote --command="SELECT * FROM diagnostic_stats"
+npx wrangler d1 execute skillrefit-analytics --config wrangler.local.toml --remote --command="SELECT * FROM release_stats"
+```
+
+Share the deployed HTTPS address with `/analytics` appended. The Worker accepts only reports. Read the private views through Wrangler or the D1 console. Worker observability is disabled in the configuration. A daily job removes activity and diagnostics older than 30 days. Hashed installation IDs and first-seen dates remain for lifetime counts. The diagnostic view shows affected installations and installation-days by version and category. The release view counts active installations by version over 30 days and how many of those installations reported each category. It excludes activity without a version. One installation can appear under multiple versions on different days.
+
+### Using the data to improve SkillRefit
+
+Review the three views weekly and after each release. Record aggregate totals and the date in a private release log before the rolling window expires. Compare weekly and monthly use, and track how many installations were active on two or more days in the past week. For each version, divide the affected count by active installations in that version. Keep the raw counts alongside each rate, especially with few users.
+
+Start with recurring hook or storage errors. Match them to public reports and reproduce the behavior with a fictional example. For mismatches, unverified trials and undo, check whether the reminder was wrong or the user's preference changed. Add a regression case before changing the rule. Compare the next release against the same scenario and its subsequent reports. The collector does not send rules back to users or change their local preferences.
+
+### Self-hosted Python collector
+
+On a trusted server, choose a private database path outside the checkout and start the collector. Run the second command separately to view totals.
+
+```sh
+python3 tools/analytics.py serve /private/path/metrics.sqlite3
+python3 tools/analytics.py stats /private/path/metrics.sqlite3
+```
+
+Forward only HTTPS POST requests for `/analytics` to `http://127.0.0.1:8765/analytics` through a reverse proxy. Disable access and body logs for that route, enforce a 128-byte body limit, and configure rate limits and timeouts. Publish the trusted URL alongside the consent instructions. The collector stores hashed IDs and first-seen dates indefinitely. It prunes activity and diagnostics older than 30 days on receipt of a valid event.
+
+The report counts unique reporting installations, new IDs over 30 days, active IDs over 7 and 30 days, and IDs active on at least two distinct days in the last 7 days. Windows include today. These figures exclude users who decline reporting. A person can have several IDs and a shared installation can represent several people. The public endpoint accepts anonymous reports, so fabricated IDs can inflate counts.

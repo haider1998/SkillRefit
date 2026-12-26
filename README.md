@@ -4,11 +4,11 @@
 
 **Teach Claude Code how you like work delivered.** SkillRefit learns project preferences and verified fixes. A fresh chat can use what worked in the last one, even when Claude fixed a mistake on its own. Your installed skills stay untouched.
 
-[**Try the interactive demo ↗**](https://haider1998.github.io/SkillRefit/#demo)  ·  [Skill examples](docs/skills.md)  ·  [Installation](#use-it-in-one-project)  ·  [Benchmarks](docs/results.md)  ·  [Privacy](docs/usage.md#data-and-recovery)
+[**Try the interactive demo ↗**](https://haider1998.github.io/SkillRefit/#demo)  ·  [Skill examples](docs/skills.md)  ·  [Installation](#use-it-in-one-project)  ·  [Benchmarks](docs/results.md)  ·  [Feedback](https://github.com/haider1998/SkillRefit/issues/new?template=feedback.md)  ·  [Privacy](docs/usage.md#data-and-recovery)
 
 <!-- sync:release -->
 
-**0.4.0-alpha.1** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · No extra learning calls
+**0.4.0-alpha.2** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · No extra learning calls
 
 <!-- /sync:release -->
 
@@ -62,6 +62,8 @@ The [prompt guide](docs/skills.md) pairs real Anthropic skills with sample tasks
 ## Use it in one project
 
 Start in the cloned SkillRefit folder with Python 3.11+ and the Claude Code CLI installed. Choose a project you trust.
+
+**Analytics is on by default.** SkillRefit reports activation, daily use and diagnostic categories to the project’s Cloudflare collector. To disable reporting across projects before setup, run `python3 skillrefit.py analytics off` from the clone. [What gets sent](docs/usage.md#analytics)
 
 ### Load automatically in this project
 
@@ -126,7 +128,7 @@ Five repeats gave the same counts. [See the timing, test design and raw results 
 
 ## How does learning stay under control?
 
-- **Local by default.** The learning engine uses Python and SQLite with no model calls or telemetry. Adaptive mode saves readable labels and code identifiers outside the project. Reminders enter normal Claude context and can add tokens.
+- **Local learning.** The learning engine uses Python and SQLite with no model calls. [Analytics](docs/usage.md#analytics) sends a random installation ID, activity, plugin version and diagnostic categories by default. Prompts and project data stay out of reports. Adaptive mode saves readable labels and code identifiers outside the project. Reminders enter normal Claude context and can add tokens.
 - **Scoped to your work.** English prompts and matching results can teach output formats and code identifier preferences. The engine can miss paraphrases. It cannot learn arbitrary procedures, train a model or rewrite a public skill.
 - **Reversible as tools change.** Conflicting evidence can suspend a rule. Supply paired scores to skip advice for a model that no longer benefits. [Compare four workflows](https://haider1998.github.io/SkillRefit/examples.html) or run `python3 bench/scenarios.py`.
 

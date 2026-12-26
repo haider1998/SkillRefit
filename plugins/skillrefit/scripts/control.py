@@ -20,6 +20,12 @@ MODES = ["auto", "observe", "review"]
 def parse():
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="action", required=True)
+    sub.add_parser("diagnose", help="print a local, text-free summary for a bug report")
+    analytics = sub.add_parser("analytics", help="installation and daily activity reporting across projects (on by default)")
+    analytics.add_argument("setting", choices=["on", "off", "status"])
+    analytics.add_argument("endpoint", nargs="?", help="optional custom HTTPS collector for on")
+    analytics.add_argument("--diagnostics", action="store_true",
+                           help="also report hook errors, mismatches, unverified trials and undo with version")
     enable = sub.add_parser("enable", help="opt in the current project")
     enable.add_argument("--mode", choices=MODES, default="auto")
     enable.add_argument("--adaptive", action="store_true",
@@ -145,16 +151,26 @@ def evaluate(s, name, model, rows):
 
 def control(a):
     action = a.action
+    if action == "analytics":
+        from reporting import manage
+        return manage(a.setting, a.endpoint, a.diagnostics)
     rows = stdin_json() if action in ("inventory", "evaluate") else None
     target = locate(Path.cwd().resolve(), create=action == "enable", exact=True)
     if not target:
-        if action == "status":
+        if action in ("status", "diagnose"):
             return {"enabled": False}
         raise ValueError("Run enable first, or switch to the registered project root")
     s = Store(*target, create=action == "enable")
     with s.db:
         if hasattr(a, "rule") and a.rule not in FACTS and not s.rule(a.rule):
             raise ValueError("Unknown preference. Check status for IDs.")
+        if action == "diagnose":
+            from reporting import version
+            return {"version": version(), "enabled": bool(s.get("mode")), "paused": bool(s.get("paused")),
+                    "mode": s.get("mode"), "adaptive": bool(s.get("adaptive")),
+                    "events": int(s.get("metric:events", "0")),
+                    "reminders": int(s.get("metric:reminders", "0")),
+                    "held_rules": s.sql("SELECT count(*) FROM rules WHERE state='held'").fetchone()[0]}
         if action == "stats":
             return {r[0][7:]: int(r[1]) for r in s.sql("SELECT k,v FROM meta WHERE k GLOB 'metric:*'")}
         if action == "enable":
@@ -216,7 +232,13 @@ def control(a):
             return inventory(s, rows)
         elif action == "evaluate":
             return evaluate(s, a.rule, a.model, rows)
-        return report(s, getattr(a, "rule", None) if action == "why" else None)
+        result = report(s, getattr(a, "rule", None) if action == "why" else None)
+    if action == "enable" or s.diagnostics:
+        from reporting import schedule
+        schedule(False, s.diagnostics, install=action == "enable")
+    if action == "enable":
+        result["analytics"] = "On by default. Use analytics off to disable usage and diagnostics across projects."
+    return result
 
 
 if __name__ == "__main__":

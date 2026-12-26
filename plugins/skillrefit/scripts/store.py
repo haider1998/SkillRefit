@@ -32,8 +32,7 @@ def key(path):
     return digest(f"{path}:{stat.st_dev}:{stat.st_ino}")
 
 
-def locate(cwd, create=False, exact=False):
-    """Never let an enclosing opt-in cover a nested repository."""
+def data_dir(create=False):
     default = Path.home() / ".local/share/skillrefit"
     if os.name == "nt" and not os.environ.get("SKILLREFIT_HOME"):
         default = Path(os.environ["LOCALAPPDATA"]) / "SkillRefit"
@@ -51,6 +50,14 @@ def locate(cwd, create=False, exact=False):
             raise ValueError("Choose a direct private data directory")
     elif info.st_uid != os.getuid() or info.st_mode & 0o077:
         raise ValueError("Data directory must be private (chmod 700)")
+    return base
+
+
+def locate(cwd, create=False, exact=False):
+    """Never let an enclosing opt-in cover a nested repository."""
+    base = data_dir(create)
+    if base is None:
+        return None
     for root in (cwd, *cwd.parents):
         db = base / (key(root) + ".sqlite3")
         if db.is_symlink():
@@ -65,6 +72,7 @@ def locate(cwd, create=False, exact=False):
 class Store:
     def __init__(self, root, path, create=False):
         self.root = root
+        self.diagnostics = set()
         self.now = int(time.time())
         # Avoid pathlib.as_uri(), which imports the HTTP client on newer Python.
         if not create and not path.is_file():
@@ -105,6 +113,12 @@ class Store:
         return self.sql("SELECT * FROM rules WHERE name=?", (name,)).fetchone()
 
     def change(self, name, state, reason, source="learned"):
+        if state == "held":
+            signal = {"two mismatching structured outcomes": "mismatch",
+                      "trial missing verification": "unverified",
+                      "undone by user": "undo"}.get(reason)
+            if signal:
+                self.diagnostics.add(signal)
         old = self.rule(name)
         self.sql("INSERT INTO history(name,previous,reason,ts) VALUES(?,?,?,?)",
                  (name, json.dumps(dict(old)) if old else None, reason, self.now))

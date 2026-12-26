@@ -182,7 +182,7 @@ def run(root, fixture, server):
             memory.mkdir(parents=True)
             (work / "ui").mkdir()
             env = dict(PATH=os.environ["PATH"], HOME=str(home), CLAUDE_CONFIG_DIR=str(home / "config"),
-                       SKILLREFIT_HOME=str(home / "store"), DISABLE_AUTOUPDATER="1",
+                       SKILLREFIT_HOME=str(home / "store"), SKILLREFIT_ANALYTICS="off", DISABLE_AUTOUPDATER="1",
                        CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1", DISABLE_TELEMETRY="1")
             if server:
                 env.update(ANTHROPIC_API_KEY="test-only", NO_PROXY="127.0.0.1",

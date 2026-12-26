@@ -14,7 +14,7 @@ class Project:
     def __init__(self, directory, name, *options):
         self.path = directory / name
         self.path.mkdir()
-        self.env = dict(os.environ, SKILLREFIT_HOME=str(directory / "store"), SKILLREFIT_OFF="")
+        self.env = dict(os.environ, SKILLREFIT_HOME=str(directory / "store"), SKILLREFIT_ANALYTICS="off", SKILLREFIT_OFF="")
         self.cli("enable", *options)
 
     def run(self, script, *args, payload=None):

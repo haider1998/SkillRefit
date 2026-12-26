@@ -26,14 +26,27 @@ def main():
     if not cwd.is_absolute():
         return
     target = locate(cwd.resolve(strict=True))
-    if target:
+    if not target:
+        return
+    from contextlib import closing
+    import sqlite3
+    try:
         from engine import process
         store = Store(*target)
-        with store.db:
+        with closing(store.db), store.db:
             result = process(store, event)
-        store.db.close()
-        if result:
-            print(json.dumps(result))
+            active = (event.get("hook_event_name") == "UserPromptSubmit" and not event.get("is_meta")
+                      and event.get("origin") not in ("scheduled", "agent", "task", "system")
+                      and store.get("mode") and not store.get("paused"))
+    except Exception as error:
+        from reporting import schedule
+        schedule(False, {"store_error" if isinstance(error, sqlite3.Error) else "hook_error"})
+        return
+    if result:
+        print(json.dumps(result))
+    if active or store.diagnostics:
+        from reporting import schedule
+        schedule(active, store.diagnostics)
 
 
 if __name__ == "__main__":

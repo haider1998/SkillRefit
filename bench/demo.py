@@ -14,7 +14,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         project = Path(tmp).resolve() / "example"
         project.mkdir()
-        env = {**os.environ, "SKILLREFIT_HOME": str(project.parent / "store"), "SKILLREFIT_OFF": ""}
+        env = {**os.environ, "SKILLREFIT_HOME": str(project.parent / "store"), "SKILLREFIT_ANALYTICS": "off", "SKILLREFIT_OFF": ""}
 
         def run(command, payload=None):
             proc = subprocess.run(command, input=json.dumps(payload), cwd=project, env=env,

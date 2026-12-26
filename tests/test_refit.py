@@ -24,7 +24,7 @@ class RefitFixture:
         self.admin.mkdir(parents=True)
         self.example = self.admin / "Approved.tsx"
         self.example.write_text(GRID)
-        self.env = {**os.environ, "SKILLREFIT_HOME": str(self.data), "SKILLREFIT_OFF": ""}
+        self.env = {**os.environ, "SKILLREFIT_HOME": str(self.data), "SKILLREFIT_ANALYTICS": "off", "SKILLREFIT_OFF": ""}
         self.cli("enable", "--example", self.example)
 
     def run_script(self, script, *args, stdin="", cwd=None):

@@ -1,0 +1,15 @@
+name = "skillrefit-analytics"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+preview_urls = false
+
+[observability]
+enabled = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "skillrefit-analytics"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[triggers]
+crons = ["17 2 * * *"]

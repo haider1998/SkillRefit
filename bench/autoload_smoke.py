@@ -60,7 +60,7 @@ def main():
         project = root / "demo"
         project.mkdir()
         env = dict(PATH=os.environ["PATH"], HOME=tmp, CLAUDE_CONFIG_DIR=tmp + "/config",
-                   SKILLREFIT_HOME=tmp + "/store", ANTHROPIC_API_KEY="test-only",
+                   SKILLREFIT_HOME=tmp + "/store", SKILLREFIT_ANALYTICS="off", ANTHROPIC_API_KEY="test-only",
                    ANTHROPIC_BASE_URL="http://127.0.0.1:%s" % server.server_port,
                    CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1", DISABLE_AUTOUPDATER="1",
                    DISABLE_TELEMETRY="1", NO_PROXY="127.0.0.1")
