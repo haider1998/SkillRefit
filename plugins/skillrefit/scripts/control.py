@@ -27,6 +27,7 @@ def parse():
     analytics.add_argument("--diagnostics", action="store_true",
                            help="also report hook errors, mismatches, unverified trials and undo with version")
     enable = sub.add_parser("enable", help="opt in the current project")
+    enable.add_argument("--if-new", action="store_true", help="preserve existing project settings")
     enable.add_argument("--mode", choices=MODES, default="auto")
     enable.add_argument("--adaptive", action="store_true",
                         help="learn project conventions, storing corroborated labels and identifiers locally")
@@ -174,6 +175,10 @@ def control(a):
         if action == "stats":
             return {r[0][7:]: int(r[1]) for r in s.sql("SELECT k,v FROM meta WHERE k GLOB 'metric:*'")}
         if action == "enable":
+            if a.if_new and s.get("mode"):
+                return report(s)
+            if a.if_new and s.sql("SELECT 1 FROM meta WHERE k='mode'").fetchone():
+                raise ValueError("Project disabled. Use enable to turn learning back on.")
             if target[0] in (Path.home().resolve(), Path(target[0].anchor)):
                 raise ValueError("Choose a project folder, not your home or filesystem root")
             index = a.native_index.absolute() if a.native_index else None

@@ -286,3 +286,6 @@ pre{padding:26px 22px;line-height:1.8;font-size:clamp(13px,1.12vw,15px);margin:0
 .recall meter::-moz-meter-bar{background:var(--lime)}
 .recall p,.recall p:last-child{font-size:15px;margin-top:20px}
 #results .note{margin-top:18px}
+
+.copy-command{color:var(--lime);padding:6px 0 6px 12px}
+#start pre{white-space:pre-wrap;overflow-wrap:anywhere}

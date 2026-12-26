@@ -13,23 +13,24 @@ document.addEventListener('keydown', event => {
   }
 })
 
-const copy = document.querySelector('#clipboard')
-let reset
-copy.onclick = async () => {
-  const code = document.querySelector('pre code')
-  const label = copy.querySelector('span')
-  try {
-    await navigator.clipboard.writeText(code.textContent)
-    label.textContent = 'Copied!'
-  } catch {
-    const range = document.createRange()
-    range.selectNodeContents(code)
-    window.getSelection().removeAllRanges()
-    window.getSelection().addRange(range)
-    label.textContent = 'Selected for copying'
+for (const copy of document.querySelectorAll('#clipboard, .copy-command')) {
+  let reset
+  copy.onclick = async () => {
+    const code = copy.closest('.bar').nextElementSibling.querySelector('code')
+    const label = copy.querySelector('span') || copy
+    try {
+      await navigator.clipboard.writeText(code.textContent)
+      label.textContent = 'Copied!'
+    } catch {
+      const range = document.createRange()
+      range.selectNodeContents(code)
+      window.getSelection().removeAllRanges()
+      window.getSelection().addRange(range)
+      label.textContent = 'Selected for copying'
+    }
+    clearTimeout(reset)
+    reset = setTimeout(() => { label.textContent = 'Copy' }, 2500)
   }
-  clearTimeout(reset)
-  reset = setTimeout(() => { label.textContent = 'Copy' }, 2500)
 }
 
 // A fixed seed keeps the circuit illustration stable across loads.

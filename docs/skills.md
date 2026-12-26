@@ -1,10 +1,10 @@
 # Claude Code skill examples and prompts for SkillRefit
 
-Teach Claude Code your preferred headings, CSV columns or JSON keys.
+SkillRefit learns your preferred headings, CSV columns and JSON keys as you work.
 
 [Setup and privacy](usage.md) · [Browser guide](https://haider1998.github.io/SkillRefit/skills.html) · [Offline replay](../bench/skill_guides.py)
 
-Enable adaptive learning. Give the same format request in two chats with different inputs. For a permanent preference, start with “From now on” and check the first reply.
+Quickstart enables automatic learning. Matching replies across two chats can reveal a preference. A clear ongoing request like “From now on” can start a trial after one matching reply.
 
 The offline test checks reminders using sample replies. Claude chooses the final format.
 
@@ -14,7 +14,7 @@ The offline test checks reminders using sample replies. Claude chooses the final
 
 [Anthropic’s frontend-design skill](https://github.com/anthropics/skills/tree/main/skills/frontend-design) · After building a checkout page, give the designer a consistent handoff. The reminder covers the written review. It cannot enforce the visual design.
 
-**Teach in two sessions**
+**Example request**
 
 > For checkout reviews use Markdown headings Layout, Contrast, Open Questions.
 
@@ -37,7 +37,7 @@ Can guests pay?
 
 [Anthropic’s internal-comms skill](https://github.com/anthropics/skills/tree/main/skills/internal-comms) · Give a study group or product team a recap that names who is responsible for each follow-up.
 
-**Teach in two sessions**
+**Example request**
 
 > For meeting recaps use Markdown headings Decisions, Next Steps, Owners.
 
@@ -60,7 +60,7 @@ Maya
 
 [Anthropic’s xlsx skill](https://github.com/anthropics/skills/tree/main/skills/xlsx) · Before importing expenses into a workbook, ask for the CSV text in the reply. SkillRefit reads the header there. It cannot inspect a saved workbook.
 
-**Teach in two sessions**
+**Example request**
 
 > For travel expenses use CSV columns Date, Vendor, Amount.
 
@@ -79,7 +79,7 @@ Date,Vendor,Amount
 
 [Anthropic’s pptx skill](https://github.com/anthropics/skills/tree/main/skills/pptx) · Agree on the outline before building the slides. Ask for the outline as Markdown in the chat. The slide master and visual theme remain under your control.
 
-**Teach in two sessions**
+**Example request**
 
 > For investment proposals use Markdown headings Problem, Evidence, Ask.
 
@@ -102,7 +102,7 @@ Fund a pilot
 
 [Anthropic’s pdf skill](https://github.com/anthropics/skills/tree/main/skills/pdf) · After reading a sample invoice, return the fields as JSON in the reply. Check the amounts against the source yourself. The hook checks the key order only.
 
-**Teach in two sessions**
+**Example request**
 
 > For supplier invoices use JSON keys supplierName, currency, totalDue.
 
@@ -124,7 +124,7 @@ Fund a pilot
 
 [Anthropic’s webapp-testing skill](https://github.com/anthropics/skills/tree/main/skills/webapp-testing) · After a local browser check, capture enough detail for a teammate to reproduce a bug. The reminder structures the report and makes no judgment about test coverage.
 
-**Teach in two sessions**
+**Example request**
 
 > For browser regressions use Markdown headings Reproduction, Expected, Observed.
 
@@ -147,7 +147,7 @@ Empty state
 
 [Anthropic’s doc-coauthoring skill](https://github.com/anthropics/skills/tree/main/skills/doc-coauthoring) · When editing a factory procedure with a colleague, end with a short review that separates the proposed change from remaining concerns.
 
-**Teach in two sessions**
+**Example request**
 
 > For procedure reviews use Markdown headings Change, Reason, Risks.
 
@@ -170,7 +170,7 @@ Printer downtime
 
 [Anthropic’s skill-creator skill](https://github.com/anthropics/skills/tree/main/skills/skill-creator) · Use Skill Creator for the evaluation. Ask for a consistent summary of its results. SkillRefit learns the headings and leaves the tested skill untouched.
 
-**Teach in two sessions**
+**Example request**
 
 > For skill evaluations use Markdown headings Baseline, Result, Regressions.
 

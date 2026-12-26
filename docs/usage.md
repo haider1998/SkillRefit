@@ -15,6 +15,8 @@ Use `python` instead of `py -3` if that starts Python 3.11+ on your computer. Ke
 
 **Before enabling a project**, use `"$refit" analytics off` to disable default usage and diagnostic reporting across projects. [Reporting details](#analytics)
 
+For the fastest start, run `python3 ~/SkillRefit/skillrefit.py quickstart` from a trusted project after cloning to your home directory. On Windows use `py -3 "$HOME/SkillRefit/skillrefit.py" quickstart`. This combines first-time activation with the per-session launcher. Existing settings are preserved.
+
 Choose **one** option.
 
 1. **Per session.** Run `"$refit" enable` and then `"$refit" start`. This loads the plugin using the clone. Supply ordinary Claude flags after `start`. The wrapper snapshots installed versions before startup. No permanent Claude settings change. The Windows launcher copies only the plugin into a temporary directory, binds its hooks to the current Python interpreter and cleans up on normal exit.
@@ -91,7 +93,7 @@ To skip some duplicate reminders, optionally enable with `--adaptive --native-in
 | `status`, `why RULE`, `export` | Print JSON including learned labels. Export is a report, not a restorable database backup. |
 | `approve RULE` | Directly activate an existing pattern or repair ID or one of grid, compact, brief, npm or pnpm. Package manager must match the manifest. |
 | `undo RULE`, `restore RULE` | Hold one rule or restore its previous state while history is available. |
-| `forget RULE` | Delete the rule, supporting evidence, evaluations, links and pending session state. New evidence may teach it again. |
+| `forget RULE` | Delete the rule, supporting evidence, evaluations, links and pending session state. SkillRefit can learn it again from new evidence. |
 | `pause`, `resume` | Stop or resume processing for this project. |
 | `disable` | Stop processing until the next enable. Keeps stored preferences. |
 

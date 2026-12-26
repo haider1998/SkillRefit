@@ -2,7 +2,7 @@
 
 # SkillRefit · Self-improving AI skills for Claude Code
 
-**Teach Claude Code how you like work delivered.** SkillRefit learns project preferences and verified fixes. A fresh chat can use what worked in the last one, even when Claude fixed a mistake on its own. Your installed skills stay untouched.
+**SkillRefit learns as you work.** It picks up project preferences and verified fixes from your everyday chats. A fresh chat can use what worked in the last one, even when Claude fixed a mistake on its own. Your installed skills stay untouched.
 
 [**Try the interactive demo ↗**](https://haider1998.github.io/SkillRefit/#demo)  ·  [Skill examples](docs/skills.md)  ·  [Installation](#use-it-in-one-project)  ·  [Benchmarks](docs/results.md)  ·  [Feedback](https://github.com/haider1998/SkillRefit/issues/new?template=feedback.md)  ·  [Privacy](docs/usage.md#data-and-recovery)
 
@@ -14,7 +14,7 @@
 
 ## See it work in 30 seconds
 
-You ask twice, in separate sessions, “For meeting recaps use headings Decisions, Next Steps and Owners.” Both replies match. Now just ask for a team meeting recap.
+Your team uses the same three headings in two meeting recaps. SkillRefit picks up the pattern and reminds Claude next time.
 
 ![Two matching replies start a local trial. A meeting recap gets the preferred headings. A plain text request gets no reminder.](site/learning.svg)
 
@@ -64,6 +64,16 @@ The [prompt guide](docs/skills.md) pairs real Anthropic skills with sample tasks
 Start in the cloned SkillRefit folder with Python 3.11+ and the Claude Code CLI installed. Choose a project you trust.
 
 **Analytics is on by default.** SkillRefit reports activation, daily use and diagnostic categories to the project’s Cloudflare collector. To disable reporting across projects before setup, run `python3 skillrefit.py analytics off` from the clone. [What gets sent](docs/usage.md#analytics)
+
+### Start in one command
+
+From a trusted project, run the command below after cloning SkillRefit to your home directory. It starts Claude with automatic learning enabled for a new project. Repeat it to reuse existing settings.
+
+```sh
+python3 ~/SkillRefit/skillrefit.py quickstart
+```
+
+On Windows PowerShell, use `py -3 "$HOME/SkillRefit/skillrefit.py" quickstart`. To load SkillRefit whenever you run plain `claude`, use the local installation below.
 
 ### Load automatically in this project
 

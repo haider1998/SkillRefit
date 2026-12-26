@@ -13,6 +13,16 @@ from skillrefit import bind_python
 
 
 class Launcher(RefitFixture, unittest.TestCase):
+    def test_quickstart_preserves_project_settings(self):
+        self.cli("enable", "--adaptive", "--remember-paths")
+        self.cli("pause")
+        result = self.cli("enable", "--if-new", "--adaptive", "--learn-brief")
+        self.assertTrue(result["paused"])
+        self.assertTrue(result["remember_paths"])
+        self.cli("disable")
+        result = self.run_script("control.py", "enable", "--if-new", "--adaptive", "--learn-brief")
+        self.assertIn("Project disabled", result.stderr)
+
     def test_bound_hooks(self):
         folder = self.root / "temporary plugin"
         bind_python(folder)

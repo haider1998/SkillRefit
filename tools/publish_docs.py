@@ -11,9 +11,9 @@ from catalog import RAW, REPO, ROOT, SITE, URL, VERSION, recipes
 
 ROWS = list(recipes())
 TITLE = "Claude Code skill examples and prompts for SkillRefit"
-INTRO = "Teach Claude Code your preferred headings, CSV columns or JSON keys."
-HOW = ("Enable adaptive learning. Give the same format request in two chats with different inputs. "
-       "For a permanent preference, start with “From now on” and check the first reply.")
+INTRO = "SkillRefit learns your preferred headings, CSV columns and JSON keys as you work."
+HOW = ("Quickstart enables automatic learning. Matching replies across two chats can reveal a preference. "
+       "A clear ongoing request like “From now on” can start a trial after one matching reply.")
 LIMIT = "The offline test checks reminders using sample replies. Claude chooses the final format."
 PAGE = URL + "skills.html"
 
@@ -43,7 +43,7 @@ def markdown():
 
 [Anthropic’s {r['skill']} skill]({r['source']}) · {r['context']}
 
-**Teach in two sessions**
+**Example request**
 
 > {r['prompt']}
 
@@ -91,7 +91,7 @@ def html():
 <h1>Claude Code skills. <em>Your preferences.</em></h1>
 <p>{INTRO}</p>
 {cards('')}
-<h2>How do I teach a preference?</h2>
+<h2>How does SkillRefit learn?</h2>
 <p>{HOW}</p>
 <p><a href="{REPO}/blob/main/docs/usage.md">Enable adaptive learning ↗</a> · <a href="./#results">Benchmark ↗</a> · <a href="{REPO}/blob/main/bench/skill_guides.py">Offline replay ↗</a></p>
 <img src="learning.svg" class="diagram-wide" width="960" height="304" alt="Two matching replies start a local trial. Plain text requests skip the reminder.">
@@ -103,7 +103,7 @@ def html():
 <small>{i:02} / <a href="{r['source']}">{r['skill']} ↗</a></small>
 <h2>{r['title']}</h2>
 <p>{r['context']}</p>
-<h3>Teach in two sessions</h3>
+<h3>Example request</h3>
 <blockquote>{r['prompt']}</blockquote>
 <h3>Sample final reply</h3>
 <pre class="terminal"><code>{r['reply']}</code></pre>

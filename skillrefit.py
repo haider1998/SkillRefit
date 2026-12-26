@@ -24,12 +24,17 @@ def bind_python(target):
 
 def main(args):
     control = [sys.executable, "-I", "-S", PLUGIN / "scripts/control.py"]
-    if args[:1] != ["start"]:
+    quickstart = args[:1] == ["quickstart"]
+    if not quickstart and args[:1] != ["start"]:
         return subprocess.call([*control, *args])
     claude = shutil.which("claude")
     if not claude:
         sys.exit("Install Claude Code and check that claude is on PATH.")
-    if subprocess.call([*control, "status"], stdout=subprocess.DEVNULL):
+    if quickstart:
+        if subprocess.call([*control, "enable", "--if-new", "--adaptive", "--learn-brief"],
+                           stdout=subprocess.DEVNULL):
+            return 1
+    elif subprocess.call([*control, "status"], stdout=subprocess.DEVNULL):
         return 1
     inventory = subprocess.run([claude, "plugin", "list", "--json"], stdout=subprocess.PIPE)
     if inventory.returncode or subprocess.run([*control, "inventory"], input=inventory.stdout,
