@@ -33,7 +33,10 @@ def key(path):
 
 def locate(cwd, create=False, exact=False):
     """Never let an enclosing opt-in cover a nested repository."""
-    base = Path(os.environ.get("SKILLREFIT_HOME") or Path.home() / ".local/share/skillrefit")
+    default = Path.home() / ".local/share/skillrefit"
+    if os.name == "nt":
+        default = Path(os.environ["LOCALAPPDATA"]) / "SkillRefit"
+    base = Path(os.environ.get("SKILLREFIT_HOME") or default)
     if not base.is_absolute() or base.is_symlink():
         raise ValueError("Choose a private absolute data directory")
     if create:
@@ -41,7 +44,11 @@ def locate(cwd, create=False, exact=False):
     if not base.is_dir():
         return None
     info = base.stat()
-    if info.st_uid != os.getuid() or info.st_mode & 0o077:
+    # Windows inherits the profile directory ACL. POSIX mode bits cannot describe it.
+    if os.name == "nt":
+        if base.resolve() != base:
+            raise ValueError("Choose a direct private data directory")
+    elif info.st_uid != os.getuid() or info.st_mode & 0o077:
         raise ValueError("Data directory must be private (chmod 700)")
     for root in (cwd, *cwd.parents):
         db = base / (key(root) + ".sqlite3")

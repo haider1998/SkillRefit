@@ -127,7 +127,12 @@ class Refit(RefitFixture, unittest.TestCase):
         other = self.root / "outside.tsx"
         other.write_text(GRID)
         link = self.admin / "Linked.tsx"
-        link.symlink_to(other)
+        try:
+            link.symlink_to(other)
+        except OSError as exc:
+            if getattr(exc, "winerror", None) != 1314:
+                raise
+            self.skipTest("Windows symlink permission unavailable")
         self.assertNotEqual(self.run_script("control.py", "example", link).returncode, 0)
 
     def test_explicit_brief(self):

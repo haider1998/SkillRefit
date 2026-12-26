@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 BASE = Path(__file__).resolve().parents[1]
@@ -21,15 +22,15 @@ def main():
 
         def event(session, kind, **fields):
             data = dict(cwd=str(project), session_id=session, hook_event_name=kind, **fields)
-            output = run(["python3", "-I", "-S", HOOK], data)
+            output = run([sys.executable, "-I", "-S", HOOK], data)
             return json.loads(output or "{}").get("hookSpecificOutput", {}).get("additionalContext", "")
 
-        run([BASE / "skillrefit", "enable", "--learn-brief"])
+        run([sys.executable, BASE / "skillrefit.py", "enable", "--learn-brief"])
         for session, reply in [("one", "Fixed the broken link. Tests passed."),
                                ("two", "Updated the checkout button. Tests passed.")]:
             event(session, "UserPromptSubmit", prompt="Please keep the final summary brief.")
             event(session, "Stop", last_assistant_message=reply)
-            rule = json.loads(run([BASE / "skillrefit", "why", "brief"]))["rules"][0]
+            rule = json.loads(run([sys.executable, BASE / "skillrefit.py", "why", "brief"]))["rules"][0]
             print(f"Session {session}: {rule['state']}.")
 
         reminder = event("routine", "UserPromptSubmit", prompt="Fix the login button.")

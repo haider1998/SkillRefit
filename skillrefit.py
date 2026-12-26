@@ -1,0 +1,47 @@
+"""Portable launcher. Use py -3 skillrefit.py on Windows, python3 elsewhere."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+PLUGIN = Path(__file__).resolve().parent / "plugins/skillrefit"
+
+
+def bind_python(target):
+    """Pin hooks to the launcher interpreter without editing the installed plugin."""
+    shutil.copytree(PLUGIN, target, ignore=shutil.ignore_patterns("__pycache__"))
+    path = target / "hooks/hooks.json"
+    settings = json.loads(path.read_text(encoding="utf-8"))
+    for groups in settings["hooks"].values():
+        for group in groups:
+            for hook in group["hooks"]:
+                hook["command"] = sys.executable
+    path.write_text(json.dumps(settings), encoding="utf-8")
+
+
+def main(args):
+    control = [sys.executable, "-I", "-S", PLUGIN / "scripts/control.py"]
+    if args[:1] != ["start"]:
+        return subprocess.call([*control, *args])
+    claude = shutil.which("claude")
+    if not claude:
+        sys.exit("Install Claude Code and check that claude is on PATH.")
+    if subprocess.call([*control, "status"], stdout=subprocess.DEVNULL):
+        return 1
+    inventory = subprocess.run([claude, "plugin", "list", "--json"], stdout=subprocess.PIPE)
+    if inventory.returncode or subprocess.run([*control, "inventory"], input=inventory.stdout,
+                                               stdout=subprocess.DEVNULL).returncode:
+        print("SkillRefit inventory unavailable. Check project registration.", file=sys.stderr)
+    with tempfile.TemporaryDirectory(prefix="skillrefit-") as folder:
+        plugin = PLUGIN
+        if os.name == "nt" or not shutil.which("python3"):
+            plugin = Path(folder) / "skillrefit"
+            bind_python(plugin)
+        return subprocess.call([claude, "--plugin-dir", plugin, *args[1:]])
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -60,7 +60,12 @@ class Learning(RefitFixture, unittest.TestCase):
 
     def test_native_index_symlink(self):
         index = self.root / "MEMORY.md"
-        index.symlink_to(self.example)
+        try:
+            index.symlink_to(self.example)
+        except OSError as exc:
+            if getattr(exc, "winerror", None) != 1314:
+                raise
+            self.skipTest("Windows symlink permission unavailable")
         self.assertNotEqual(self.run_script("control.py", "enable", "--adaptive",
                                             "--native-index", index).returncode, 0)
 

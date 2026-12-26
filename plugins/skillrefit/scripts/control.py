@@ -150,7 +150,7 @@ def control(a):
         if action == "stats":
             return {r[0][7:]: int(r[1]) for r in s.sql("SELECT k,v FROM meta WHERE k GLOB 'metric:*'")}
         if action == "enable":
-            if target[0] in (Path.home().resolve(), Path("/")):
+            if target[0] in (Path.home().resolve(), Path(target[0].anchor)):
                 raise ValueError("Choose a project folder, not your home or filesystem root")
             index = a.native_index.absolute() if a.native_index else None
             if index and (not a.adaptive or index.name != "MEMORY.md" or index.resolve() != index

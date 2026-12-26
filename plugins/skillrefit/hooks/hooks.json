@@ -5,8 +5,14 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
-            "timeout": 2
+            "command": "python3",
+            "timeout": 2,
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
+            ],
+            "onFailure": "continue"
           }
         ]
       }
@@ -16,8 +22,14 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
-            "timeout": 2
+            "command": "python3",
+            "timeout": 2,
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
+            ],
+            "onFailure": "continue"
           }
         ]
       }
@@ -27,8 +39,14 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
-            "timeout": 2
+            "command": "python3",
+            "timeout": 2,
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
+            ],
+            "onFailure": "continue"
           }
         ],
         "matcher": "Skill|Edit|Write"
@@ -38,27 +56,51 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
+            "command": "python3",
             "timeout": 2,
-            "if": "Bash(npm test)"
+            "if": "Bash(npm test)",
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
+            ],
+            "onFailure": "continue"
           },
           {
             "type": "command",
-            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
+            "command": "python3",
             "timeout": 2,
-            "if": "Bash(pnpm test)"
+            "if": "Bash(pnpm test)",
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
+            ],
+            "onFailure": "continue"
           },
           {
             "type": "command",
-            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
+            "command": "python3",
             "timeout": 2,
-            "if": "Bash(pytest)"
+            "if": "Bash(pytest)",
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
+            ],
+            "onFailure": "continue"
           },
           {
             "type": "command",
-            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
+            "command": "python3",
             "timeout": 2,
-            "if": "Bash(python3 -m unittest)"
+            "if": "Bash(python3 -m unittest)",
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
+            ],
+            "onFailure": "continue"
           }
         ]
       }
@@ -69,27 +111,51 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
+            "command": "python3",
             "timeout": 2,
-            "if": "Bash(npm test)"
+            "if": "Bash(npm test)",
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
+            ],
+            "onFailure": "continue"
           },
           {
             "type": "command",
-            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
+            "command": "python3",
             "timeout": 2,
-            "if": "Bash(pnpm test)"
+            "if": "Bash(pnpm test)",
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
+            ],
+            "onFailure": "continue"
           },
           {
             "type": "command",
-            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
+            "command": "python3",
             "timeout": 2,
-            "if": "Bash(pytest)"
+            "if": "Bash(pytest)",
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
+            ],
+            "onFailure": "continue"
           },
           {
             "type": "command",
-            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
+            "command": "python3",
             "timeout": 2,
-            "if": "Bash(python3 -m unittest)"
+            "if": "Bash(python3 -m unittest)",
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
+            ],
+            "onFailure": "continue"
           }
         ]
       }
@@ -99,8 +165,14 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
-            "timeout": 2
+            "command": "python3",
+            "timeout": 2,
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
+            ],
+            "onFailure": "continue"
           }
         ]
       }
@@ -110,8 +182,14 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
-            "timeout": 2
+            "command": "python3",
+            "timeout": 2,
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
+            ],
+            "onFailure": "continue"
           }
         ]
       }
@@ -121,8 +199,14 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
-            "timeout": 2
+            "command": "python3",
+            "timeout": 2,
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
+            ],
+            "onFailure": "continue"
           }
         ]
       }
@@ -132,8 +216,14 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
-            "timeout": 2
+            "command": "python3",
+            "timeout": 2,
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
+            ],
+            "onFailure": "continue"
           }
         ]
       }
@@ -143,8 +233,14 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I -S \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\"",
-            "timeout": 2
+            "command": "python3",
+            "timeout": 2,
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
+            ],
+            "onFailure": "continue"
           }
         ],
         "matcher": "Skill"
