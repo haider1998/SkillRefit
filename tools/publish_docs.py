@@ -62,7 +62,7 @@ def markdown():
 
 def html():
     data = json.dumps({"@context": "https://schema.org", "@type": "TechArticle", "headline": TITLE,
-                       "url": PAGE, "description": INTRO, "image": URL + "preview.png",
+                       "url": PAGE, "description": INTRO, "image": URL + "launch.png",
                        "about": {"@type": "SoftwareApplication", "@id": URL + "#plugin", "name": "SkillRefit"},
                        "articleSection": [r["title"] for r in ROWS]}, ensure_ascii=False, indent=2)
     text = f"""<!doctype html>
@@ -77,7 +77,7 @@ def html():
 <meta property="og:type" content="article">
 <meta property="og:title" content="{TITLE}">
 <meta property="og:description" content="{INTRO}">
-<meta property="og:image" content="{URL}preview.png">
+<meta property="og:image" content="{URL}launch.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="style.css">

@@ -6,13 +6,19 @@
 <title>SkillRefit | Self-improving AI skills for Claude Code</title>
 <meta name="description" content="SkillRefit is an open-source Claude Code plugin that remembers preferred formats and verified file locations across sessions. Compare it with native auto memory.">
 <link rel="canonical" href="https://haider1998.github.io/SkillRefit/">
-<meta name="theme-color" content="#08090a">
+<meta name="theme-color" content="#f8f8f2">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://haider1998.github.io/SkillRefit/">
-<meta property="og:title" content="SkillRefit — Stop repeating yourself in Claude Code">
-<meta property="og:description" content="Compare four Claude Code workflows before and after project-specific reminders.">
-<meta property="og:image" content="https://haider1998.github.io/SkillRefit/preview.png">
-<meta property="og:image:alt" content="SkillRefit for Claude Code with a glowing stack of skill layers">
+<meta property="og:title" content="SkillRefit — Self-learning skills for Claude Code">
+<meta property="og:description" content="SkillRefit learns from your corrections and verified fixes. Try a new chat and see what Claude remembers.">
+<meta property="og:image" content="https://haider1998.github.io/SkillRefit/launch.png">
+<meta property="og:image:alt" content="SkillRefit for Claude Code showing a verified checkout file in the ui folder">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:title" content="SkillRefit · Self-learning skills for Claude Code">
+<meta name="twitter:description" content="See how a verified fix follows you into the next chat.">
+<meta name="twitter:image" content="https://haider1998.github.io/SkillRefit/launch.png">
+<meta name="twitter:image:alt" content="SkillRefit remembers the verified path ui/checkout.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">
@@ -21,7 +27,7 @@
   "@type": "SoftwareApplication",
   "name": "SkillRefit",
   "url": "https://haider1998.github.io/SkillRefit/",
-  "image": "https://haider1998.github.io/SkillRefit/preview.png",
+  "image": "https://haider1998.github.io/SkillRefit/launch.png",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "macOS, Linux, Windows",
   "softwareRequirements": "Claude Code CLI and Python 3.11 or later",
@@ -46,97 +52,72 @@
 <link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="style.css">
 <script src="site.js" defer></script>
-<noscript><style>
-.controls,.factors button svg:last-child,#clipboard{display:none}
-.studio{display:block}
-.factors [aria-pressed=false]+p{display:block}
-</style></noscript>
+<noscript><style>.interactive,.copy-command,#clipboard,.controls{display:none!important}</style></noscript>
 </head>
-<body>
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
-<symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2q0-5 8-5t8 5v2"/></symbol>
-<symbol id="skill" viewBox="0 0 24 24"><path d="M12 2 22 7 12 12 2 7ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
-<symbol id="model" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12L3 7m9 5 9-5"/></symbol>
-<symbol id="project" viewBox="0 0 24 24"><path d="M2 18V6a2 2 0 0 1 2-2h6l3 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></symbol>
-<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
-<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
-<symbol id="copy" viewBox="0 0 24 24"><rect width="13" height="14" x="8" y="8" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h1"/></symbol>
-</svg>
-<header><div class="wrap">
-<a href="#top" class="brand"><img src="logo.svg" alt="" width="34" height="34">SkillRefit</a>
-<nav id="links"><a href="#demo">Demo</a><a href="#results">Results</a><a href="#start">Install</a><a href="#feedback">Feedback</a><a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md">Docs <svg><use href="#out"/></svg></a></nav>
-<a class="github btn" href="https://github.com/haider1998/SkillRefit"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 .5a11.8 11.8 0 0 0-3.73 23c.59.1.81-.26.81-.57v-2.2c-3.29.71-3.98-1.4-3.98-1.4-.54-1.36-1.31-1.72-1.31-1.72-1.07-.73.08-.72.08-.72 1.19.08 1.81 1.22 1.81 1.22 1.05 1.8 2.76 1.28 3.44.98.1-.76.41-1.28.75-1.57-2.63-.3-5.39-1.31-5.39-5.84 0-1.29.46-2.34 1.22-3.17-.12-.3-.53-1.5.12-3.13 0 0 .99-.32 3.25 1.21a11.3 11.3 0 0 1 5.92 0c2.26-1.53 3.25-1.21 3.25-1.21.65 1.63.24 2.83.12 3.13.76.83 1.22 1.88 1.22 3.17 0 4.54-2.77 5.54-5.4 5.83.42.37.8 1.09.8 2.2v3.22c0 .31.22.68.82.57A11.8 11.8 0 0 0 12 .5"/></svg>GitHub <svg><use href="#out"/></svg></a>
-<button class="menu" aria-expanded="false" aria-controls="links" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></svg></button>
-</div></header>
-<main id="top">
-<div class="hero wrap">
+<body id="top">
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="#top"><img width="32" height="32" src="logo.svg" alt="">SkillRefit</a>
+<a href="#demo">Demo</a><a href="#results">Benchmarks</a><a href="skills.html">Skills</a>
+<a href="https://github.com/haider1998/SkillRefit">GitHub ↗</a>
+<a class="btn install" href="#start" aria-haspopup="dialog">Install <span aria-hidden="true">⌄</span></a>
+</nav></header>
+<main class="wrap">
+<div class="hero">
 <div class="intro">
-<div class="badge"><i></i>Claude Code plugin · Alpha</div>
-<h1>Stop repeating<br><em>yourself.</em></h1>
-<p>SkillRefit learns from your Claude Code chats and brings verified fixes into the next one.</p>
-<div class="actions"><a class="primary btn" href="#start">Install SkillRefit <svg><use href="#arrow"/></svg></a><a class="btn" href="#demo"><svg viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z"/></svg>Try the demo</a></div>
+<span class="label">Open-source plugin for Claude Code</span>
+<h1>New chat.<br><em>Less rework.</em></h1>
+<p>SkillRefit learns from your corrections and verified fixes, then reminds Claude what worked in the next chat.</p>
+<div class="actions"><a href="#start" class="btn install" aria-haspopup="dialog">Install SkillRefit <span aria-hidden="true">⌄</span></a><a class="btn secondary" href="#demo">Try the demo ↓</a></div>
+<p class="sub">Local learning · Zero extra model calls · Apache 2.0</p>
 </div>
-<div class="art">
-<svg aria-hidden="true" class="board" viewBox="-480 -320 960 640"><defs>
-<pattern id="grid" patternUnits="userSpaceOnUse" width="96" height="52"><path d="M0 26 48 0 96 26 48 52Z" stroke="#c8ebb3" stroke-opacity=".09" stroke-width=".8"/></pattern>
-<g id="tracks">
-<path d="M85 42 260 -53h56l140 -76M110 60l178 -96h40l128 -69M120 73l153 -83h68l76 -41M120 87l135 -73h117l76 -41M140 98l126 -68h40M146 110l118 -64h100l60 33M110 134l106 -57h64l151 82M88 149l96 -52h55l174 94M54 163l82 -44h60l189 102M30 180l66 -36h59l215 117"/>
-<path class="signal" d="M456 -105 328 -36H288L110 60M431 159 280 77h-64l-106 57M30 180l66 -36h59l215 117"/>
-<g fill="#b3ff55" stroke="none"><circle cx="306" cy="30" r="3"/><circle cx="341" cy="-10" r="2"/><circle cx="280" cy="77" r="2"/><circle cx="196" cy="119" r="2"/></g>
-</g></defs>
-<rect x="-480" y="-320" width="960" height="640" fill="url(#grid)" stroke="none"/>
-<g stroke="#89b562" stroke-opacity=".46" stroke-width="1"><use href="#tracks"/><use href="#tracks" transform="scale(-1 1) translate(0 -30)"/><use href="#tracks" transform="scale(-1 -1) translate(0 39)"/><use href="#tracks" transform="scale(1 -1) translate(0 60)"/></g>
-<g id="dust" stroke="none" fill="#b5ff64"></g>
-</svg>
-<svg class="orbit" aria-hidden="true" viewBox="0 0 600 600">
-<g transform="translate(300 300) scale(1 .59)" stroke="#acff57">
-<circle r="290" opacity=".25" stroke-width="1"/><circle r="310" opacity=".4" stroke-dasharray="1 10" stroke-width="4"/>
-<g class="spin"><path d="M-290 0a290 290 0 0 1 86-206M290 0a290 290 0 0 1-86 206" stroke-dasharray="1 9"/><circle r="5" cx="290" fill="#d9ffa1"/><circle r="5" cx="-290" fill="#d9ffa1"/></g></g>
-<path d="M76 96v38l116 64M524 96v38l-116 64M76 504v-38l116-64M524 504v-38l-116-64" stroke="#a5fb5c" opacity=".55" stroke-width="1" stroke-dasharray="3 5"/>
-</svg>
-<div class="layers"><img src="base.webp" class="base" alt=""><img src="memory.webp" class="memory" alt=""><img src="core.webp" class="core" alt=""></div>
-<a class="pin pin0" href="#demo-habits" data-key="0"><svg><use href="#person"/></svg>Habits</a>
-<a class="pin pin1" href="#demo-skills" data-key="1"><svg><use href="#skill"/></svg>Skills</a>
-<a class="pin pin2" href="#demo-models" data-key="2"><svg><use href="#model"/></svg>Models</a>
-<a class="pin pin3" href="#demo-projects" data-key="3"><svg><use href="#project"/></svg>Projects</a>
-
-</div>
-</div>
-<div class="strip"><ul class="wrap">
-<li><svg viewBox="0 0 24 24"><path d="m12 2 9 4v5q0 7-9 11-9-4-9-11V6Z M8 12l3 3 5-6"/></svg>Local-first</li>
-<li><svg viewBox="0 0 24 24"><path d="m14 2-11 12h8l-1 8 11-13h-8Z"/></svg>No extra model calls</li>
-<li><svg viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Skills stay untouched</li>
-<li><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 3l-4 18"/></svg>Open source</li>
-</ul></div>
-<section id="results" class="wrap split">
-<div><small>Claude Code · Scripted benchmark</small>
-<h2>Before the first <em>memory lookup.</em></h2>
-<p>Claude received the right headings or file path in all four follow-ups with SkillRefit.</p>
-<p class="note"><a href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md">See the test, timings and limits →</a></p></div>
-<figure class="recall">
-<figcaption>Follow-ups with the right context</figcaption>
-<div>Native memory <strong>0 / 4</strong></div><meter min="0" max="4" value="0" aria-label="Native memory"></meter>
-<div>With SkillRefit <strong>4 / 4</strong></div><meter min="0" max="4" value="4" aria-label="Native memory with SkillRefit"></meter>
-<p>After reading the linked note, both reached 4 / 4. The test measures context delivery.</p>
-</figure>
-</section>
-<section id="demo" class="wrap">
-<small>Interactive demo</small>
-<h2>Four tasks. <em>Before and after.</em></h2>
-<p>Try a task, then change the request to see when the reminder disappears.</p>
+<figure class="art">
+<svg role=img aria-label="A checkout file and its project folder" viewBox="0 0 560 465">
+<defs>
+<linearGradient id="back" x2=".9" y2="1"><stop stop-color="#7fb79b"/><stop offset=".7" stop-color="#14553b"/><stop offset="1" stop-color="#082818"/></linearGradient>
+<linearGradient id="face" x2=".8" y2="1"><stop stop-color="#b6ffcb"/><stop offset=".34" stop-color="#74dca6"/><stop offset="1" stop-color="#178258"/></linearGradient>
+<linearGradient id="page" x2="1" y2=".8"><stop stop-color="white"/><stop offset="1" stop-color="#d7e9df"/></linearGradient>
+<filter id="blur" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="14"/></filter>
+<filter id="lift" x="-30%" y="-50%" width="170%" height="230%"><feDropShadow dx="1" dy="10" stdDeviation="9" flood-color="#0b3122" flood-opacity=".23"/></filter>
+</defs>
+<ellipse cx="278" cy="384" rx="185" ry="27" transform="rotate(-8 278 384)" fill="#102c20" opacity=".34" filter="url(#blur)"/>
+<g transform="matrix(1 -.165 .11 1 55 137)">
+<path d="M0 257V19Q0 0 20 0H126Q139 0 148 12L168 36H355Q374 36 374 55V260Q374 281 355 281H22Q0 281 0 257" fill="url(#back)" stroke="#6cb48e" stroke-width="3"/>
+<g id="sheet"><rect x="42" y="-25" width="307" height="260" rx="14" fill="#8ba998" stroke="#ebfff2" transform="rotate(5 194 100)"/>
+<rect x="29" y="-38" width="309" height="247" rx="14" fill="url(#page)" stroke="white" stroke-width="3" filter="url(#lift)"/>
+<g fill="#296545" font-family="monospace"><text x="54" y="22" font-size="20" font-weight="bold">&lt;/&gt; checkout.html</text><text x="54" y="60" font-size="15">&lt;button&gt;Reserve&lt;/button&gt;</text></g>
+<path stroke="#a5bcaf" stroke-width="7" stroke-linecap="round" d="M57 83h159m-159 20h105m14 0h95"/></g>
+<path d="M16 260 34 132Q37 114 53 114H395Q412 114 410 134L389 268Q387 283 370 283H35Q15 283 16 260" fill="#11523a" stroke="#0c6c48" stroke-width="4"/>
+<path d="M16 254 34 126Q37 109 53 109H395Q412 109 410 129L389 263Q387 278 370 278H35Q15 278 16 254" fill="url(#face)" stroke="#aeffd0" stroke-width="2"/>
+<path d="M41 126H399" stroke="white" opacity=".48" stroke-dasharray="3 4"/>
+<text x="56" y="238" font-family="monospace" font-size="35" fill="#175d42">ui/</text>
+</g>
+<g id="tick" filter="url(#lift)"><rect x="253" y="299" width="265" height="57" rx="15" fill="#102e22"/><circle cx="282" cy="327" r="13" fill="#a6fcc1"/><path d="m276 327 4 4 8-9" stroke="#155138" stroke-width="2.5" fill="none"/><text id="path" x="306" y="333" font-family="monospace" font-size="17" fill="white">ui/checkout.html</text></g>
+</svg><figcaption><span id="stepText" aria-live="polite">New chat · Claude gets the verified path.</span>
+<div class="steps interactive" role="group" aria-label="File recovery example">
+<button data-step="0">Missed</button><button data-step="1">Fixed</button><button data-step="2" aria-pressed="true">Reused</button>
+</div></figcaption></figure></div>
+<section class=row id=demo><div><span class=label>Interactive demo · No account needed</span><h2>Try a fresh chat.</h2><div class="switch interactive"><button id=checkout aria-pressed=true>Checkout file</button><button id=notes aria-pressed=false>Meeting notes</button></div><p id="history">Claude tried the wrong folder, then edited ui/checkout.html. Optional path memory was enabled.</p>
+<a class="link" href="#examples">Explore four more examples →</a></div>
+<div class=card><div class=bar><strong>New chat</strong><small id="skill">frontend-design</small></div><div aria-live=polite><div class="bubble" id="question">Change Pay to Reserve in checkout.html.</div><small id="badge">SkillRefit reminder</small><div class="answer" id="answer">Check ui/checkout.html first.</div></div><button class="link interactive" id="exception">Try a different folder →</button></div></section>
+<section class="row" id="results"><div><span class=label>Claude Code 2.1.352 · scripted test</span><h2>Before the first lookup.</h2><p>In four scripted follow-ups, SkillRefit supplied the right details before Claude read a linked note.</p><div class="switch interactive"><button id=before aria-pressed=true>Before lookup</button><button id=after aria-pressed=false>After lookup</button></div></div>
+<div class=card aria-live=polite><div class=bar>Native memory <strong id=score>0 / 4</strong></div><div class="track native"><div id="fill"></div></div><div class=bar>Native + SkillRefit <strong>4 / 4</strong></div><div class=track><div class="full"></div></div><p style="font-size:14px">Five repeats of two recaps and two edits. Median plugin overhead was 1.63 seconds per four tasks.</p><a class=link href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md">Read the benchmark ↗</a></div></section>
+<section id="examples"><span id="how"></span>
+<small>More examples</small>
+<h2>How it works in practice.</h2>
+<p>Choose a task and try an exception.</p>
 <div class="studio">
 <nav class="scenarios" aria-label="Compare scenarios">
-<a href="#demo-habits" aria-controls="demo-habits"><svg><use href="#person"/></svg><span>Habits<span>Meeting notes</span></span></a>
-<a href="#demo-skills" aria-controls="demo-skills"><svg><use href="#skill"/></svg><span>Skills<span>Expense sheets</span></span></a>
-<a href="#demo-models" aria-controls="demo-models"><svg><use href="#model"/></svg><span>Models<span>Short handoffs</span></span></a>
-<a href="#demo-projects" aria-controls="demo-projects"><svg><use href="#project"/></svg><span>Projects<span>Installing packages</span></span></a>
+<a href="#demo-habits" aria-controls="demo-habits"><span>Habits<span>Meeting notes</span></span></a>
+<a href="#demo-skills" aria-controls="demo-skills"><span>Skills<span>Expense sheets</span></span></a>
+<a href="#demo-models" aria-controls="demo-models"><span>Models<span>Short handoffs</span></span></a>
+<a href="#demo-projects" aria-controls="demo-projects"><span>Projects<span>Installing packages</span></span></a>
 </nav>
 <div class="cases" aria-live="polite">
 <article class="case" id="demo-habits">
 <div class="request"><span>01 / 04</span><h3>Draft our team meeting recap.</h3><a href="examples.html#habits">internal-comms ↗</a></div>
 <div class="comparison">
 <div><b>Before</b><div>The launch is Friday. Maya will send invites.</div></div>
-<svg aria-hidden="true"><use href="#arrow"/></svg>
+<span class="arrow" aria-hidden="true">→</span>
 <div><b><img src="logo.svg" width="18" height="18" alt="">After SkillRefit</b><div><strong>Decisions</strong> Launch Friday.<br><strong>Next Steps</strong> Send invites.<br><strong>Owners</strong> Maya.</div></div>
 </div>
 <p>SkillRefit learns your headings from two matching recaps.</p>
@@ -146,7 +127,7 @@
 <div class="request"><span>02 / 04</span><h3>Prepare travel expenses.</h3><a href="examples.html#skills">xlsx ↗</a></div>
 <div class="comparison">
 <div><b>Before</b><div><code>Cost,Merchant,Day<br>12,Metro,2026-05-01</code></div></div>
-<svg aria-hidden="true"><use href="#arrow"/></svg>
+<span class="arrow" aria-hidden="true">→</span>
 <div><b><img src="logo.svg" width="18" height="18" alt="">After SkillRefit</b><div><code>Date,Vendor,Amount<br>2026-05-01,Metro,12</code></div></div>
 </div>
 <p>SkillRefit learns your column order from two matching CSV replies.</p>
@@ -156,7 +137,7 @@
 <div class="request"><span>03 / 04</span><h3>Fix the login button.</h3><a href="examples.html#models">doc-coauthoring ↗</a></div>
 <div class="comparison">
 <div><b>Before</b><div><strong>Reminder sent</strong><br>Keep the report brief.<br>“Fixed login. Tests passed.”</div></div>
-<svg aria-hidden="true"><use href="#arrow"/></svg>
+<span class="arrow" aria-hidden="true">→</span>
 <div><b><img src="logo.svg" width="18" height="18" alt="">After SkillRefit</b><div><strong>Reminder skipped</strong><br>This model already keeps it short.<br>“Fixed login. Tests passed.”</div></div>
 </div>
 <p>Your test scores show the new model can skip this reminder.</p>
@@ -166,18 +147,18 @@
 <div class="request"><span>04 / 04</span><h3>Install dependencies.</h3><a href="examples.html#projects">frontend-design ↗</a></div>
 <div class="comparison">
 <div><b>Before</b><div><code>npm install</code><br>Wrong tool for this repository.</div></div>
-<svg aria-hidden="true"><use href="#arrow"/></svg>
+<span class="arrow" aria-hidden="true">→</span>
 <div><b><img src="logo.svg" width="18" height="18" alt="">After SkillRefit</b><div><code>pnpm install</code><br>Matches the project’s settings.</div></div>
 </div>
 <p>SkillRefit checks the project’s package manager before learning your pnpm preference.</p>
 <details><summary>Change to npm</summary><div><strong>“Install dependencies.”</strong> The project now declares npm. SkillRefit holds the old pnpm reminder. It does not run an install command.</div></details>
 </article>
 </div>
-<div class="controls"><a href="examples.html">Read the examples ↗</a><button id="play">▶ Play all</button><button id="next" class="btn primary">Next example <svg><use href="#arrow"/></svg></button></div>
+<div class="controls interactive"><a href="examples.html">Read the examples ↗</a><button id="play">▶ Play all</button><button id="next" class="btn">Next example </button></div>
 </div>
 <p class="note">Sample replies illustrate the workflow. <a href="#offline">Run the hooks locally →</a></p>
 </section>
-<section class="wrap library" id="skills">
+<section class="library" id="skills">
 <small>Public skill examples</small>
 <h2>Same skill. <em>Your format.</em></h2>
 <p>Choose a skill for ready-to-use prompts and sample replies.</p>
@@ -197,69 +178,48 @@
 <!-- /sync:cards -->
 <p class="note"><a href="skills.html">Explore the prompt guide →</a> · <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md">Compare with native memory →</a></p>
 </section>
-<section id="how" class="wrap">
-<small>How SkillRefit works</small>
-<h2>What makes a skill fit <em>you?</em></h2>
-<p>See how each change affects reminders.</p>
-<div class="explore">
-<div class="factors">
-<button aria-pressed="true" data-key="0"><svg><use href="#person"/></svg><span>Your working habits</span><svg><use href="#arrow"/></svg></button>
-<p>You always arrange meeting notes the same way. With adaptive learning enabled, matching headings in two separate sessions can start a trial.</p>
-<button aria-pressed="false" data-key="1"><svg><use href="#skill"/></svg><span>Your installed skills</span><svg><use href="#arrow"/></svg></button>
-<p>A spreadsheet skill can handle CSV files without knowing the column order your team expects. SkillRefit adds that local convention to Claude’s context.</p>
-<button aria-pressed="false" data-key="2"><svg><use href="#model"/></svg><span>Your AI model</span><svg><use href="#arrow"/></svg></button>
-<p>Opus and Sonnet may handle the same guidance differently. You can supply test results for each model to hold back reminders that hurt or no longer help.</p>
-<button aria-pressed="false" data-key="3"><svg><use href="#project"/></svg><span>Your project and tools</span><svg><use href="#arrow"/></svg></button>
-<p>One repository uses npm. Another uses pnpm. SkillRefit checks the project’s declared package manager and lockfiles before learning that preference.</p>
-</div>
-<div class="map">
-<svg viewBox="0 0 480 255" class="diagram" aria-hidden="true">
-<g transform="translate(240 128)">
-<circle r="109" stroke-dasharray="1 7" stroke-width="3" opacity=".27"/>
-<circle r="90" opacity=".13"/><circle r="64" opacity=".24"/>
-<g class="spin"><path d="M0-90a90 90 0 0 1 64 27M0 90a90 90 0 0 1-64-27" stroke-width="3"/></g>
-<circle r="49" fill="#182410"/><image href="logo.svg" x="-23" y="-23" width="46" height="46"/></g>
-<g class="node active"><path d="M65 48 H152 L197 99"/><circle cx="65" cy="48" r="29"/><use href="#person" x="53" y="36" width="24" height="24"/></g>
-<g class="node"><path d="M415 48 H327 L283 99"/><circle cx="415" cy="48" r="29"/><use href="#skill" x="403" y="36" width="24" height="24"/></g>
-<g class="node"><path d="M65 208 H152 L197 157"/><circle cx="65" cy="208" r="29"/><use href="#model" x="53" y="196" width="24" height="24"/></g>
-<g class="node"><path d="M415 208 H327 L283 157"/><circle cx="415" cy="208" r="29"/><use href="#project" x="403" y="196" width="24" height="24"/></g>
-</svg>
-<div aria-live="polite">
-<div class="example" ><h3>Who owns the next step?</h3><p>Your recap gets a reminder to include decisions, next steps and owners.</p></div>
-<div class="example" hidden><h3>Date, Vendor, Amount.</h3><p>The public skill stays untouched. Your team’s preferred column order stays local.</p></div>
-<div class="example" hidden><h3>A model update changes the answer.</h3><p>Compare results with and without advice. Model checks rely on tests you supply.</p></div>
-<div class="example" hidden><h3>Two repos. Two toolchains.</h3><p>A preference learned in one project stays there. Conflicting lockfiles can block it.</p></div>
-</div>
-</div></div></section>
-<section class="wrap split" id="start">
-<div><small>Install in one project</small><h2>Start learning automatically.</h2><p>Run this in a trusted project with Git, Python 3.11+ and Claude Code. Already cloned SkillRefit to your home folder? Run just the last line.</p><p class="note"><a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics">Usage reporting is on by default. See how to turn it off.</a></p></div>
+<section class="row" id="start">
+<div><small>Installation</small><h2>Start in one project.</h2><p>Use a trusted project with Git, Python 3.11+ and Claude Code. Already cloned SkillRefit? Run just the last line.</p><p class="note"><a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics">Usage reporting is on by default. See how to turn it off.</a></p></div>
 <div class="terminal"><div class="bar">macOS / Linux<button class="copy-command" aria-live="polite">Copy</button></div><pre><code>git clone https://github.com/haider1998/SkillRefit.git ~/SkillRefit
 python3 ~/SkillRefit/skillrefit.py quickstart</code></pre><div class="bar">Windows PowerShell<button class="copy-command" aria-live="polite">Copy</button></div><pre><code>git clone https://github.com/haider1998/SkillRefit.git "$HOME/SkillRefit"
 py -3 "$HOME/SkillRefit/skillrefit.py" quickstart</code></pre></div>
 </section>
-<section id="offline" class="wrap split">
+<section id="offline" class="row">
 <div><small>Quickstart</small><h2>Try it locally.</h2><p>Try four examples with Python 3.11+ and Git. On Windows, use py -3 instead of python3. No Claude account needed.</p></div>
-<div class="terminal"><div class="bar">Terminal<button id="clipboard"><svg><use href="#copy"/></svg><span aria-live="polite">Copy</span></button></div><pre><code>git clone https://github.com/haider1998/SkillRefit.git
+<div class="terminal"><div class="bar">Terminal<button id="clipboard"><span aria-live="polite">Copy</span></button></div><pre><code>git clone https://github.com/haider1998/SkillRefit.git
 cd SkillRefit
 python3 bench/scenarios.py</code></pre></div>
 <p class="note">Ready to use Claude Code? <a href="examples.html">Set up these examples →</a> · <a href="short-summaries.html">Short summaries →</a></p>
 </section>
-<section id="feedback" class="wrap faq">
+<section id="feedback" class="faq">
 <small>Feedback</small><h2>Did the reminder help?</h2>
 <p>Tell us when a reminder was missing, came at the wrong time or saved you a correction. A fictional example and what you expected help us reproduce it.</p>
 <details><summary>Check whether SkillRefit is running</summary><p>From your project, run <code>python3 /path/to/skillrefit.py diagnose</code> using your checkout. Check whether the project is enabled or paused. Run it again after a prompt and compare the event count. You can review and copy the summary into your report.</p></details>
 <p class="note"><a href="https://github.com/haider1998/SkillRefit/issues/new?template=feedback.md">Write a public GitHub issue ↗</a> · Keep real prompts, paths and project details private.</p>
 </section>
-<section class="wrap faq"><small>Before you install</small><h2>Common questions</h2>
+<section class="faq"><small>Before you install</small><h2>Common questions</h2>
 <details><summary>Will a new Claude Code chat remember what worked?</summary><p>With <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#load-automatically-in-one-project">a project-local installation</a>, launch Claude normally. Relevant lessons can follow you into a new chat without loading the old conversation. You can also opt in to verified project-relative path reminders.</p></details>
 <details><summary>Does SkillRefit learn from my choices?</summary><p>It can learn a preferred output format when Claude offers a supported choice and the reply matches. For example, choose JSON for shipment receipts in two sessions and the next receipt can get a JSON reminder. You can still request CSV.</p></details>
 <details><summary>Do I have to ask twice?</summary><p>A clear ongoing preference like “From now on, use these headings for meeting recaps” can start a trial after one matching result. Ordinary requests usually need a second example for broader use. Adaptive mode recognizes some paraphrases, including “meeting minutes” and “meeting recap”.</p></details>
 <details><summary>Can a skill learn from a fix Claude made on its own?</summary><p>Yes, for supported recoveries. If one skill looks in the wrong folder and Claude then edits the same filename in the correct folder, SkillRefit can remind that skill to check the project tree in a fresh chat. A failed attempt alone teaches no lasting fix. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#learning-across-chats">See how it works ↗</a></p></details>
 <details><summary>What can it learn?</summary><p>The alpha recognizes specific English corrections for short summaries, npm or pnpm, and admin tables. Quickstart also learns some repeated output formats and naming preferences. It cannot learn arbitrary workflows or rewrite installed skills.</p></details>
 <details><summary>Does SkillRefit change Claude or my installed skills?</summary><p>SkillRefit adds short reminders to Claude Code’s context. The underlying model and skill files stay unchanged. Claude can still ignore a reminder. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md">Read the alpha test results ↗</a></p></details>
-<details><summary>What stays on my machine?</summary><p>The learning engine processes hook events locally. It stores decisions, counters and opaque identifiers outside the repository. Adaptive mode also saves readable labels and code names locally. Optional path memory can save and suggest verified project-relative filenames. By default, analytics sends a random installation ID, activity, plugin version and diagnostic categories. Run <code>skillrefit analytics off</code> before setup or at any time to stop reporting across projects. Reports exclude prompts and project data. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics">See what gets sent ↗</a> Reminders enter Claude’s normal model context and can add tokens.</p></details>
+<details><summary>What stays on my machine?</summary><p>The learning engine processes hook events locally. It stores decisions, counters and opaque identifiers outside the repository. Adaptive mode also saves readable labels and code names locally. Optional path memory can save and suggest verified project-relative filenames. By default, analytics sends a random installation ID, activity, plugin version and diagnostic categories. Run <code>python3 skillrefit.py analytics off</code> before setup or at any time to stop reporting across projects. Reports exclude prompts and project data. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics">See what gets sent ↗</a> Reminders enter Claude’s normal model context and can add tokens.</p></details>
 <details><summary>How do I turn it off?</summary><p>From your project, run the SkillRefit launcher with <code>pause</code> to suspend learning and reminders. Use <code>status</code> to review decisions or <code>undo brief</code> to suspend just the short-summary preference.</p></details>
 </section>
+<dialog id=setup aria-labelledby=title><div class=bar><h2 id=title>Install SkillRefit</h2><button class=close aria-label=Close>×</button></div>
+<p>Run in a trusted project on your computer with Git, Python 3.11+ and Claude Code.</p>
+<div class="handoff"><button id="share" class="btn secondary">Send to my computer ↗</button><span id="shared" role="status"></span></div>
+<div class=switch><button id=unix>macOS / Linux</button><button id=win>Windows</button></div>
+<p>Usage and diagnostics are on by default. <a class=link href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics" target=_blank rel=noopener>Details ↗</a></p>
+<label><input type=checkbox id=privateMode> Turn off reporting across projects</label>
+<label><input type=checkbox id=paths> Remember verified file paths (updates project settings)</label>
+<label><input type=checkbox id=auto> Load every time I run Claude here (requires python3)</label>
+<pre tabindex=0 id=commands></pre><div class=bar><button class=btn id=copy>Copy commands</button><span role=status id=statusText></span></div><p style="margin-top:15px" id=nextSession></p>
+<details class="first-task"><summary>Try it in your next chat</summary>
+<p>Ask Claude for a meeting recap using your usual headings. After two matching recaps, ask for meeting minutes in a fresh chat. SkillRefit can suggest the same headings.</p></details>
+</dialog>
 </main>
-<footer class="wrap"><a href="#top" class="brand"><img src="logo.svg" alt="" width="26" height="26">SkillRefit</a><a href="skills.html">Skill examples</a><a href="sitemap.xml">Sitemap</a><a href="https://github.com/haider1998/SkillRefit/blob/main/CONTRIBUTING.md">Contribute ↗</a><a href="https://github.com/haider1998/SkillRefit/blob/main/LICENSE">Apache 2.0 ↗</a></footer>
+<div class="phone-actions interactive"><a class="btn secondary" href="#demo">Try the demo</a><a class="btn install" href="#start" aria-haspopup="dialog">Install SkillRefit ⌄</a></div>
+<footer class="wrap"><a href="#top" class="brand"><img src="logo.svg" alt="" width="26" height="26">SkillRefit</a><a href="skills.html">Skill examples</a><a href="#feedback">Feedback</a><a href="https://github.com/haider1998/SkillRefit/blob/main/CONTRIBUTING.md">Contribute ↗</a><a href="https://github.com/haider1998/SkillRefit/blob/main/LICENSE">Apache 2.0 ↗</a></footer>
 </body></html>
