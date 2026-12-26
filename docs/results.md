@@ -25,6 +25,6 @@ The [latency script](../bench/latency.py) launched four fresh processes per synt
 
 ## Verification
 
-The local suite passed 40 tests, both offline demos and plugin and marketplace validation. The [CI matrix](https://github.com/haider1998/SkillRefit/actions/runs/51876162636) covers Python 3.11 and 3.14 on Ubuntu, macOS and Windows. It runs Python and synthetic hooks without a Claude installation. Real CLI integration was exercised on macOS only. Tests for switching models and changing plugin versions use synthetic events and operator scores. Real longitudinal behavior after upgrades remains open.
+The local suite passed 40 tests, both offline demos and plugin and marketplace validation. All six jobs in the [CI matrix](https://github.com/haider1998/SkillRefit/actions/runs/51876359410) passed on Python 3.11 and 3.14 on Ubuntu, macOS and Windows. It runs Python and synthetic hooks without a Claude installation. Real CLI integration, including a portable copy with an absolute Python path, was exercised on macOS only. Tests for switching models and changing plugin versions use synthetic events and operator scores. Real longitudinal behavior after upgrades remains open.
 
 [Reproduce the checks](../CONTRIBUTING.md)
