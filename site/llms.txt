@@ -1,0 +1,15 @@
+# SkillRefit
+
+> SkillRefit is an experimental open-source Claude Code plugin that learns selected project preferences from repeated corrections. It supplies local reminders without rewriting public skills or fine-tuning models.
+
+## Documentation
+
+- [Four reproducible Claude Code examples](https://haider1998.github.io/SkillRefit/examples.html): meeting recap headings, travel expense CSV columns, model-specific reminder suppression and pnpm projects.
+- [Short reports](https://haider1998.github.io/SkillRefit/short-summaries.html): approve, learn and undo a brief final report preference.
+- [Setup, commands and privacy](https://raw.githubusercontent.com/haider1998/SkillRefit/main/docs/usage.md): launcher options, adaptive mode, evaluation inputs and data removal.
+- [Project README](https://raw.githubusercontent.com/haider1998/SkillRefit/main/README.md): prerequisites and quickstart.
+
+## Evidence and limitations
+
+- [Offline scenarios](https://github.com/haider1998/SkillRefit/blob/main/bench/scenarios.py): real hooks, synthetic replies and operator-supplied example scores. No live model or third-party skills are run.
+- [Test record](https://raw.githubusercontent.com/haider1998/SkillRefit/main/docs/results.md): measured behavior and unresolved questions. Reminder delivery cannot establish output quality.

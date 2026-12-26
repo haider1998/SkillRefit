@@ -18,6 +18,10 @@ Choose **one** option.
 
 The global installation still starts hook processes in other projects, but they emit no reminders or records until enabled. The per-session option minimizes this overhead. The plugin uses [Claude Code command hooks](https://code.claude.com/docs/en/hooks) in exec form. SessionStart and PostModelSwitch select the model. UserPromptSubmit handles normal prompts. PreToolUse for Skill and UserPromptExpansion can narrow the match. PostToolUse verifies edits and tracks skills. Bash success and PostToolUseFailure use native command filters. Stop checks replies. StopFailure discards unfinished evidence. Start a fresh session after updating plugins.
 
+## Four hands-on Claude Code examples
+
+[Compare meeting notes, expense CSVs, model changes and pnpm projects](https://haider1998.github.io/SkillRefit/examples.html). From the clone, run `python3 bench/scenarios.py` or `py -3 bench/scenarios.py` on Windows to check the reminder and exception for each example. The examples use synthetic replies and scores, with no live model or third-party skill calls.
+
 ## Try your own convention
 
 Enable `--adaptive` once. Ask “For meeting recaps use headings Decisions, Next Steps and Owners.” Repeat with different notes in another new session. After matching replies, ask “Draft a team meeting recap.” Look for a `pattern-…` ID in `status`. Use that ID with `why`, `undo` or `forget`. The offline demo reproduces this sequence. More examples you can adapt follow.

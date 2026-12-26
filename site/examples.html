@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code skill examples | Meeting notes, CSV, models and pnpm</title>
+<meta name="description" content="Four tested SkillRefit examples for Claude Code. Learn meeting recap headings, reuse CSV columns, skip redundant model reminders and respect pnpm projects.">
+<link rel="canonical" href="https://haider1998.github.io/SkillRefit/examples.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Four practical Claude Code skill examples with SkillRefit">
+<meta property="og:description" content="Try the prompts, compare before and after, and reproduce the reminder decisions offline.">
+<meta property="og:url" content="https://haider1998.github.io/SkillRefit/examples.html">
+<meta property="og:image" content="https://haider1998.github.io/SkillRefit/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"TechArticle",
+  "headline":"Four practical Claude Code skill examples with SkillRefit",
+  "url":"https://haider1998.github.io/SkillRefit/examples.html",
+  "author":{"@type":"Organization","name":"SkillRefit contributors","url":"https://github.com/haider1998/SkillRefit"},
+  "about":{"@type":"SoftwareApplication","name":"SkillRefit","url":"https://haider1998.github.io/SkillRefit/"},
+  "articleSection":["Meeting recap headings","Travel expense CSV columns","Model-specific reminders","Project package managers"]
+}
+</script>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="./"><img src="logo.svg" alt="" width="34" height="34">SkillRefit</a>
+<a class="btn github" href="./#demo">Interactive demo ↗</a>
+</div></header>
+<main class="guide wrap">
+<small>Practical guide</small>
+<h1>Four Claude Code skill examples <em>you can try.</em></h1>
+<p>SkillRefit is a local Claude Code plugin that adds short, project-specific reminders. These examples show when a reminder helps, when it should stay out, and how to test the decision.</p>
+<p>Each example links to a relevant public skill from Anthropic. They illustrate where you could use these preferences. The offline tests run SkillRefit hooks with synthetic data, without invoking those skills or a live model. The sample outputs are illustrative.</p>
+<ol>
+<li><a href="#habits">Organize meeting notes</a></li>
+<li><a href="#skills">Keep expense columns in order</a></li>
+<li><a href="#models">Skip an unnecessary reminder after a model change</a></li>
+<li><a href="#projects">Use the right package manager</a></li>
+</ol>
+<h2>Run all four examples offline</h2>
+<p>Use Python 3.11 or later. On Windows, replace <code>python3</code> with <code>py -3</code>. The script uses disposable projects and requires no Claude account.</p>
+<pre class="terminal"><code>git clone https://github.com/haider1998/SkillRefit.git
+cd SkillRefit
+python3 bench/scenarios.py</code></pre>
+<p>For a real project, follow the <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md">launcher setup</a>. Enable <code>--adaptive</code> for the first two examples. The host must provide final replies to Stop hooks. Adaptive mode stores the learned labels locally, so use non-sensitive examples.</p>
+<h2 id="habits">1. How can I keep the same meeting recap headings?</h2>
+<p><strong>Before</strong> — “The launch is Friday. Maya will send invites.” You still have to pull out the action and owner before sharing it.</p>
+<p>For a team update like those covered by <a href="https://github.com/anthropics/skills/tree/main/skills/internal-comms">Anthropic’s internal-comms skill</a>, give this instruction in two sessions with different notes.</p>
+<blockquote>For meeting recaps use headings Decisions, Next Steps and Owners.</blockquote>
+<p><strong>After</strong> — Once both replies match the Markdown headings, ask “Draft our team meeting recap.” SkillRefit can remind Claude to use the three headings in order.</p>
+<pre class="terminal">## Decisions
+Launch Friday.
+## Next Steps
+Send invites.
+## Owners
+Maya</pre>
+<p>Ask for plain text and the heading reminder stays out. <a href="./#demo-habits">Compare meeting notes →</a></p>
+<h2 id="skills">2. How can a spreadsheet skill follow my CSV template?</h2>
+<p><strong>Before</strong> — A travel expense export starts with <code>Cost,Merchant,Day</code>. Your finance template expects the date first.</p>
+<p>For spreadsheet work like <a href="https://github.com/anthropics/skills/tree/main/skills/xlsx">Anthropic’s xlsx skill</a>, repeat this instruction in two sessions. Ask for the CSV text in the final reply so the hook can check it. The plugin cannot learn the headers from a binary workbook alone.</p>
+<blockquote>For travel expenses use CSV columns Date, Vendor, Amount.</blockquote>
+<p><strong>After</strong> — With two matching CSV replies, “Prepare travel expenses.” can trigger a column reminder. Claude might produce the following.</p>
+<pre class="terminal">Date,Vendor,Amount
+2026-05-01,Metro,12</pre>
+<p>The public skill stays unchanged. An explicit format request, even “Prepare travel expenses as CSV,” can skip adaptive recall. <a href="./#demo-skills">Compare the columns →</a></p>
+<h2 id="models">3. Does a new model still need the same reminder?</h2>
+<p><strong>Before</strong> — You prefer a short handoff after a fix. A reminder still goes to a model that already writes “Fixed login. Tests passed.” This can also apply to the final handoff after using <a href="https://github.com/anthropics/skills/tree/main/skills/doc-coauthoring">Anthropic’s doc-coauthoring skill</a> to update a troubleshooting guide.</p>
+<p>Start with an <a href="short-summaries.html">approved brief-report preference</a>. Test two different routine tasks and one exception such as “Explain the fix in detail.” Run each at least twice with and without the reminder. Record whether each version passed. Supply your own scores with <code>evaluate brief --model MODEL_ID</code> as described in the <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#version-checks">evaluation instructions</a>.</p>
+<p><strong>After</strong> — In the synthetic example, all six comparisons pass both ways. SkillRefit skips the redundant reminder for that model and configuration. Switch back to the original model and it still gets the reminder.</p>
+<p>SkillRefit does not benchmark models automatically. This example makes no claim about which Claude release performs better. <a href="./#demo-models">Compare model behavior →</a></p>
+<h2 id="projects">4. How do I keep Claude Code on pnpm in one project?</h2>
+<p><strong>Before</strong> — You ask for dependencies while building a page with a workflow like <a href="https://github.com/anthropics/skills/tree/main/skills/frontend-design">Anthropic’s frontend-design skill</a>. Claude might suggest <code>npm install</code> out of habit.</p>
+<p>In a repository that already declares <code>"packageManager": "pnpm@10.1.0"</code> in <code>package.json</code> and has no conflicting lockfile, ask twice in separate sessions.</p>
+<blockquote>Please use pnpm to install dependencies.</blockquote>
+<p><strong>After</strong> — “Install dependencies.” gets the reminder “The project's package manager is pnpm.” Claude can now suggest <code>pnpm install</code>. If the project switches to npm, the old reminder is held. SkillRefit does not install tools or run either command. <a href="./#demo-projects">Compare project settings →</a></p>
+<h2>Check or undo a preference</h2>
+<p>Run <code>status</code> through the launcher in your project. Use <code>why RULE</code> to inspect evidence and <code>undo RULE</code> to hold the reminder. Replace <code>RULE</code> with the actual ID, such as <code>brief</code>, <code>pnpm</code> or a generated <code>pattern-…</code> ID.</p>
+<p><a href="https://github.com/haider1998/SkillRefit/blob/main/bench/scenarios.py">Inspect the reproducible examples ↗</a> · <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md">Review test limits ↗</a></p>
+</main>
+<footer class="wrap"><a href="./" class="brand"><img src="logo.svg" alt="" width="26" height="26">SkillRefit</a><a href="https://github.com/haider1998/SkillRefit">GitHub ↗</a></footer>
+</body></html>

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SkillRefit | Learn project preferences in Claude Code</title>
-<meta name="description" content="Stop repeating corrections in Claude Code. SkillRefit is an open-source plugin that learns project preferences locally. Try the interactive short-summary demo.">
+<meta name="description" content="Stop repeating corrections in Claude Code. SkillRefit is an open-source plugin that learns project preferences locally. Try meeting recaps, expense CSVs, model changes and pnpm.">
 <link rel="canonical" href="https://haider1998.github.io/SkillRefit/">
 <meta name="theme-color" content="#08090a">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://haider1998.github.io/SkillRefit/">
 <meta property="og:title" content="SkillRefit — Stop repeating yourself in Claude Code">
-<meta property="og:description" content="See how a local Claude Code plugin learns when to keep a summary short and when to step aside.">
+<meta property="og:description" content="Compare four Claude Code workflows before and after project-specific reminders.">
 <meta property="og:image" content="https://haider1998.github.io/SkillRefit/preview.png">
 <meta property="og:image:alt" content="SkillRefit for Claude Code with a glowing stack of skill layers">
 <meta name="twitter:card" content="summary_large_image">
@@ -35,7 +35,7 @@
 <link rel="stylesheet" href="style.css">
 <script src="site.js" defer></script>
 <noscript><style>
-.timeline,.controls,.factors button svg:last-child,#clipboard{display:none}
+.controls,.factors button svg:last-child,#clipboard{display:none}
 .studio{display:block}
 .factors [aria-pressed=false]+p{display:block}
 </style></noscript>
@@ -83,10 +83,10 @@
 <path d="M76 96v38l116 64M524 96v38l-116 64M76 504v-38l116-64M524 504v-38l-116-64" stroke="#a5fb5c" opacity=".55" stroke-width="1" stroke-dasharray="3 5"/>
 </svg>
 <div class="layers"><img src="base.webp" class="base" alt=""><img src="memory.webp" class="memory" alt=""><img src="core.webp" class="core" alt=""></div>
-<a class="pin pin0" href="#how" data-key="0"><svg><use href="#person"/></svg>Habits</a>
-<a class="pin pin1" href="#how" data-key="1"><svg><use href="#skill"/></svg>Skills</a>
-<a class="pin pin2" href="#how" data-key="2"><svg><use href="#model"/></svg>Models</a>
-<a class="pin pin3" href="#how" data-key="3"><svg><use href="#project"/></svg>Projects</a>
+<a class="pin pin0" href="#demo-habits" data-key="0"><svg><use href="#person"/></svg>Habits</a>
+<a class="pin pin1" href="#demo-skills" data-key="1"><svg><use href="#skill"/></svg>Skills</a>
+<a class="pin pin2" href="#demo-models" data-key="2"><svg><use href="#model"/></svg>Models</a>
+<a class="pin pin3" href="#demo-projects" data-key="3"><svg><use href="#project"/></svg>Projects</a>
 
 </div>
 </div>
@@ -98,27 +98,60 @@
 </ul></div>
 <section id="demo" class="wrap">
 <small>Interactive demo</small>
-<h2>“Keep the summary <em>short.</em>”</h2>
-<p>Ever asked Claude for a quick update and got a wall of text? Walk through two corrections, then try a new task.</p>
+<h2>Four tasks. <em>Before and after.</em></h2>
+<p>Choose an everyday task. Compare the results, then change one thing to see when SkillRefit steps aside.</p>
 <div class="studio">
-<div class="timeline" aria-label="Demo steps">
-<button aria-pressed="true"><b>01</b><span>Ask once<span>First session</span></span></button>
-<button aria-pressed="false"><b>02</b><span>Ask again<span>New session, same project</span></span></button>
-<button aria-pressed="false"><b>03</b><span>Try a new task<span>Compare with and without</span></span></button>
-<button aria-pressed="false"><b>04</b><span>Ask for details<span>Make an exception</span></span></button>
+<nav class="scenarios" aria-label="Compare scenarios">
+<a href="#demo-habits" aria-controls="demo-habits"><svg><use href="#person"/></svg><span>Habits<span>Meeting notes</span></span></a>
+<a href="#demo-skills" aria-controls="demo-skills"><svg><use href="#skill"/></svg><span>Skills<span>Expense sheets</span></span></a>
+<a href="#demo-models" aria-controls="demo-models"><svg><use href="#model"/></svg><span>Models<span>Short handoffs</span></span></a>
+<a href="#demo-projects" aria-controls="demo-projects"><svg><use href="#project"/></svg><span>Projects<span>Installing packages</span></span></a>
+</nav>
+<div class="cases" aria-live="polite">
+<article class="case" id="demo-habits">
+<div class="request"><span>01 / 04</span><h3>Draft our team meeting recap.</h3><a href="examples.html#habits">internal-comms ↗</a></div>
+<div class="comparison">
+<div><b>Before</b><div>The launch is Friday. Maya will send invites.</div></div>
+<svg aria-hidden="true"><use href="#arrow"/></svg>
+<div><b><img src="logo.svg" width="18" height="18" alt="">After SkillRefit</b><div><strong>Decisions</strong> Launch Friday.<br><strong>Next Steps</strong> Send invites.<br><strong>Owners</strong> Maya.</div></div>
 </div>
-<div class="simulation">
-<div class="bar"><span><i></i> Claude Code</span><span>Simulated chat</span></div>
-<button id="compare" role="switch" aria-checked="true" hidden>SkillRefit reminder <span>On</span></button>
-<div class="chat" aria-live="polite" aria-atomic="true">
-<div class="prompt"><b>You</b><div id="ask">Please keep the final summary brief.</div></div>
-<div class="context"><b><img width="17" height="17" src="logo.svg" alt=""> SkillRefit</b><div id="advice">One request and a short reply give SkillRefit its first example. It waits for another match.</div></div>
-<div class="reply"><b>Claude · Example reply</b><div id="answer">Fixed the broken link. Tests passed.</div></div>
+<p>You usually reorganize every recap. After two matching requests and replies in separate sessions, SkillRefit suggests your three headings.</p>
+<details><summary>Try plain text</summary><div><strong>“Write this meeting recap as plain text.”</strong> No reminder. Your explicit format takes priority over the usual headings.</div></details>
+</article>
+<article class="case" id="demo-skills">
+<div class="request"><span>02 / 04</span><h3>Prepare travel expenses.</h3><a href="examples.html#skills">xlsx ↗</a></div>
+<div class="comparison">
+<div><b>Before</b><div><code>Cost,Merchant,Day<br>12,Metro,2026-05-01</code></div></div>
+<svg aria-hidden="true"><use href="#arrow"/></svg>
+<div><b><img src="logo.svg" width="18" height="18" alt="">After SkillRefit</b><div><code>Date,Vendor,Amount<br>2026-05-01,Metro,12</code></div></div>
 </div>
-<div class="controls"><span id="count">1 / 4</span><button id="play">▶ Play all</button><button id="next" class="btn primary"><span>Next session</span><svg><use href="#arrow"/></svg></button></div>
+<p>Your finance template expects a specific order. After two matching CSV replies, SkillRefit reminds Claude of the columns without changing the spreadsheet skill.</p>
+<details><summary>Try plain text</summary><div><strong>“Prepare travel expenses as plain text.”</strong> No CSV reminder. Claude can describe the train fare in a sentence.</div></details>
+</article>
+<article class="case" id="demo-models">
+<div class="request"><span>03 / 04</span><h3>Fix the login button.</h3><a href="examples.html#models">doc-coauthoring ↗</a></div>
+<div class="comparison">
+<div><b>Before</b><div><strong>Reminder sent</strong><br>Keep the report brief.<br>“Fixed login. Tests passed.”</div></div>
+<svg aria-hidden="true"><use href="#arrow"/></svg>
+<div><b><img src="logo.svg" width="18" height="18" alt="">After SkillRefit</b><div><strong>Reminder skipped</strong><br>This model already keeps it short.<br>“Fixed login. Tests passed.”</div></div>
 </div>
+<p>You switched models. Your comparison scores show the new one passes every test with or without the reminder. SkillRefit skips it for that model.</p>
+<details><summary>Switch back</summary><div><strong>“Fix the login button.”</strong> The original model still gets the short-report reminder. Only the evaluated model had evidence to skip it.</div></details>
+</article>
+<article class="case" id="demo-projects">
+<div class="request"><span>04 / 04</span><h3>Install dependencies.</h3><a href="examples.html#projects">frontend-design ↗</a></div>
+<div class="comparison">
+<div><b>Before</b><div><code>npm install</code><br>Wrong tool for this repository.</div></div>
+<svg aria-hidden="true"><use href="#arrow"/></svg>
+<div><b><img src="logo.svg" width="18" height="18" alt="">After SkillRefit</b><div><code>pnpm install</code><br>Matches the project’s settings.</div></div>
 </div>
-<p class="note">The reminder matches the <a href="#start">offline demo</a>. Replies are illustrative. Automatic learning needs <code>--learn-brief</code> and a host that shares the final reply with the plugin.</p>
+<p>You work in several repositories. SkillRefit checks the declared package manager and lockfiles before learning from two requests to use pnpm.</p>
+<details><summary>Change to npm</summary><div><strong>“Install dependencies.”</strong> The project now declares npm. SkillRefit holds the old pnpm reminder. It does not run an install command.</div></details>
+</article>
+</div>
+<div class="controls"><a href="examples.html">Read the examples ↗</a><button id="play">▶ Play all</button><button id="next" class="btn primary">Next example <svg><use href="#arrow"/></svg></button></div>
+</div>
+<p class="note">Replies and commands are illustrative. The <a href="#start">offline demo</a> checks real hook decisions with synthetic inputs and model scores. The linked Anthropic skills are workflow references.</p>
 </section>
 <section id="how" class="wrap">
 <small>How SkillRefit works</small>
@@ -127,9 +160,9 @@
 <div class="explore">
 <div class="factors">
 <button aria-pressed="true" data-key="0"><svg><use href="#person"/></svg><span>Your working habits</span><svg><use href="#arrow"/></svg></button>
-<p>You keep asking for a shorter summary. With brief learning enabled, two requests and matching short replies in separate sessions can start a trial.</p>
+<p>You always arrange meeting notes the same way. With adaptive learning enabled, matching headings in two separate sessions can start a trial.</p>
 <button aria-pressed="false" data-key="1"><svg><use href="#skill"/></svg><span>Your installed skills</span><svg><use href="#arrow"/></svg></button>
-<p>A public skill may assume npm or Python is available on your work laptop. SkillRefit can remind Claude to use a verified package manager while leaving the skill intact.</p>
+<p>A spreadsheet skill can handle CSV files without knowing the column order your team expects. SkillRefit adds that local convention to Claude’s context.</p>
 <button aria-pressed="false" data-key="2"><svg><use href="#model"/></svg><span>Your AI model</span><svg><use href="#arrow"/></svg></button>
 <p>Opus and Sonnet may handle the same guidance differently. You can supply test results for each model to hold back reminders that hurt or no longer help.</p>
 <button aria-pressed="false" data-key="3"><svg><use href="#project"/></svg><span>Your project and tools</span><svg><use href="#arrow"/></svg></button>
@@ -148,23 +181,23 @@
 <g class="node"><path d="M415 208 H327 L283 157"/><circle cx="415" cy="208" r="29"/><use href="#project" x="403" y="196" width="24" height="24"/></g>
 </svg>
 <div aria-live="polite">
-<div class="example" ><h3>Keep the summary short.</h3><p>A routine task gets a reminder. A request for detail skips it.</p></div>
-<div class="example" hidden><h3>This skill assumes npm.</h3><p>SkillRefit can suggest pnpm. It cannot install missing tools or check every prerequisite.</p></div>
+<div class="example" ><h3>Who owns the next step?</h3><p>Your recap gets a reminder to include decisions, next steps and owners.</p></div>
+<div class="example" hidden><h3>Date, Vendor, Amount.</h3><p>The public skill stays untouched. Your team’s preferred column order stays local.</p></div>
 <div class="example" hidden><h3>A model update changes the answer.</h3><p>Compare results with and without advice. Model checks rely on tests you supply.</p></div>
 <div class="example" hidden><h3>Two repos. Two toolchains.</h3><p>A preference learned in one project stays there. Conflicting lockfiles can block it.</p></div>
 </div>
 </div></div></section>
 <section id="start" class="wrap split">
-<div><small>Quickstart</small><h2>Try it locally.</h2><p>Run the short-summary demo with the real plugin hooks and synthetic replies. You need Python 3.11+ on Windows, macOS or Linux. On Windows use py -3 in place of python3. No Claude account or pip packages required.</p></div>
+<div><small>Quickstart</small><h2>Try it locally.</h2><p>Run all four examples with the real plugin hooks and synthetic replies. You need Python 3.11+ on Windows, macOS or Linux. On Windows use py -3 in place of python3. No Claude account or pip packages required.</p></div>
 <div class="terminal"><div class="bar">Terminal<button id="clipboard"><svg><use href="#copy"/></svg><span aria-live="polite">Copy</span></button></div><pre><code>git clone https://github.com/haider1998/SkillRefit.git
 cd SkillRefit
-python3 bench/brief_demo.py</code></pre></div>
-<p class="note">Ready to use Claude Code? <a href="short-summaries.html">Set up short summaries in your project →</a></p>
+python3 bench/scenarios.py</code></pre></div>
+<p class="note">Ready to use Claude Code? <a href="examples.html">Set up these examples →</a> · <a href="short-summaries.html">Short summaries →</a></p>
 </section>
 <section class="wrap faq"><small>Before you install</small><h2>Common questions</h2>
 <details><summary>What can it learn?</summary><p>The alpha recognizes specific English corrections for short summaries, npm or pnpm, and admin tables. Optional adaptive mode can also learn some repeated output formats and naming preferences. It cannot learn arbitrary workflows or rewrite installed skills.</p></details>
 <details><summary>Does SkillRefit change Claude or my installed skills?</summary><p>SkillRefit adds short reminders to Claude Code’s context. The underlying model and skill files stay unchanged. Claude can still ignore a reminder. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md">Read the alpha test results ↗</a></p></details>
-<details><summary>What stays on my machine?</summary><p>The learning engine processes hook events locally. It stores decisions, counters and opaque identifiers outside the repository. It has no telemetry or network client. Reminders enter Claude’s normal model context and can add tokens.</p></details>
+<details><summary>What stays on my machine?</summary><p>The learning engine processes hook events locally. It stores decisions, counters and opaque identifiers outside the repository. Adaptive mode also saves readable labels and code names locally. It has no telemetry or network client. Reminders enter Claude’s normal model context and can add tokens.</p></details>
 <details><summary>How do I turn it off?</summary><p>From your project, run the SkillRefit launcher with <code>pause</code> to suspend learning and reminders. Use <code>status</code> to review decisions or <code>undo compact</code> to remove just the density preference.</p></details>
 </section>
 </main>

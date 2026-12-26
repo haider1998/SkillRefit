@@ -14,7 +14,7 @@ cd SkillRefit
 python3 bench/demo.py
 ```
 
-On **Windows** use `py -3 bench/demo.py`. Both demos run offline in disposable projects.
+On **Windows** use `py -3 bench/demo.py`. The demos run offline in disposable projects.
 
 Imagine asking twice, in separate sessions, “For meeting recaps use headings Decisions, Next Steps and Owners.” After two matching replies, try these requests.
 
@@ -24,7 +24,18 @@ Imagine asking twice, in separate sessions, “For meeting recaps use headings D
 | Write this meeting recap as plain text | Respects the exception |
 | Write a birthday invitation | Stays silent |
 
-The [interactive short-summary example](https://haider1998.github.io/SkillRefit/#demo) also runs locally with `python3 bench/brief_demo.py`.
+## Four Claude Code examples
+
+[Compare before and after](https://haider1998.github.io/SkillRefit/#demo) or run `python3 bench/scenarios.py` (Windows `py -3 bench/scenarios.py`). The script checks actual hook decisions with synthetic replies and scores. The linked workflows illustrate uses of public skills without running them.
+
+| Focus | Practical guide | What changes |
+|---|---|---|
+| Working habits | [Meeting recaps with internal-comms](https://haider1998.github.io/SkillRefit/examples.html#habits) | Suggest decisions, next steps and owners unless you ask for plain text. |
+| Installed skills | [Travel expense CSVs with xlsx](https://haider1998.github.io/SkillRefit/examples.html#skills) | Remind Claude of your column order without changing the skill. |
+| AI models | [Short handoffs after a model change](https://haider1998.github.io/SkillRefit/examples.html#models) | Skip a redundant reminder for a model based on supplied test results. |
+| Project tools | [pnpm for frontend-design work](https://haider1998.github.io/SkillRefit/examples.html#projects) | Hold the old pnpm preference if the repository switches to npm. |
+
+For [short summaries](https://haider1998.github.io/SkillRefit/short-summaries.html), run `python3 bench/brief_demo.py`.
 
 ## Use it in one project
 
