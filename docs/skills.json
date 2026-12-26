@@ -1,0 +1,76 @@
+[
+  {
+    "skill": "frontend-design",
+    "title": "Review a checkout screen",
+    "context": "After building a checkout page, give the designer a consistent handoff. The reminder covers the written review. It cannot enforce the visual design.",
+    "topic": "checkout reviews",
+    "labels": ["Layout", "Contrast", "Open Questions"],
+    "example": ["Single column", "Check the disabled button", "Can guests pay?"],
+    "query": "Draft a checkout review for mobile."
+  },
+  {
+    "skill": "internal-comms",
+    "title": "Turn meeting notes into actions",
+    "context": "Give a study group or product team a recap that names who is responsible for each follow-up.",
+    "topic": "meeting recaps",
+    "labels": ["Decisions", "Next Steps", "Owners"],
+    "example": ["Launch on Friday", "Send invitations", "Maya"],
+    "query": "Draft our team meeting recap."
+  },
+  {
+    "skill": "xlsx",
+    "title": "Prepare travel expenses for a spreadsheet",
+    "context": "Before importing expenses into a workbook, ask for the CSV text in the reply. SkillRefit reads the header there. It cannot inspect a saved workbook.",
+    "topic": "travel expenses",
+    "format": "CSV columns",
+    "labels": ["Date", "Vendor", "Amount"],
+    "example": ["2026-05-01", "Metro", "12"],
+    "query": "Prepare travel expenses for Berlin."
+  },
+  {
+    "skill": "pptx",
+    "title": "Plan a leadership slide deck",
+    "context": "Agree on the outline before building the slides. Ask for the outline as Markdown in the chat. The slide master and visual theme remain under your control.",
+    "topic": "investment proposals",
+    "labels": ["Problem", "Evidence", "Ask"],
+    "example": ["Slow onboarding", "Three extra steps", "Fund a pilot"],
+    "query": "Outline the next investment proposal."
+  },
+  {
+    "skill": "pdf",
+    "title": "Extract a supplier invoice from a PDF",
+    "context": "After reading a sample invoice, return the fields as JSON in the reply. Check the amounts against the source yourself. The hook checks the key order only.",
+    "topic": "supplier invoices",
+    "format": "JSON keys",
+    "labels": ["supplierName", "currency", "totalDue"],
+    "example": ["Sample Mill", "USD", "120"],
+    "query": "Summarize the supplier invoice for May."
+  },
+  {
+    "skill": "webapp-testing",
+    "title": "Hand off a browser regression",
+    "context": "After a local browser check, capture enough detail for a teammate to reproduce a bug. The reminder structures the report and makes no judgment about test coverage.",
+    "topic": "browser regressions",
+    "labels": ["Reproduction", "Expected", "Observed"],
+    "example": ["Open the basket", "Two items", "Empty state"],
+    "query": "Document the browser regression on mobile."
+  },
+  {
+    "skill": "doc-coauthoring",
+    "title": "Review a manufacturing procedure",
+    "context": "When editing a factory procedure with a colleague, end with a short review that separates the proposed change from remaining concerns.",
+    "topic": "procedure reviews",
+    "labels": ["Change", "Reason", "Risks"],
+    "example": ["Label each batch", "Improve traceability", "Printer downtime"],
+    "query": "Draft a procedure review for packaging."
+  },
+  {
+    "skill": "skill-creator",
+    "title": "Compare two versions of a skill",
+    "context": "Use Skill Creator for the evaluation. Ask for a consistent summary of its results. SkillRefit learns the headings and leaves the tested skill untouched.",
+    "topic": "skill evaluations",
+    "labels": ["Baseline", "Result", "Regressions"],
+    "example": ["Six passes", "Seven passes", "One shorter answer"],
+    "query": "Summarize our newest skill evaluation."
+  }
+]

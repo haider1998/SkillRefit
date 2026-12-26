@@ -1,12 +1,24 @@
+[![SkillRefit for Claude Code — Stop repeating yourself. Local learning and reversible preferences.](site/skillrefit.svg)](https://haider1998.github.io/SkillRefit/)
+
 # SkillRefit · Self-improving AI skills for Claude Code
 
-[Website](https://haider1998.github.io/SkillRefit/) · [Interactive demo](https://haider1998.github.io/SkillRefit/#demo) · [Setup guide](docs/usage.md)
+**Teach Claude Code how you like work delivered.** SkillRefit learns from repeated corrections in a project, checks the results and brings back a short reminder when a similar task comes up. Your installed skills stay untouched.
 
-**Stop repeating the same correction.** SkillRefit learns a small set of project preferences from repeated corrections and supplies short reminders when they apply. The public skills you installed stay untouched.
+[**Try the interactive demo ↗**](https://haider1998.github.io/SkillRefit/#demo)  ·  [Skill examples](docs/skills.md)  ·  [Installation](#use-it-in-one-project)  ·  [Benchmarks](docs/results.md)  ·  [Privacy](docs/usage.md#data-and-recovery)
 
-**Experimental alpha** · Python 3.11+ · Local SQLite · No pip install · No extra model calls from the learning engine
+<!-- sync:release -->
 
-## Try it in 30 seconds
+**0.2.0-alpha.1** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · No extra learning calls
+
+<!-- /sync:release -->
+
+## See it work in 30 seconds
+
+You ask twice, in separate sessions, “For meeting recaps use headings Decisions, Next Steps and Owners.” Both replies match. Now just ask for a team meeting recap.
+
+![Two matching replies start a local trial. A meeting recap gets the preferred headings. A plain text request gets no reminder.](site/learning.svg)
+
+Run the actual hooks with sample replies. No Claude account, API key or pip packages required.
 
 ```sh
 git clone https://github.com/haider1998/SkillRefit.git
@@ -14,41 +26,30 @@ cd SkillRefit
 python3 bench/demo.py
 ```
 
-On **Windows** use `py -3 bench/demo.py`. The demos run offline in disposable projects.
+On Windows, use `py -3 bench/demo.py`. The demo runs in a disposable project and ends by undoing the preference.
 
-Imagine asking twice, in separate sessions, “For meeting recaps use headings Decisions, Next Steps and Owners.” After two matching replies, try these requests.
+## What can I personalize with Claude Code skills?
 
-| You ask | SkillRefit does |
-|---|---|
-| Draft our team meeting recap | Suggests your three headings |
-| Write this meeting recap as plain text | Respects the exception |
-| Write a birthday invitation | Stays silent |
+<!-- sync:skills -->
 
-## Four Claude Code examples
-
-[Compare before and after](https://haider1998.github.io/SkillRefit/#demo) or run `python3 bench/scenarios.py` (Windows `py -3 bench/scenarios.py`). The script checks actual hook decisions with synthetic replies and scores. The linked workflows illustrate uses of public skills without running them.
-
-| Focus | Practical guide | What changes |
+| Public skill | Practical workflow | What SkillRefit can suggest |
 |---|---|---|
-| Working habits | [Meeting recaps with internal-comms](https://haider1998.github.io/SkillRefit/examples.html#habits) | Suggest decisions, next steps and owners unless you ask for plain text. |
-| Installed skills | [Travel expense CSVs with xlsx](https://haider1998.github.io/SkillRefit/examples.html#skills) | Remind Claude of your column order without changing the skill. |
-| AI models | [Short handoffs after a model change](https://haider1998.github.io/SkillRefit/examples.html#models) | Skip a redundant reminder for a model based on supplied test results. |
-| Project tools | [pnpm for frontend-design work](https://haider1998.github.io/SkillRefit/examples.html#projects) | Hold the old pnpm preference if the repository switches to npm. |
+| [frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design) | [Review a checkout screen](https://haider1998.github.io/SkillRefit/skills.html#frontend-design) | Layout, Contrast, Open Questions |
+| [internal-comms](https://github.com/anthropics/skills/tree/main/skills/internal-comms) | [Turn meeting notes into actions](https://haider1998.github.io/SkillRefit/skills.html#internal-comms) | Decisions, Next Steps, Owners |
+| [xlsx](https://github.com/anthropics/skills/tree/main/skills/xlsx) | [Prepare travel expenses for a spreadsheet](https://haider1998.github.io/SkillRefit/skills.html#xlsx) | Date, Vendor, Amount |
+| [pptx](https://github.com/anthropics/skills/tree/main/skills/pptx) | [Plan a leadership slide deck](https://haider1998.github.io/SkillRefit/skills.html#pptx) | Problem, Evidence, Ask |
+| [pdf](https://github.com/anthropics/skills/tree/main/skills/pdf) | [Extract a supplier invoice from a PDF](https://haider1998.github.io/SkillRefit/skills.html#pdf) | supplierName, currency, totalDue |
+| [webapp-testing](https://github.com/anthropics/skills/tree/main/skills/webapp-testing) | [Hand off a browser regression](https://haider1998.github.io/SkillRefit/skills.html#webapp-testing) | Reproduction, Expected, Observed |
+| [doc-coauthoring](https://github.com/anthropics/skills/tree/main/skills/doc-coauthoring) | [Review a manufacturing procedure](https://haider1998.github.io/SkillRefit/skills.html#doc-coauthoring) | Change, Reason, Risks |
+| [skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator) | [Compare two versions of a skill](https://haider1998.github.io/SkillRefit/skills.html#skill-creator) | Baseline, Result, Regressions |
 
-For [short summaries](https://haider1998.github.io/SkillRefit/short-summaries.html), run `python3 bench/brief_demo.py`.
+<!-- /sync:skills -->
+
+The [prompt guide](docs/skills.md) pairs real Anthropic skills with sample tasks. Run `python3 bench/skill_guides.py` to replay the prompts and exceptions locally. This checks SkillRefit’s decisions with synthetic replies. It does not install or run third-party skills.
 
 ## Use it in one project
 
-Use Python 3.11+ and Claude Code CLI. Tested CLI version 2.1.352. Start in the cloned SkillRefit folder.
-
-**Windows PowerShell**
-
-```powershell
-$refit = (Resolve-Path .\skillrefit.py).Path
-Set-Location "C:\path\to\your project"
-py -3 $refit enable --adaptive --learn-brief
-py -3 $refit start
-```
+Start in the cloned SkillRefit folder with Python 3.11+ and the Claude Code CLI installed. Choose a project you trust.
 
 **macOS, Linux and WSL**
 
@@ -59,18 +60,42 @@ cd /path/to/your/project
 "$refit" start
 ```
 
-`start` loads the plugin for one Claude session. Use it each time you want to learn. Check decisions with `"$refit" status` or `py -3 $refit status`. See [setup and privacy](docs/usage.md) for marketplace installation, exceptions and undo.
+**Windows PowerShell**
 
-## What learns automatically?
+```powershell
+$refit = (Resolve-Path .\skillrefit.py).Path
+Set-Location "C:\path\to\your project"
+py -3 $refit enable --adaptive --learn-brief
+py -3 $refit start
+```
 
-- **Your own layouts.** With `--adaptive`, repeated requests backed by matching replies can teach headings, CSV or table columns and JSON keys. Try study plans with Topics, Practice and Deadline, or production checks with Batch, Defect and Action.
-- **Coding conventions.** Repeated, verified identifier replacements can teach project vocabulary. Existing component and package manager checks remain available.
-- **Short summaries.** With `--learn-brief`, two explicit requests and matching short replies can start a trial.
+Run `start` each time you want the plugin in a new Claude session. To keep new suggestions pending for manual review, add `--mode review` to the enable command.
 
-SkillRefit recognizes limited English phrases. It tracks plugins used together and records possible test repairs. It cannot learn arbitrary procedures, guarantee future model behavior or automatically rewrite a skill. Version comparisons use local snapshots and operator-supplied evaluations.
+| After the launcher | What happens |
+|---|---|
+| `status` | See the preferences learned in this project and their IDs |
+| `why RULE` | Inspect the evidence behind a decision |
+| `undo RULE` or `restore RULE` | Suspend a preference or bring it back |
+| `forget RULE` | Remove the preference and its evidence |
+| `stats` or `pause` | Check local counters or suspend the plugin |
 
-## What stays private?
+Replace `RULE` with an ID from `status`. For example, run `"$refit" why brief` or `py -3 $refit why brief`. See [all commands and marketplace setup](docs/usage.md).
 
-The engine has no network client, model worker or telemetry. It processes hook data locally and stores typed decisions, counters and opaque identifiers and, in adaptive mode, readable labels and code names outside the repository. It never reads the session transcript. Injected reminders become part of Claude's normal model context and can add tokens. Use `"$refit" pause` to suspend learning and delivery.
+## How does this work with Claude Code memory?
 
-[Usage, limitations and data removal](docs/usage.md) · [Test results](docs/results.md) · [Architecture target](docs/architecture.md) · [Comparison protocol](docs/validation.md) · [Contributing](CONTRIBUTING.md) · [Apache 2.0](LICENSE)
+Claude’s [auto memory](https://code.claude.com/docs/en/memory) can already include project guidance. SkillRefit adds a local record of which corrections repeated, when to suggest them and when to stop. An optional `--native-index` check skips some reminders already in your project’s MEMORY.md.
+
+| In a 48-session simulation | Native memory | With SkillRefit |
+|---|---:|---:|
+| Preferences present in the first request when written inline | 4/4 | 4/4 |
+| Preferences present when the index only linked to notes | 0/4 | 4/4 |
+
+This measures **context delivery**. Claude can read linked notes later. The experiment used the real CLI with a simulated responder and cannot establish better answers. [Read the methodology and latency results →](docs/results.md)
+
+## How does learning stay under control?
+
+- **Local by default.** The learning engine uses Python and SQLite with no model calls or telemetry. Adaptive mode saves readable labels and code identifiers outside the project. Reminders enter normal Claude context and can add tokens.
+- **Scoped to your work.** English prompts and matching results can teach output formats and code identifier preferences. The engine can miss paraphrases. It cannot learn arbitrary procedures, train a model or rewrite a public skill.
+- **Reversible as tools change.** Conflicting evidence can suspend a rule. Supply paired scores to skip advice for a model that no longer benefits. [Compare four workflows](https://haider1998.github.io/SkillRefit/examples.html) or run `python3 bench/scenarios.py`.
+
+[Website](https://haider1998.github.io/SkillRefit/) · [Short summaries](https://haider1998.github.io/SkillRefit/short-summaries.html) · [Architecture target](docs/architecture.md) · [Validation plan](docs/validation.md) · [Contribute](CONTRIBUTING.md) · [Apache 2.0](LICENSE)

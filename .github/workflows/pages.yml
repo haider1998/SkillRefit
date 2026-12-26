@@ -2,6 +2,9 @@ name: Publish SkillRefit website
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/pages.yml']
 
 permissions:
   contents: read
@@ -20,9 +23,15 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - run: python tools/publish_docs.py --check
+      - run: python bench/skill_guides.py
+      - run: python bench/scenarios.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

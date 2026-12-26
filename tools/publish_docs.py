@@ -1,0 +1,228 @@
+"""Build static guides and discoverability files. Run with --check to detect drift."""
+import argparse
+from html import escape
+from html.parser import HTMLParser
+import json
+import re
+from urllib.parse import urljoin, urlsplit
+from xml.etree import ElementTree
+
+from catalog import RAW, REPO, ROOT, SITE, URL, VERSION, recipes
+
+ROWS = list(recipes())
+TITLE = "Claude Code skill examples and prompts for SkillRefit"
+INTRO = ("Personalize the final reply when working with Anthropic’s public skills. "
+         "These examples use a local SkillRefit trial to remember your preferred headings, CSV columns or JSON keys.")
+HOW = ("Enable adaptive learning in a trusted project. Use the teaching prompt in two separate sessions "
+       "with different source material. Ask for the sample format directly in the final reply. "
+       "Then ask the follow-up in a fresh session. Try the exception separately.")
+LIMIT = ("The offline replay tests SkillRefit hooks using synthetic replies. It does not run Anthropic’s skills. "
+         "SkillRefit checks the reply structure, not the contents of a binary file. A reminder cannot guarantee a result.")
+PAGE = URL + "skills.html"
+
+
+def cards(prefix):
+    return '<div class="library-grid">\n' + '\n'.join(
+        f'<a href="{prefix}#{r["skill"]}"><code>{r["skill"]}</code><span>{escape(r["title"])}</span></a>'
+        for r in ROWS) + '\n</div>'
+
+
+def markdown():
+    text = f"""# {TITLE}
+
+{INTRO}
+
+[Setup and privacy](usage.md) · [Browser guide]({PAGE}) · [Offline replay](../bench/skill_guides.py)
+
+{HOW}
+
+{LIMIT}
+
+![Two matching sessions start a trial. Explicit exceptions skip the reminder.](../site/learning.svg)
+"""
+    for r in ROWS:
+        text += f"""
+## {r['skill']} · {r['title']}
+
+[Anthropic’s {r['skill']} skill]({r['source']}) · {r['context']}
+
+**Teach in two sessions**
+
+> {r['prompt']}
+
+**Sample final reply**
+
+```text
+{r['reply']}
+```
+
+**Follow-up** — {r['query']}
+
+**Skip the reminder** — {r['exception']}
+"""
+    return text
+
+
+def html():
+    data = json.dumps({"@context": "https://schema.org", "@type": "TechArticle", "headline": TITLE,
+                       "url": PAGE, "description": INTRO, "image": URL + "preview.png",
+                       "about": {"@type": "SoftwareApplication", "@id": URL + "#plugin", "name": "SkillRefit"},
+                       "articleSection": [r["title"] for r in ROWS]}, ensure_ascii=False, indent=2)
+    text = f"""<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{TITLE}</title>
+<meta name="description" content="{INTRO}">
+<link rel="canonical" href="{PAGE}">
+<link rel="alternate" type="text/markdown" href="{RAW}docs/skills.md">
+<meta property="og:url" content="{PAGE}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{TITLE}">
+<meta property="og:description" content="{INTRO}">
+<meta property="og:image" content="{URL}preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<script src="guide.js" defer></script>
+<script type="application/ld+json">{data}</script>
+</head><body>
+<header><div class="wrap"><a class="brand" href="./"><img src="logo.svg" alt="" width="34" height="34">SkillRefit</a>
+<a class="btn github" href="./#demo">Try the demo ↗</a></div></header>
+<main class="guide wrap" id="top">
+<small>SkillRefit · Prompt guide</small>
+<h1>Claude Code skills. <em>Your preferences.</em></h1>
+<p>{INTRO}</p>
+{cards('')}
+<h2>How do I teach a preference?</h2>
+<p>{HOW}</p>
+<p><a href="{REPO}/blob/main/docs/usage.md">Enable adaptive learning ↗</a> · <a href="{REPO}/blob/main/docs/skills.md">Markdown guide ↗</a> · <a href="{REPO}/blob/main/bench/skill_guides.py">Offline replay ↗</a></p>
+<img src="learning.svg" class="diagram-wide" width="960" height="304" alt="Two matching replies start a local trial. Plain text requests skip the reminder.">
+<p>{LIMIT}</p>
+"""
+    for i, row in enumerate(ROWS, 1):
+        r = {k: escape(v) for k, v in row.items() if isinstance(v, str)}
+        text += f"""<article id="{r['skill']}">
+<small>{i:02} / <a href="{r['source']}">{r['skill']} ↗</a></small>
+<h2>{r['title']}</h2>
+<p>{r['context']}</p>
+<h3>Teach in two sessions</h3>
+<blockquote>{r['prompt']}</blockquote>
+<h3>Sample final reply</h3>
+<pre class="terminal"><code>{r['reply']}</code></pre>
+<p><strong>Follow-up</strong> — {r['query']}</p>
+<p><strong>Skip the reminder</strong> — {r['exception']}</p>
+</article>
+"""
+    return text + f"""<p><a href="#top">Back to all skills ↑</a> · <a href="examples.html">Explore four workflows →</a></p>
+</main><footer class="wrap"><a class="brand" href="./">SkillRefit</a><a href="{REPO}">GitHub ↗</a></footer></body></html>
+"""
+
+
+def replace_block(text, name, body):
+    start, end = f"<!-- sync:{name} -->", f"<!-- /sync:{name} -->"
+    if text.count(start) != 1 or text.count(end) != 1:
+        raise ValueError("Missing or duplicate generated block " + name)
+    return text.split(start)[0] + start + "\n\n" + body + "\n\n" + end + text.split(end)[1]
+
+
+def build():
+    table = ["| Public skill | Practical workflow | What SkillRefit can suggest |", "|---|---|---|"]
+    for r in ROWS:
+        table.append(f"| [{r['skill']}]({r['source']}) | [{r['title']}]({PAGE}#{r['skill']}) | {', '.join(r['labels'])} |")
+    readme = replace_block((ROOT / "README.md").read_text(encoding="utf-8"), "skills", "\n".join(table))
+    release = f"**{VERSION}** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · No extra learning calls"
+    readme = replace_block(readme, "release", release)
+    home = replace_block((SITE / "index.html").read_text(encoding="utf-8"), "cards", cards("skills.html"))
+    pattern = r'(<script type="application/ld\+json">)(.*?)(</script>)'
+    data = json.loads(re.search(pattern, home, re.S)[2])
+    data.update({"@id": URL + "#plugin", "softwareVersion": VERSION, "isAccessibleForFree": True,
+                 "subjectOf": {"@type": "TechArticle", "url": PAGE, "name": TITLE}})
+    home = re.sub(pattern, lambda m: m[1] + "\n" + json.dumps(data, ensure_ascii=False, indent=2) + "\n" + m[3], home, flags=re.S)
+    pages = sorted({p.name for p in SITE.glob("*.html")} | {"skills.html"})
+    locations = [URL + ("" if name == "index.html" else name) for name in pages]
+    sitemap = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    sitemap += [f"  <url><loc>{escape(url)}</loc></url>" for url in sorted(locations)]
+    llms = f"""# SkillRefit
+
+> Open-source Claude Code plugin {VERSION}. Learns selected project preferences from repeated corrections and matching results. Reminders enter normal model context. No extra learning calls or edits to installed skills.
+
+## Documentation
+
+- [Project and interactive demo]({URL})
+- [Setup, controls, data storage and removal]({RAW}docs/usage.md)
+- [Claude Code skills and prompt examples]({PAGE}) — {', '.join(r['skill'] for r in ROWS)}.
+- [Markdown prompt guide]({RAW}docs/skills.md)
+- [Meeting recaps, expenses, model changes and pnpm]({URL}examples.html)
+- [Short summaries]({URL}short-summaries.html)
+- [Project README]({RAW}README.md)
+
+## Evidence and limitations
+
+- [Test results and native memory comparison]({RAW}docs/results.md) — context delivery only. Live answer quality remains unmeasured.
+- [Offline replay]({REPO}/blob/main/bench/skill_guides.py) — real hooks with synthetic replies. No public skills or live models are run.
+- [Four interactive scenarios]({REPO}/blob/main/bench/scenarios.py)
+"""
+    return {ROOT / "README.md": readme, ROOT / "docs/skills.md": markdown(),
+            SITE / "skills.html": html(), SITE / "index.html": home, SITE / "llms.txt": llms,
+            SITE / "sitemap.xml": "\n".join(sitemap + ["</urlset>", ""])}
+
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links, self.ids, self.canonical = [], set(), []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if "id" in a:
+            if a["id"] in self.ids:
+                raise ValueError("Duplicate ID " + a["id"])
+            self.ids.add(a["id"])
+        if a.get("rel") == "canonical":
+            self.canonical.append(a["href"])
+        for attr in ("href", "src"):
+            if attr in a:
+                self.links.append(a[attr])
+
+
+def validate():
+    marketplace = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
+    if marketplace["plugins"][0]["version"] != VERSION:
+        raise ValueError("Marketplace and plugin versions differ")
+    pages = {}
+    for path in SITE.glob("*.html"):
+        page = Links()
+        content = path.read_text(encoding="utf-8")
+        page.feed(content)
+        url = URL if path.name == "index.html" else URL + path.name
+        if page.canonical != [url]:
+            raise ValueError(f"Canonical mismatch on {url}")
+        for data in re.findall(r'<script type="application/ld\+json">(.*?)</script>', content, re.S):
+            json.loads(data)
+        pages[url] = page
+    for url, page in pages.items():
+        for ref in page.links:
+            link = urlsplit(urljoin(url, ref))
+            target = link._replace(fragment="").geturl()
+            if target.startswith(URL):
+                if not (SITE / target[len(URL):]).exists():
+                    raise ValueError(f"{url} links to missing {ref}")
+                if link.fragment and target in pages and link.fragment not in pages[target].ids:
+                    raise ValueError(f"{url} links to missing anchor {ref}")
+    for path in [*SITE.glob("*.svg"), SITE / "sitemap.xml"]:
+        ElementTree.parse(path)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    for path, content in build().items():
+        if args.check:
+            if not path.exists() or path.read_text(encoding="utf-8") != content:
+                raise SystemExit(f"Stale {path.name}. Run python3 tools/publish_docs.py")
+        else:
+            path.write_text(content, encoding="utf-8", newline="\n")
+    validate()
+    print("Verified guides, links, anchors, canonical URLs, JSON-LD, SVG and sitemap.")

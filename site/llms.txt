@@ -1,15 +1,19 @@
 # SkillRefit
 
-> SkillRefit is an experimental open-source Claude Code plugin that learns selected project preferences from repeated corrections. It supplies local reminders without rewriting public skills or fine-tuning models.
+> Open-source Claude Code plugin 0.2.0-alpha.1. Learns selected project preferences from repeated corrections and matching results. Reminders enter normal model context. No extra learning calls or edits to installed skills.
 
 ## Documentation
 
-- [Four reproducible Claude Code examples](https://haider1998.github.io/SkillRefit/examples.html): meeting recap headings, travel expense CSV columns, model-specific reminder suppression and pnpm projects.
-- [Short reports](https://haider1998.github.io/SkillRefit/short-summaries.html): approve, learn and undo a brief final report preference.
-- [Setup, commands and privacy](https://raw.githubusercontent.com/haider1998/SkillRefit/main/docs/usage.md): launcher options, adaptive mode, evaluation inputs and data removal.
-- [Project README](https://raw.githubusercontent.com/haider1998/SkillRefit/main/README.md): prerequisites and quickstart.
+- [Project and interactive demo](https://haider1998.github.io/SkillRefit/)
+- [Setup, controls, data storage and removal](https://raw.githubusercontent.com/haider1998/SkillRefit/main/docs/usage.md)
+- [Claude Code skills and prompt examples](https://haider1998.github.io/SkillRefit/skills.html) — frontend-design, internal-comms, xlsx, pptx, pdf, webapp-testing, doc-coauthoring, skill-creator.
+- [Markdown prompt guide](https://raw.githubusercontent.com/haider1998/SkillRefit/main/docs/skills.md)
+- [Meeting recaps, expenses, model changes and pnpm](https://haider1998.github.io/SkillRefit/examples.html)
+- [Short summaries](https://haider1998.github.io/SkillRefit/short-summaries.html)
+- [Project README](https://raw.githubusercontent.com/haider1998/SkillRefit/main/README.md)
 
 ## Evidence and limitations
 
-- [Offline scenarios](https://github.com/haider1998/SkillRefit/blob/main/bench/scenarios.py): real hooks, synthetic replies and operator-supplied example scores. No live model or third-party skills are run.
-- [Test record](https://raw.githubusercontent.com/haider1998/SkillRefit/main/docs/results.md): measured behavior and unresolved questions. Reminder delivery cannot establish output quality.
+- [Test results and native memory comparison](https://raw.githubusercontent.com/haider1998/SkillRefit/main/docs/results.md) — context delivery only. Live answer quality remains unmeasured.
+- [Offline replay](https://github.com/haider1998/SkillRefit/blob/main/bench/skill_guides.py) — real hooks with synthetic replies. No public skills or live models are run.
+- [Four interactive scenarios](https://github.com/haider1998/SkillRefit/blob/main/bench/scenarios.py)

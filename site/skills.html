@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code skill examples and prompts for SkillRefit</title>
+<meta name="description" content="Personalize the final reply when working with Anthropic’s public skills. These examples use a local SkillRefit trial to remember your preferred headings, CSV columns or JSON keys.">
+<link rel="canonical" href="https://haider1998.github.io/SkillRefit/skills.html">
+<link rel="alternate" type="text/markdown" href="https://raw.githubusercontent.com/haider1998/SkillRefit/main/docs/skills.md">
+<meta property="og:url" content="https://haider1998.github.io/SkillRefit/skills.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Claude Code skill examples and prompts for SkillRefit">
+<meta property="og:description" content="Personalize the final reply when working with Anthropic’s public skills. These examples use a local SkillRefit trial to remember your preferred headings, CSV columns or JSON keys.">
+<meta property="og:image" content="https://haider1998.github.io/SkillRefit/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<script src="guide.js" defer></script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Claude Code skill examples and prompts for SkillRefit",
+  "url": "https://haider1998.github.io/SkillRefit/skills.html",
+  "description": "Personalize the final reply when working with Anthropic’s public skills. These examples use a local SkillRefit trial to remember your preferred headings, CSV columns or JSON keys.",
+  "image": "https://haider1998.github.io/SkillRefit/preview.png",
+  "about": {
+    "@type": "SoftwareApplication",
+    "@id": "https://haider1998.github.io/SkillRefit/#plugin",
+    "name": "SkillRefit"
+  },
+  "articleSection": [
+    "Review a checkout screen",
+    "Turn meeting notes into actions",
+    "Prepare travel expenses for a spreadsheet",
+    "Plan a leadership slide deck",
+    "Extract a supplier invoice from a PDF",
+    "Hand off a browser regression",
+    "Review a manufacturing procedure",
+    "Compare two versions of a skill"
+  ]
+}</script>
+</head><body>
+<header><div class="wrap"><a class="brand" href="./"><img src="logo.svg" alt="" width="34" height="34">SkillRefit</a>
+<a class="btn github" href="./#demo">Try the demo ↗</a></div></header>
+<main class="guide wrap" id="top">
+<small>SkillRefit · Prompt guide</small>
+<h1>Claude Code skills. <em>Your preferences.</em></h1>
+<p>Personalize the final reply when working with Anthropic’s public skills. These examples use a local SkillRefit trial to remember your preferred headings, CSV columns or JSON keys.</p>
+<div class="library-grid">
+<a href="#frontend-design"><code>frontend-design</code><span>Review a checkout screen</span></a>
+<a href="#internal-comms"><code>internal-comms</code><span>Turn meeting notes into actions</span></a>
+<a href="#xlsx"><code>xlsx</code><span>Prepare travel expenses for a spreadsheet</span></a>
+<a href="#pptx"><code>pptx</code><span>Plan a leadership slide deck</span></a>
+<a href="#pdf"><code>pdf</code><span>Extract a supplier invoice from a PDF</span></a>
+<a href="#webapp-testing"><code>webapp-testing</code><span>Hand off a browser regression</span></a>
+<a href="#doc-coauthoring"><code>doc-coauthoring</code><span>Review a manufacturing procedure</span></a>
+<a href="#skill-creator"><code>skill-creator</code><span>Compare two versions of a skill</span></a>
+</div>
+<h2>How do I teach a preference?</h2>
+<p>Enable adaptive learning in a trusted project. Use the teaching prompt in two separate sessions with different source material. Ask for the sample format directly in the final reply. Then ask the follow-up in a fresh session. Try the exception separately.</p>
+<p><a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md">Enable adaptive learning ↗</a> · <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/skills.md">Markdown guide ↗</a> · <a href="https://github.com/haider1998/SkillRefit/blob/main/bench/skill_guides.py">Offline replay ↗</a></p>
+<img src="learning.svg" class="diagram-wide" width="960" height="304" alt="Two matching replies start a local trial. Plain text requests skip the reminder.">
+<p>The offline replay tests SkillRefit hooks using synthetic replies. It does not run Anthropic’s skills. SkillRefit checks the reply structure, not the contents of a binary file. A reminder cannot guarantee a result.</p>
+<article id="frontend-design">
+<small>01 / <a href="https://github.com/anthropics/skills/tree/main/skills/frontend-design">frontend-design ↗</a></small>
+<h2>Review a checkout screen</h2>
+<p>After building a checkout page, give the designer a consistent handoff. The reminder covers the written review. It cannot enforce the visual design.</p>
+<h3>Teach in two sessions</h3>
+<blockquote>For checkout reviews use Markdown headings Layout, Contrast, Open Questions.</blockquote>
+<h3>Sample final reply</h3>
+<pre class="terminal"><code>## Layout
+Single column
+## Contrast
+Check the disabled button
+## Open Questions
+Can guests pay?</code></pre>
+<p><strong>Follow-up</strong> — Draft a checkout review for mobile.</p>
+<p><strong>Skip the reminder</strong> — Draft a checkout review for mobile as plain text this time.</p>
+</article>
+<article id="internal-comms">
+<small>02 / <a href="https://github.com/anthropics/skills/tree/main/skills/internal-comms">internal-comms ↗</a></small>
+<h2>Turn meeting notes into actions</h2>
+<p>Give a study group or product team a recap that names who is responsible for each follow-up.</p>
+<h3>Teach in two sessions</h3>
+<blockquote>For meeting recaps use Markdown headings Decisions, Next Steps, Owners.</blockquote>
+<h3>Sample final reply</h3>
+<pre class="terminal"><code>## Decisions
+Launch on Friday
+## Next Steps
+Send invitations
+## Owners
+Maya</code></pre>
+<p><strong>Follow-up</strong> — Draft our team meeting recap.</p>
+<p><strong>Skip the reminder</strong> — Draft our team meeting recap as plain text this time.</p>
+</article>
+<article id="xlsx">
+<small>03 / <a href="https://github.com/anthropics/skills/tree/main/skills/xlsx">xlsx ↗</a></small>
+<h2>Prepare travel expenses for a spreadsheet</h2>
+<p>Before importing expenses into a workbook, ask for the CSV text in the reply. SkillRefit reads the header there. It cannot inspect a saved workbook.</p>
+<h3>Teach in two sessions</h3>
+<blockquote>For travel expenses use CSV columns Date, Vendor, Amount.</blockquote>
+<h3>Sample final reply</h3>
+<pre class="terminal"><code>Date,Vendor,Amount
+2026-05-01,Metro,12</code></pre>
+<p><strong>Follow-up</strong> — Prepare travel expenses for Berlin.</p>
+<p><strong>Skip the reminder</strong> — Prepare travel expenses for Berlin as plain text this time.</p>
+</article>
+<article id="pptx">
+<small>04 / <a href="https://github.com/anthropics/skills/tree/main/skills/pptx">pptx ↗</a></small>
+<h2>Plan a leadership slide deck</h2>
+<p>Agree on the outline before building the slides. Ask for the outline as Markdown in the chat. The slide master and visual theme remain under your control.</p>
+<h3>Teach in two sessions</h3>
+<blockquote>For investment proposals use Markdown headings Problem, Evidence, Ask.</blockquote>
+<h3>Sample final reply</h3>
+<pre class="terminal"><code>## Problem
+Slow onboarding
+## Evidence
+Three extra steps
+## Ask
+Fund a pilot</code></pre>
+<p><strong>Follow-up</strong> — Outline the next investment proposal.</p>
+<p><strong>Skip the reminder</strong> — Outline the next investment proposal as plain text this time.</p>
+</article>
+<article id="pdf">
+<small>05 / <a href="https://github.com/anthropics/skills/tree/main/skills/pdf">pdf ↗</a></small>
+<h2>Extract a supplier invoice from a PDF</h2>
+<p>After reading a sample invoice, return the fields as JSON in the reply. Check the amounts against the source yourself. The hook checks the key order only.</p>
+<h3>Teach in two sessions</h3>
+<blockquote>For supplier invoices use JSON keys supplierName, currency, totalDue.</blockquote>
+<h3>Sample final reply</h3>
+<pre class="terminal"><code>{
+  &quot;supplierName&quot;: &quot;Sample Mill&quot;,
+  &quot;currency&quot;: &quot;USD&quot;,
+  &quot;totalDue&quot;: &quot;120&quot;
+}</code></pre>
+<p><strong>Follow-up</strong> — Summarize the supplier invoice for May.</p>
+<p><strong>Skip the reminder</strong> — Summarize the supplier invoice for May as plain text this time.</p>
+</article>
+<article id="webapp-testing">
+<small>06 / <a href="https://github.com/anthropics/skills/tree/main/skills/webapp-testing">webapp-testing ↗</a></small>
+<h2>Hand off a browser regression</h2>
+<p>After a local browser check, capture enough detail for a teammate to reproduce a bug. The reminder structures the report and makes no judgment about test coverage.</p>
+<h3>Teach in two sessions</h3>
+<blockquote>For browser regressions use Markdown headings Reproduction, Expected, Observed.</blockquote>
+<h3>Sample final reply</h3>
+<pre class="terminal"><code>## Reproduction
+Open the basket
+## Expected
+Two items
+## Observed
+Empty state</code></pre>
+<p><strong>Follow-up</strong> — Document the browser regression on mobile.</p>
+<p><strong>Skip the reminder</strong> — Document the browser regression on mobile as plain text this time.</p>
+</article>
+<article id="doc-coauthoring">
+<small>07 / <a href="https://github.com/anthropics/skills/tree/main/skills/doc-coauthoring">doc-coauthoring ↗</a></small>
+<h2>Review a manufacturing procedure</h2>
+<p>When editing a factory procedure with a colleague, end with a short review that separates the proposed change from remaining concerns.</p>
+<h3>Teach in two sessions</h3>
+<blockquote>For procedure reviews use Markdown headings Change, Reason, Risks.</blockquote>
+<h3>Sample final reply</h3>
+<pre class="terminal"><code>## Change
+Label each batch
+## Reason
+Improve traceability
+## Risks
+Printer downtime</code></pre>
+<p><strong>Follow-up</strong> — Draft a procedure review for packaging.</p>
+<p><strong>Skip the reminder</strong> — Draft a procedure review for packaging as plain text this time.</p>
+</article>
+<article id="skill-creator">
+<small>08 / <a href="https://github.com/anthropics/skills/tree/main/skills/skill-creator">skill-creator ↗</a></small>
+<h2>Compare two versions of a skill</h2>
+<p>Use Skill Creator for the evaluation. Ask for a consistent summary of its results. SkillRefit learns the headings and leaves the tested skill untouched.</p>
+<h3>Teach in two sessions</h3>
+<blockquote>For skill evaluations use Markdown headings Baseline, Result, Regressions.</blockquote>
+<h3>Sample final reply</h3>
+<pre class="terminal"><code>## Baseline
+Six passes
+## Result
+Seven passes
+## Regressions
+One shorter answer</code></pre>
+<p><strong>Follow-up</strong> — Summarize our newest skill evaluation.</p>
+<p><strong>Skip the reminder</strong> — Summarize our newest skill evaluation as plain text this time.</p>
+</article>
+<p><a href="#top">Back to all skills ↑</a> · <a href="examples.html">Explore four workflows →</a></p>
+</main><footer class="wrap"><a class="brand" href="./">SkillRefit</a><a href="https://github.com/haider1998/SkillRefit">GitHub ↗</a></footer></body></html>

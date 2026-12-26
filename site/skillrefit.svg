@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 340" width="1040" height="340" role="img" aria-labelledby="title desc">
+<title id="title">SkillRefit for Claude Code</title>
+<desc id="desc">Three floating layers of a skill stack. A project preference lights up the middle layer while the installed skill stays intact.</desc>
+<defs>
+  <linearGradient id="surface" x2=".7" y2="1"><stop stop-color="#41474a"/><stop offset=".46" stop-color="#1d2124"/><stop offset="1" stop-color="#0d0f12"/></linearGradient>
+  <linearGradient id="edge"><stop stop-color="#4c5559"/><stop offset=".49" stop-color="#212326"/><stop offset=".5" stop-color="#485055"/><stop offset="1" stop-color="#0b0d0e"/></linearGradient>
+  <linearGradient id="light"><stop stop-color="#7fcf23"/><stop offset=".5" stop-color="#e6ffba"/><stop offset="1" stop-color="#7ac826"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#aaff37" stop-opacity=".36"/><stop offset="1" stop-color="#aaff37" stop-opacity="0"/></radialGradient>
+  <pattern id="mesh" width="64" height="32" patternUnits="userSpaceOnUse"><path d="M0 16 32 0 64 16 32 32Z" stroke="#b2fa50" stroke-opacity=".08" fill="none"/></pattern>
+  <path id="face" d="M-144 7Q-158 0-144-7L-14-72Q0-79 14-72L144-7Q158 0 144 7L14 72Q0 79-14 72Z"/>
+  <g id="layer" stroke="#758182" stroke-width=".9">
+    <path d="M-151 0V18Q-151 22-144 25L-14 90Q0 97 14 90L144 25Q151 22 151 18V0Z" fill="url(#edge)"/>
+    <use href="#face" fill="url(#surface)"/>
+    <use href="#face" transform="scale(.91)" fill="none" stroke-opacity=".36"/>
+    <path d="m-115 30 28 14m5 2 7 3" stroke="#b2fa50" stroke-width="3"/>
+  </g>
+  <path id="chevron" d="M-46 0 0-25 46 0 31 8 0-8-31 8Z"/>
+  <style>
+    text{font-family:Arial,Helvetica,sans-serif}
+    @media(prefers-reduced-motion:no-preference){
+      .pulse{animation:flash 4s ease-in-out infinite}
+      .lift{animation:float 5s ease-in-out infinite}
+      .route{animation:send 8s linear infinite}
+      @keyframes flash{50%{opacity:.45}}
+      @keyframes float{50%{transform:translateY(-7px)}}
+      @keyframes send{to{stroke-dashoffset:-320}}
+    }
+  </style>
+</defs>
+<rect width="1040" height="340" rx="22" fill="#090b0d"/>
+<rect x="464" width="576" height="340" rx="22" fill="url(#mesh)"/>
+<g transform="translate(777 170)">
+  <g fill="none" stroke="#61863e">
+    <ellipse rx="226" ry="115" stroke-dasharray="2 7" stroke-width="2"/>
+    <path id="wire" d="M-282 0h60l60 30h316l70-35h30M-244 101l96-48h310l80 40M-241-89l80 40h310l92-46" opacity=".42"/>
+    <use href="#wire" class="route" stroke="#caff81" stroke-dasharray="10 150" stroke-width="2"/>
+  </g>
+  <ellipse class="pulse" rx="265" ry="158" fill="url(#glow)"/>
+  <use href="#layer" y="48"/>
+  <use href="#face" y="9" fill="url(#light)" stroke="#beff67" stroke-width="3"/>
+  <use href="#face" fill="#98e943" stroke="#ecffc5" stroke-width="2"/>
+  <g class="lift">
+    <use href="#layer" y="-67"/>
+    <g transform="translate(0 -82) scale(1.16 .8)" fill="#b2fa50"><use href="#chevron"/><use href="#chevron" y="19"/><use href="#chevron" y="38"/></g>
+  </g>
+</g>
+<g fill="#f6f7f8">
+  <circle cx="60" cy="65" r="5" fill="#b2fa50"/>
+  <text x="78" y="70" font-size="15" letter-spacing="3" fill="#c0cbbe">CLAUDE CODE PLUGIN</text>
+  <text x="48" y="171" font-size="100" font-weight="700" letter-spacing="-6">Skill<tspan fill="#b2fa50">Refit</tspan></text>
+  <text x="54" y="228" font-size="31" letter-spacing="-1">Stop repeating yourself.</text>
+  <text x="55" y="280" fill="#a6afb3" font-size="18">Local learning    ·    Reversible preferences</text>
+</g>
+</svg>

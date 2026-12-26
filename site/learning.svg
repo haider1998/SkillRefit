@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="304" viewBox="0 0 960 304" role="img" aria-labelledby="title desc">
+<title id="title">From repeated correction to scoped reminder</title>
+<desc id="desc">Matching replies in two sessions start a local trial. A new meeting recap receives the preferred headings. An explicit request for plain text skips the reminder.</desc>
+<style>
+text{font:19px Arial,Helvetica,sans-serif;fill:#eef2f3}
+.tag{font:14px monospace;letter-spacing:2px;fill:#afbaaf}
+.note{font-size:16px;fill:#b4bebe}
+.accent{fill:#b2fa50}
+@media(prefers-reduced-motion:no-preference){.flow{animation:dash 4s linear infinite}@keyframes dash{to{stroke-dashoffset:-180}}}
+</style>
+<rect width="960" height="304" rx="20" fill="#0b0d0f"/>
+<text class="tag" x="34" y="43">01 / EVIDENCE</text><text class="tag" x="376" y="43">02 / LOCAL TRIAL</text><text class="tag" x="670" y="43">03 / NEXT REQUEST</text>
+<g fill="none" stroke="#526148" stroke-width="2">
+<path id="path" d="M272 112h24q12 0 12 12v40q0 12 12 12h48M272 236h24q12 0 12-12v-36q0-12 12-12h48M560 176h44q12 0 12-12v-40q0-12 12-12h36"/>
+<use class="flow" href="#path" stroke-dasharray="12 78" stroke="#b2fa50"/>
+<path d="M604 176q12 0 12 12v36q0 12 12 12h36" stroke="#64686b" stroke-dasharray="4 5"/>
+</g>
+<g fill="#16191c" stroke="#32373a">
+<rect x="32" y="71" width="240" height="82" rx="12"/><rect x="32" y="195" width="240" height="82" rx="12"/>
+<rect x="362" y="92" width="204" height="168" rx="15" stroke="#719743" fill="#151e11"/>
+<rect x="662" y="71" width="266" height="82" rx="12" stroke="#719743"/><rect x="662" y="195" width="266" height="82" rx="12"/>
+</g>
+<text x="52" y="105">Study group</text><text class="note" x="52" y="131">Headings matched</text>
+<text x="52" y="229">Design review</text><text class="note" x="52" y="255">Headings matched</text>
+<text x="384" y="130" class="tag accent">HEADINGS</text>
+<text x="384" y="167">Decisions</text><text x="384" y="199">Next Steps</text><text x="384" y="231">Owners</text>
+<text x="683" y="105">Meeting recap</text><text x="683" y="131" class="note accent">Suggest headings</text>
+<text x="683" y="229">Plain text this time</text><text x="683" y="255" class="note">Skip reminder</text>
+</svg>

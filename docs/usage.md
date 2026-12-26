@@ -1,5 +1,7 @@
 # Using SkillRefit alpha
 
+[Eight public skill examples](skills.md) · [Interactive demo](https://haider1998.github.io/SkillRefit/#demo) · [Test results](results.md)
+
 ## Setup
 
 Use Python 3.11+ with SQLite and the Claude Code CLI on PATH. The integration target is Claude Code 2.1.352. Follow the [quickstart](../README.md) from the clone. Run controls in the project you want to personalize. Register only projects you trust.

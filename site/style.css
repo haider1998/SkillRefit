@@ -252,3 +252,26 @@ pre{padding:26px 22px;line-height:1.8;font-size:clamp(13px,1.12vw,15px);margin:0
 .guide ol{padding-left:24px}
 .guide ol li{display:list-item;border:0;margin:12px 0;line-height:1.5}
 .guide ol li::marker{color:#a7aaaf}
+.library-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px;margin:32px 0}
+.library-grid a{display:grid;grid-template-columns:1fr auto;gap:16px;padding:22px;background:linear-gradient(140deg,#151819,#0e1011);border:1px solid #2a3030;border-radius:14px;transition:border-color .2s}
+.library-grid a:hover,.library-grid a:focus-visible{border-color:var(--lime)}
+.library-grid a:after{content:'↗';color:#969e99;grid-area:1/2}
+.library-grid code{font:15px var(--mono);color:var(--lime)}
+.library-grid span{grid-column:1/-1;line-height:1.4;color:#f1f3f3;font-size:18px}
+.guide .diagram-wide{display:block;width:100%;height:auto;margin:32px 0}
+.guide article{padding:42px 0;border-top:1px solid var(--line)}
+.guide article h2{margin:12px 0}
+.guide article h3{margin-top:28px;font-size:17px}
+.guide article p:last-child{margin-bottom:0}
+.guide .terminal{color:#e3e9e0}
+.guide article h3{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.guide article h3 button{border:1px solid #46523b;padding:9px 14px;border-radius:9px;color:var(--lime);font-size:14px}
+.guide article h3 button:hover{background:#20291b}
+.guide h1{text-wrap:balance}
+@media(max-width:580px){
+.guide .library-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.guide .library-grid a{padding:14px 10px;gap:8px;align-content:start;grid-template-columns:minmax(0,1fr)}
+.guide .library-grid code{font-size:clamp(11px,3.3vw,14px);overflow-wrap:anywhere}
+.guide .library-grid span{font-size:15px}
+.guide .library-grid a:after{display:none}
+}
