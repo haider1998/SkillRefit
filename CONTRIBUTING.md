@@ -5,6 +5,7 @@ Use Python 3.11 or later. On Windows use py -3 in place of python3. The engine a
 ```sh
 python3 -m unittest discover -s tests -v
 python3 bench/demo.py
+python3 bench/continuity.py
 python3 bench/brief_demo.py
 python3 bench/latency.py
 ```
@@ -15,6 +16,7 @@ With Claude Code installed, validate both manifests and optionally run the local
 claude plugin validate ./plugins/skillrefit
 claude plugin validate ./.claude-plugin/marketplace.json
 python3 bench/claude_smoke.py
+python3 bench/retry_smoke.py
 python3 bench/memory_compare.py
 ```
 

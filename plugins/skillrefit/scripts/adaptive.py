@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import stat
 
+from intent import UNSAFE, canonical
 from signals import read_small
 from store import digest, locate
 
@@ -23,7 +24,9 @@ read print called correct actually same next time below like than rather here co
 prefer convention each short fix file report my now code example examples detail one two
 standard per again try apply final different summary describe send draft provide build data
 want than where use typically give name plain text important across these change between
-prepare item another more also today task based requested please specifically""".split())
+prepare item another more also today task based requested please specifically
+going forward default now team latest should could would can usual summarize arrange organize
+our their provide list section bullet under split please follow present structure layout""".split())
 WORD = re.compile(r"[a-zA-Z][a-zA-Z0-9_]{1,30}")
 BAD = re.compile(
     r"secret|passw|credential|private.?key|api.?key|access.?key|token|authorization|bearer|"
@@ -33,7 +36,7 @@ BAD = re.compile(
 EXCEPT = re.compile(
     r"\b(?:never|not|except|without|skip|avoid|temporary|temporarily|one.off|"
     r"just this|only this|for now|this time|today only|once|instead today|"
-    r"prototype|sample|pretend|simulate|pasted|quote|example|explain|"
+    r"prototype|sample|pretend|simulate|pasted|quoted?|example|explain|this session|this task|this run|for today|someone said|"
     r"tell me about|different format|alternative|freeform|prose|plain text)\b|n't\b", re.I)
 SWAP = re.compile(r"\b(?:use|prefer|switch to)\s+([A-Za-z][A-Za-z0-9_]+)\s+"
                   r"(?:instead of|over|rather than)\s+([A-Za-z][A-Za-z0-9_]+)\b", re.I)
@@ -52,7 +55,7 @@ def valid(label):
 def features(text):
     # Store opaque topic IDs, not the source text. Normalize simple plurals only.
     words = []
-    for word in WORD.findall(text.lower()):
+    for word in WORD.findall(canonical(text.lower())):
         if word.endswith("s") and not word.endswith(("ss", "us", "is")) and len(word) > 4:
             word = word[:-1]
         if word not in STOP and len(word) > 2:
@@ -104,6 +107,14 @@ def definitions(s):
         "SELECT k,v FROM meta WHERE k GLOB 'shape:pattern-*' LIMIT ?", (LIMIT,))}
 
 
+def scopes(rule):
+    return [rule["topics"], *rule.get("aliases", [])]
+
+
+def overlap(words, rule):
+    return max(len(words.intersection(scope)) for scope in scopes(rule))
+
+
 def native_matches(s):
     """Recognize explicit inline facts only. Never follow topic links."""
     index = s.get("native_index")
@@ -133,7 +144,7 @@ def native_matches(s):
             if not cue or not re.search(r"\b" + cue + r"\b", line, re.I):
                 continue
             labels = r"\s*,\s*".join(map(re.escape, rule["labels"]))
-            if len(words.intersection(rule["topics"])) >= 2 and re.search(r"\b" + labels + r"\b[. ]*$", line):
+            if overlap(words, rule) >= 2 and re.search(r"\b" + labels + r"\b[. ]*$", line):
                 matched.add(name)
     return sorted(matched)
 
@@ -141,7 +152,7 @@ def native_matches(s):
 def prepare(session, text):
     previous = session.pop("topics", [])
     session.pop("draft", None)
-    if (not text or len(text) > 900 or any(x in text for x in ("\n", "<", ">", "[", "]", "```", "@"))
+    if (not text or len(text) > 900 or any(x in text for x in ("\n", "<", ">", "[", "]", "```", "@", '"'))
             or BAD.search(text) or EXCEPT.search(text) or text.startswith("/skillrefit:")):
         return
     body = re.sub(r"^/[\w:-]+\s+", "", text)
@@ -152,7 +163,10 @@ def prepare(session, text):
         draft["swap"] = list(swap.groups())
     draft["explicit"] = bool(FORMAT.search(body) or swap or LIST.search(body))
     draft["kinds"] = list(set(KIND.findall(body.lower())))
-    if draft["explicit"] and re.match(r"^(no[, ]|instead |actually |redo |please redo )", body, re.I):
+    if draft["explicit"] and re.match(r"^(?:no|instead|actually|redo|please redo)[, ]+", body, re.I):
+        # Only a clear follow-up with a usable preceding scope can start a quick trial.
+        if len(previous) >= 2 and not UNSAFE.search(body):
+            draft["correction"] = True
         draft["topics"] = list(dict.fromkeys(previous + topics))[:32]
     session["topics"] = draft["topics"]
     session["draft"] = draft
@@ -166,24 +180,29 @@ def match(s, session, plugin=None):
     ranked = []
     for name, rule in definitions(s).items():
         row = s.rule(name)
-        if not row or row["state"] not in ("trial", "active"):
+        if not row or row["state"] == "held":
             continue
         # An explicitly requested label or symbol takes priority over recall.
         if any(digest(w.lower()) in draft["terms"] for x in rule["labels"] for w in x.split()):
             continue
-        overlap = len(set(draft["topics"]) & set(rule["topics"]))
+        score = overlap(set(draft["topics"]), rule)
         same_plugin = plugin and plugin in rule["plugins"]
-        if overlap >= 2 or (same_plugin and overlap >= 1):
-            ranked.append((overlap, name, rule))
+        scoped = bool(row["state"] == "candidate" and s.get("mode") == "auto"
+                      and score >= 2 and same_plugin and len(rule["plugins"]) == 1
+                      and row["uses"] < 2)
+        if row["state"] == "candidate" and not scoped and name not in session.get("local", []):
+            continue
+        if score >= 2 or (same_plugin and score >= 1):
+            ranked.append((score, name, rule, scoped))
     ranked.sort(reverse=True)
     if not ranked or len(ranked) > 1 and ranked[0][0] == ranked[1][0]:
         return
-    _, name, rule = ranked[0]
+    _, name, rule, scoped = ranked[0]
     if name in session.get("native", []):
         draft["covered"] = True
         s.metric("native_matches")
         return
-    return name, render(rule)
+    return name, render(rule), scoped
 
 
 def observe_edit(s, session, event):
@@ -264,29 +283,53 @@ def record(s, session, sid, reply):
     topics = [w for w in draft["topics"] if w not in remove]
     if len(topics) < 2:
         return
-    plugins = session.get("routes", [])
-    match_id = None
+    if draft.get("correction"):
+        session["corrected"] = True
+    plugins = session.get("observed_routes", [])
+    if len(plugins) != 1:
+        plugins = []
+    matches = []
+    aliases = []
     for name, rule in catalog.items():
-        common = [w for w in topics if w in rule["topics"]]
-        if len(common) < 2:
+        if (kind, labels) != (rule["kind"], rule["labels"]):
             continue
-        if (kind, labels) == (rule["kind"], rule["labels"]):
-            match_id = name
-            break
-    if match_id:
-        name = match_id
-        if s.rule(name)["state"] != "candidate":
+        score = overlap(set(topics), rule)
+        # For unfamiliar vocabulary require an independently repeated, distinctive
+        # result plus exactly the same single namespaced skill. Never mix scopes.
+        if score >= 2 or (len(labels) >= 3 and len(plugins) == 1 and plugins == rule["plugins"]):
+            matches.append((score, name))
+    if matches:
+        matches.sort(reverse=True)
+        score, name = matches[0]
+        if len(matches) > 1 and score == matches[1][0]:
+            return
+        row = s.rule(name)
+        if row["state"] == "held" or row["source"] != "learned":
+            return
+        rule = catalog[name]
+        if row["state"] != "candidate" or rule.get("aliases"):
+            if score >= 2:
+                session["wants"].append(name)
+                session["verified"][name] = draft.get("edited", sid)
             return
         if s.sql("SELECT 1 FROM evidence WHERE name=? AND kind='support' AND (session=? OR artifact=?)",
                  (name, sid, draft.get("edited", sid))).fetchone():
+            if score >= 2 and (session.get("durable") or draft.get("correction")):
+                session["wants"].append(name)
+                session["verified"][name] = draft.get("edited", sid)
             return
-        topics = common
-        plugins = sorted(set(plugins) & set(catalog[name]["plugins"]))
+        if score >= 2:
+            topics = [w for w in topics if w in rule["topics"]]
+        else:
+            aliases = [topics]
+            topics = rule["topics"]
+            s.metric("learned_aliases")
+        plugins = sorted(set(plugins) & set(rule["plugins"]))
     elif len(catalog) < LIMIT:
         name = PREFIX + digest(json.dumps([kind, labels, topics]))[:12]
     else:
         return
-    value = {"kind": kind, "labels": labels, "topics": topics, "plugins": plugins}
+    value = {"kind": kind, "labels": labels, "topics": topics, "plugins": plugins, "aliases": aliases}
     s.set("shape:" + name, json.dumps(value))
     session["wants"].append(name)
     session["verified"][name] = draft.get("edited", sid)

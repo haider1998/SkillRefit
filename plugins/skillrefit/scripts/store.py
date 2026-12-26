@@ -135,8 +135,8 @@ class Store:
             self.sql(f"DELETE FROM {table} WHERE ts < ?", (self.now - days * 86400,))
         self.sql("DELETE FROM seen WHERE rowid NOT IN (SELECT rowid FROM seen ORDER BY rowid DESC LIMIT 5000)")
         self.sql("DELETE FROM history WHERE id NOT IN (SELECT id FROM history ORDER BY id DESC LIMIT 500)")
-        for row in self.sql("""SELECT name FROM rules WHERE state='candidate'
-                               AND name LIKE 'pattern-%'
-                               AND NOT EXISTS (SELECT 1 FROM evidence WHERE evidence.name=rules.name)""").fetchall():
+        for row in self.sql("""SELECT name FROM rules WHERE ((state='candidate' AND name LIKE 'pattern-%')
+                                 OR (source='learned' AND name LIKE 'repair-%' AND state!='held'))
+                               AND NOT EXISTS (SELECT 1 FROM evidence WHERE evidence.name=rules.name AND kind='support')""").fetchall():
             self.forget(row[0])
         self.set("cleaned", str(self.now))

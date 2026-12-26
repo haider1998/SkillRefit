@@ -2,13 +2,13 @@
 
 # SkillRefit · Self-improving AI skills for Claude Code
 
-**Teach Claude Code how you like work delivered.** SkillRefit learns from repeated corrections in a project, checks the results and brings back a short reminder when a similar task comes up. Your installed skills stay untouched.
+**Teach Claude Code how you like work delivered.** SkillRefit learns project preferences and verified fixes. A fresh chat can use what worked in the last one, even when Claude fixed a mistake on its own. Your installed skills stay untouched.
 
 [**Try the interactive demo ↗**](https://haider1998.github.io/SkillRefit/#demo)  ·  [Skill examples](docs/skills.md)  ·  [Installation](#use-it-in-one-project)  ·  [Benchmarks](docs/results.md)  ·  [Privacy](docs/usage.md#data-and-recovery)
 
 <!-- sync:release -->
 
-**0.2.0-alpha.1** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · No extra learning calls
+**0.3.0-alpha.1** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · No extra learning calls
 
 <!-- /sync:release -->
 
@@ -27,6 +27,17 @@ python3 bench/demo.py
 ```
 
 On Windows, use `py -3 bench/demo.py`. The demo runs in a disposable project and ends by undoing the preference.
+
+## What carries over to a new chat?
+
+| In the first session | In a fresh session in the same project |
+|---|---|
+| “From now on, for meeting recaps use headings Decisions, Next Steps and Owners.” Claude returns those headings. | “Prepare meeting minutes.” can get the reminder after one verified request. |
+| You give a less explicit format request while using one skill. The reply matches. | The same skill on a matching topic can preview it. An ordinary request without a skill generally needs a second independent example for project-wide use. |
+| A skill looks in the wrong folder. Claude then edits the same filename in the correct folder. | The next invocation of that skill can get a reminder to check the project tree. Other skills stay quiet. |
+| One test runner fails. Switching to the package manager declared in the project succeeds. | A later test request can get a package manager reminder. |
+
+Run `python3 bench/continuity.py` for the offline demo. These features use `--adaptive` in automatic mode. [How evidence, paraphrases and failures work](docs/usage.md#learning-across-chats)
 
 ## What can I personalize with Claude Code skills?
 

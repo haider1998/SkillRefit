@@ -30,6 +30,7 @@ jobs:
         with:
           python-version: '3.14'
       - run: python tools/publish_docs.py --check
+      - run: python bench/continuity.py
       - run: python bench/skill_guides.py
       - run: python bench/scenarios.py
       - uses: actions/configure-pages@v5

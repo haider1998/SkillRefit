@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 import re
 
+from intent import brief_request
+
 FACTS = {
     "grid": "Admin tables in this project use the existing DataGrid component.",
     "compact": "Admin tables in this project use compact density.",
@@ -13,10 +15,10 @@ FACTS = {
 UI = {"grid", "compact"}
 PM = {"pnpm", "npm"}
 EXCLUDE = re.compile(r"\b(marketing|prototype|spacious|roomy|comfortable|normal density|accessibility|"
-                     r"except|instead of compact|only today|just this|one[- ]off|this time|do not|don't|never|avoid|not|no)\b")
+                     r"except|instead of compact|only today|just this|one[- ]off|this time|do not|don't|never|avoid|not|no|for now|this session|this task|temporary|just for today)\b")
 ADMIN = re.compile(r"\badmin(?:istration)?\b|/admin/")
 TABLE = re.compile(r"\b(tables?|grid|datagrid|listings?)\b")
-PACKAGE = re.compile(r"\b(install|dependencies|dependency|packages?|lockfile|node modules|run tests)\b")
+PACKAGE = re.compile(r"\b(install|dependencies|dependency|packages?|lockfile|node modules|run (?:the )?tests|test suite|execute tests)\b")
 VERB = re.compile(r"\b(use|switch to|prefer|make|change|replace|set|keep|please use)\b")
 SKILL = re.compile(r"[a-zA-Z0-9_-]{1,64}:[a-zA-Z0-9_-]{1,64}")
 
@@ -49,9 +51,7 @@ def classify(prompt):
             wants.update(managers & PM)
     if not re.search(r"\b(detail\w*|explain|audit|thorough|long|full|comprehensive|step.by.step)\b", p):
         eligible.add("brief")
-    if re.fullmatch(r"(?:please )?(?:always )?(?:keep|make) (?:the |your )?"
-                    r"(?:final |completion )?(?:report|summary|answer|response)s? "
-                    r"(?:brief|short|concise)[.!]?", p):
+    if brief_request(p):
         wants.add("brief")
     return eligible, wants, command
 

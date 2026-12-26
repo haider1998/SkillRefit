@@ -107,49 +107,12 @@
     ],
     "PostToolUseFailure": [
       {
-        "matcher": "Bash",
+        "matcher": "^(Bash|PowerShell|Skill|Edit|Write|Read)$",
         "hooks": [
           {
             "type": "command",
             "command": "python3",
             "timeout": 2,
-            "if": "Bash(npm test)",
-            "args": [
-              "-I",
-              "-S",
-              "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
-            ],
-            "onFailure": "continue"
-          },
-          {
-            "type": "command",
-            "command": "python3",
-            "timeout": 2,
-            "if": "Bash(pnpm test)",
-            "args": [
-              "-I",
-              "-S",
-              "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
-            ],
-            "onFailure": "continue"
-          },
-          {
-            "type": "command",
-            "command": "python3",
-            "timeout": 2,
-            "if": "Bash(pytest)",
-            "args": [
-              "-I",
-              "-S",
-              "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
-            ],
-            "onFailure": "continue"
-          },
-          {
-            "type": "command",
-            "command": "python3",
-            "timeout": 2,
-            "if": "Bash(python3 -m unittest)",
             "args": [
               "-I",
               "-S",

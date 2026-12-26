@@ -9,6 +9,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from engine import config
+from recovery import lesson_text
 from adaptive import definitions, render
 from signals import FACTS, PM, UI, ui_result, manager
 from store import digest, locate, Store
@@ -34,7 +35,7 @@ def parse():
         sub.add_parser(cmd)
     for cmd in ("why", "approve", "undo", "forget", "evaluate", "restore"):
         c = sub.add_parser(cmd)
-        c.add_argument("rule", help="built-in name or pattern ID from status")
+        c.add_argument("rule", help="built-in name, pattern or repair ID from status")
         if cmd == "evaluate":
             c.add_argument("--model", required=True, help="exact observed model identifier")
     return p.parse_args()
@@ -63,7 +64,9 @@ def report(s, only=None):
         if only and only != name:
             continue
         item = dict(row)
-        item.update(fact=render(patterns[name]) if name in patterns else FACTS[name], support=s.count(name, "support"),
+        fact = lesson_text(name) if name.startswith("repair-") else (
+            render(patterns[name]) if name in patterns else FACTS[name])
+        item.update(fact=fact, support=s.count(name, "support"),
                     verified=s.count(name, "pass"),
                     linked_plugins=s.sql("SELECT count(*) FROM links WHERE name=?", (name,)).fetchone()[0],
                     evaluations=[r[0] for r in s.sql("SELECT verdict FROM checks WHERE name=?", (name,))])
@@ -145,7 +148,7 @@ def control(a):
         raise ValueError("Run enable first, or switch to the registered project root")
     s = Store(*target, create=action == "enable")
     with s.db:
-        if hasattr(a, "rule") and a.rule not in FACTS and a.rule not in definitions(s):
+        if hasattr(a, "rule") and a.rule not in FACTS and not s.rule(a.rule):
             raise ValueError("Unknown preference. Check status for IDs.")
         if action == "stats":
             return {r[0][7:]: int(r[1]) for r in s.sql("SELECT k,v FROM meta WHERE k GLOB 'metric:*'")}

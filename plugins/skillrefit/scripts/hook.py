@@ -12,10 +12,11 @@ def main():
     if len(raw) > LIMIT:
         return
     event = json.loads(raw)
+    failure = event.get("hook_event_name") == "PostToolUseFailure"
     if (not event.get("session_id") or not event.get("cwd")
-            or event.get("agent_id") or os.environ.get("SKILLREFIT_OFF") == "1"):
+            or (event.get("agent_id") and not failure) or os.environ.get("SKILLREFIT_OFF") == "1"):
         return
-    if event.get("tool_name") == "Bash" and event.get("tool_input", {}).get("command") not in (
+    if not failure and event.get("tool_name") == "Bash" and event.get("tool_input", {}).get("command") not in (
             "npm test", "pnpm test", "python3 -m unittest", "pytest"):
         return
     from pathlib import Path

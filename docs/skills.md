@@ -4,7 +4,7 @@ Personalize the final reply when working with Anthropic’s public skills. These
 
 [Setup and privacy](usage.md) · [Browser guide](https://haider1998.github.io/SkillRefit/skills.html) · [Offline replay](../bench/skill_guides.py)
 
-Enable adaptive learning in a trusted project. Use the teaching prompt in two separate sessions with different source material. Ask for the sample format directly in the final reply. Then ask the follow-up in a fresh session. Try the exception separately.
+Enable adaptive learning in a trusted project. For the ordinary learning path, use the teaching prompt in two separate sessions with different source material. Ask for the sample format directly in the final reply. Then ask the follow-up in a fresh session. Try the exception separately. For an ongoing preference, start the prompt with “From now on” to try learning from one matching reply.
 
 The offline replay tests SkillRefit hooks using synthetic replies. It does not run Anthropic’s skills. SkillRefit checks the reply structure, not the contents of a binary file. A reminder cannot guarantee a result.
 

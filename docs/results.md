@@ -1,4 +1,18 @@
-# SkillRefit 0.2 alpha results
+# SkillRefit 0.3 alpha results
+
+## Can the next chat use a fix?
+
+**Yes, for a verified file-location recovery.** The [real CLI smoke test](../bench/retry_smoke.py) uses Claude Code 2.1.352, a temporary local skill, synthetic tool decisions from a loopback server and a disposable text file. It disables session persistence and makes no paid model calls.
+
+1. Two identical failed reads produced a single hint in the third request. The first two requests had none.
+2. In another process, the fixture skill tried the wrong folder, read the correct file and successfully edited it. The plugin recorded one skill-specific repair.
+3. In a new process the initial request had no repair advice. The next model request after invoking that skill contained the file-location hint.
+
+An attempted stale-text Edit in this CLI was rejected without a PostToolUseFailure event. That path is covered only by synthetic events when a host reports it. The experiment confirms delivery and isolation for the tested sequence. It cannot measure whether a model would fix a problem unaided, avoid the next error or save developer time.
+
+All 56 local tests passed. [The offline demo](../bench/continuity.py) checks one explicit preference, paraphrased recall, a plain-text exception and an unrelated skill. The 48-session comparison below repeated with the same hit and reminder counts. The latest separate latency sample measured 190.7 ms median and 260.5 ms p95 per four-event task, with a per-hook p95 of 65.1 ms. Both p95 targets were missed. Native filtering skips unrelated successful Bash commands. The new failure hook costs one Python launch for reported failures of monitored tools.
+
+## Prior 0.2 alpha measurements
 
 ## Does it add anything to native memory?
 

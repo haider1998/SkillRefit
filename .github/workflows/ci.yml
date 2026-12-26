@@ -21,6 +21,7 @@ jobs:
       - run: python bench/demo.py
       - run: python bench/brief_demo.py
       - run: python tools/publish_docs.py --check
+      - run: python bench/continuity.py
       - run: python bench/skill_guides.py
       - run: python bench/scenarios.py
       - run: python bench/latency.py

@@ -1,10 +1,12 @@
 """Event processing. No network calls, model calls or command execution."""
 import re
 
-from signals import FACTS, UI, PM, SKILL, classify, manager, test_kind, ui_result
+from intent import durable
+from signals import FACTS, UI, PM, classify, manager, test_kind, ui_result
 from store import digest, locate
 
 LIVE = {"trial", "active"}
+SKILL_EVENT = re.compile(r"[a-zA-Z0-9_-]{1,64}(?::[a-zA-Z0-9_-]{1,64})?")
 
 
 def config(store, model, name):
@@ -20,17 +22,44 @@ def link(store, name, skill):
 
 def learn(store, session, sid, name, artifact):
     row = store.rule(name)
+    if row and row["state"] == "trial" and row["source"] == "learned":
+        store.vote(name, "support", sid, artifact)
+        return
     if row and row["state"] != "candidate":
         return
+    repair = session.get("repair") == name
     if not row:
-        store.change(name, "candidate", "observed correction")
+        store.change(name, "candidate", "verified test runner switch" if repair else "observed correction")
     for skill in session.get("skills", []):
         link(store, name, skill)
-    if store.vote(name, "support", sid, artifact) >= 2 and store.get("mode") == "auto":
+    support = store.vote(name, "support", sid, artifact)
+    if store.get("mode") != "auto":
+        return
+    if support >= 2:
         store.change(name, "trial", "two corroborated sessions")
+    elif repair:
+        store.change(name, "trial", "successful test switch matches project manifest")
+    elif session.get("corrected") and name.startswith("pattern-"):
+        store.change(name, "trial", "verified follow-up correction")
+        store.metric("correction_trials")
+    elif session.get("durable"):
+        store.change(name, "trial", "explicit ongoing preference with matching result")
+        store.metric("explicit_trials")
+    elif name.startswith("pattern-"):
+        session["local"] = list(dict.fromkeys(session.get("local", []) + [name]))[-8:]
 
 
 def finish(store, session, sid):
+    if session.get("edit_repair"):
+        from recovery import record_edit
+        name = record_edit(store, session, sid)
+        if name:
+            for skill in session["skills"]:
+                link(store, name, skill)
+    repair = session.get("repair")
+    if repair and repair == manager(store.root):
+        session["wants"].append(repair)
+        session["verified"][repair] = sid
     for name, artifact in session.pop("verified", {}).items():
         if name in session.get("wants", []):
             learn(store, session, sid, name, artifact)
@@ -38,13 +67,20 @@ def finish(store, session, sid):
             row = store.rule(name)
             if row and row["state"] == "active" and row["source"] == "learned":
                 store.sql("UPDATE rules SET uses=0 WHERE name=?", (name,))
-            if row and row["state"] == "trial":
+            if row and row["state"] == "trial" and not store.sql(
+                    "SELECT 1 FROM evidence WHERE name=? AND kind='support' AND session=?",
+                    (name, sid)).fetchone():
                 if store.vote(name, "pass", sid, artifact) >= 2:
                     store.change(name, "active", "two matching follow-up checks")
     session.pop("turn", None)
     session.pop("sent", None)
     session.pop("wants", None)
     session.pop("skills", None)
+    session.pop("durable", None)
+    session.pop("corrected", None)
+    session.pop("failed", None)
+    session.pop("retry", None)
+    session.pop("repair", None)
 
 
 def prompt(store, session, sid, event):
@@ -58,7 +94,14 @@ def prompt(store, session, sid, event):
             r"(please )?(use (the )?(compact )?datagrid|make (it|this) (more )?compact)[.!]?", text.strip(), re.I):
         eligible, wants, cmd = classify(text + " for the admin table")
     session["admin"] = bool(eligible & UI)
-    session.update(turn=token, skills=[], routes=[], sent=[], wants=sorted(wants), verified={})
+    session.update(turn=token, skills=[], observed_routes=[], sent=[], wants=sorted(wants), verified={},
+                   durable=durable(text), hint_count=0,
+                   skip_repair=bool(re.search(r"\b(?:do not|don.t|never|no|skip|without|this time|one.off|avoid)\b", text, re.I)),
+                   manager_override=bool(re.search(r"\b(?:npm|pnpm|yarn|bun|one.off|this time|without|skip|avoid)\b", text, re.I)))
+    session.pop("failed", None)
+    session.pop("retry", None)
+    session.pop("repair", None)
+    session.pop("edit_repair", None)
     session.pop("pattern_sent", None)
     session.pop("draft", None)
     if cmd:
@@ -73,8 +116,6 @@ def prompt(store, session, sid, event):
     if store.get("adaptive"):
         import adaptive
         if adaptive.prepare(session, text):
-            if cmd:
-                session["routes"].append(digest(cmd))
             recall(store, session, facts, digest(cmd) if cmd else None)
     if store.get("mode") == "observe":
         return
@@ -100,14 +141,42 @@ def recall(store, session, facts, route):
         return
     import adaptive
     pair = adaptive.match(store, session, route)
-    if pair and pair[1] and deliver(store, session, *pair, facts):
+    if pair and pair[1] and deliver(store, session, pair[0], pair[1], facts, scoped=pair[2]):
         session["pattern_sent"] = pair[0]
         store.metric("adaptive_reminders")
 
 
-def deliver(store, session, name, fact, facts, pm=""):
+def recall_repair(store, session, facts, route, sid):
+    if not store.get("adaptive") or store.get("mode") == "observe" or session.get("skip_repair"):
+        return
+    from recovery import lesson_id, lesson_text
+    for kind in ("path", "edit"):
+        name = lesson_id(route, kind)
+        if try_repair(store, session, facts, name, sid, lesson_text(name)):
+            return
+
+
+def try_repair(store, session, facts, name, sid, advice):
     row = store.rule(name)
-    if not row or row["state"] not in LIVE:
+    if not row or row["state"] not in LIVE or name in session["sent"]:
+        return
+    if row["source"] == "learned":
+        if store.sql("SELECT 1 FROM evidence WHERE name=? AND session=?", (name, sid)).fetchone():
+            return
+        if row["uses"] >= 2 or not store.count(name, "support"):
+            store.change(name, "held", "short recovery trial ended")
+            return
+    if len(" ".join(facts + [advice])) <= 300 and deliver(store, session, name, advice, facts):
+        store.vote(name, "shown", sid, sid)
+        store.metric("skill_repair_reminders")
+        return True
+
+
+def deliver(store, session, name, fact, facts, pm="", scoped=False):
+    row = store.rule(name)
+    local = (row and row["state"] == "candidate" and store.get("mode") == "auto"
+             and name in session.get("local", []))
+    if not row or (row["state"] not in LIVE and not local and not scoped):
         return False
     if name in PM and pm != name:
         if pm:
@@ -128,6 +197,11 @@ def deliver(store, session, name, fact, facts, pm=""):
         store.change(name, "held", "needs revalidation")
         return False
     facts.append(fact)
+    if local:
+        session["local"].remove(name)
+        store.metric("session_reminders")
+    elif scoped:
+        store.metric("skill_previews")
     session["sent"].append(name)
     for skill in session["skills"]:
         link(store, name, skill)
@@ -136,11 +210,11 @@ def deliver(store, session, name, fact, facts, pm=""):
 
 
 def register_skill(store, session, skill):
-    if SKILL.fullmatch(skill) and not skill.startswith("skillrefit:"):
+    if SKILL_EVENT.fullmatch(skill) and not skill.startswith("skillrefit:"):
         route = digest(skill.lower())
-        routes = session.setdefault("routes", [])
-        if route not in routes and len(routes) < 12:
-            routes.append(route)
+        observed = session.setdefault("observed_routes", [])
+        if route not in observed and len(observed) < 2:
+            observed.append(route)
         ref = digest(skill.split(":")[0].lower())
         if ref not in session["skills"] and len(session["skills"]) < 12:
             session["skills"].append(ref)
@@ -182,8 +256,9 @@ def tool(store, session, sid, event):
             return
         if failed:
             err = event.get("error", "")
-            if re.match(r"^Exit code [1-9]\d*\b", err) and not re.search(
-                    r"timeout|timed out|permission|interrupt|network|credential|not found", err, re.I):
+            from recovery import eligible
+            session.pop("failed", None)
+            if eligible(event) and not re.search("not found", err, re.I):
                 session["failed"] = kind
         else:
             if session.get("failed") == kind:
@@ -195,15 +270,20 @@ def tool(store, session, sid, event):
 
 
 def process(store, event):
-    if store.get("paused") or not store.get("mode") or event.get("agent_id"):
+    if store.get("paused") or not store.get("mode"):
         return
+    actor = event.get("agent_id")
+    if actor and event["hook_event_name"] != "PostToolUseFailure":
+        return
+    sid = digest(event["session_id"])
+    if actor:
+        sid = digest("agent:" + sid + ":" + actor)
     if event.get("is_meta") or event.get("origin") in ("scheduled", "agent", "task", "system"):
         # Never attach the next tool call to a stale prompt.
-        store.sql("DELETE FROM sessions WHERE id=?", (digest(event["session_id"]),))
+        store.sql("DELETE FROM sessions WHERE id=?", (sid,))
         return
     if store.now - int(store.get("cleaned", "0")) >= 86400:
         store.prune()
-    sid = digest(event["session_id"])
     session = store.session(sid)
     kind = event["hook_event_name"]
     tool_id = event.get("tool_use_id")
@@ -224,9 +304,10 @@ def process(store, event):
     elif kind in ("PreToolUse", "UserPromptExpansion") and session.get("turn"):
         skill = (event.get("command_name", "") if kind == "UserPromptExpansion"
                  else event.get("tool_input", {}).get("skill", ""))
-        if SKILL.fullmatch(skill) and not skill.startswith("skillrefit:"):
+        if SKILL_EVENT.fullmatch(skill) and not skill.startswith("skillrefit:"):
             facts = []
             recall(store, session, facts, digest(skill.lower()))
+            recall_repair(store, session, facts, digest(skill.lower()), sid)
             output = context(store, event, facts)
             if kind == "UserPromptExpansion":
                 register_skill(store, session, skill)
@@ -236,19 +317,40 @@ def process(store, event):
             store.metric("timed_tools")
             store.metric("tool_ms", duration)
         store.metric("tool_ok" if kind == "PostToolUse" else "tool_failed")
+        if (actor or session.get("turn")) and store.get("adaptive") and not session.get("skip_repair"):
+            if kind == "PostToolUseFailure":
+                from recovery import failure
+                session.pop("repair", None)
+                session.pop("edit_repair", None)
+                hint = failure(store, session, event)
+                if hint:
+                    output = context(store, event, [hint])
+            elif session.get("retry"):
+                from recovery import success
+                success(store, session, event)
         if kind == "PostToolUse" and store.get("adaptive") and event.get("tool_name") in ("Edit", "Write"):
             import adaptive
             adaptive.observe_edit(store, session, event)
         tool(store, session, sid, event)
+        if (kind == "PostToolUse" and event.get("tool_name") == "Skill" and session.get("turn")
+                and not event.get("is_interrupt") and session.get("observed_routes")):
+            facts = []
+            route = digest(event["tool_input"]["skill"].lower())
+            recall(store, session, facts, route)
+            recall_repair(store, session, facts, route, sid)
+            output = context(store, event, facts)
     elif kind == "StopFailure":
         store.metric("failed_turns")
         session = {"model": session.get("model", ""), "native": session.get("native", [])}
     elif kind == "Stop" and session.get("turn"):
+        if event.get("stop_hook_active"):
+            store.save(sid, {"model": session.get("model", ""), "native": session.get("native", [])})
+            return
         if store.get("brief_check") and ("brief" in session["wants"] or "brief" in session["sent"]):
             reply = event.get("last_assistant_message")
             if isinstance(reply, str) and 0 < len(reply.strip()) <= 400 and len(reply.splitlines()) <= 3:
                 session["verified"]["brief"] = sid
-        if store.get("adaptive") and not event.get("stop_hook_active"):
+        if store.get("adaptive"):
             import adaptive
             adaptive.record(store, session, sid, event.get("last_assistant_message"))
         finish(store, session, sid)

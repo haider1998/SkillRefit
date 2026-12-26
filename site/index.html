@@ -25,7 +25,7 @@
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "macOS, Linux, Windows",
   "softwareRequirements": "Claude Code CLI and Python 3.11 or later",
-  "description": "An open-source Claude Code plugin that learns project preferences from repeated corrections and delivers scoped reminders.",
+  "description": "An open-source Claude Code plugin that learns project preferences and verified fixes across sessions.",
   "license": "https://www.apache.org/licenses/LICENSE-2.0",
   "downloadUrl": "https://github.com/haider1998/SkillRefit",
   "offers": {
@@ -34,7 +34,7 @@
     "priceCurrency": "USD"
   },
   "@id": "https://haider1998.github.io/SkillRefit/#plugin",
-  "softwareVersion": "0.2.0-alpha.1",
+  "softwareVersion": "0.3.0-alpha.1",
   "isAccessibleForFree": true,
   "subjectOf": {
     "@type": "TechArticle",
@@ -73,7 +73,7 @@
 <div class="intro">
 <div class="badge"><i></i>Claude Code plugin · Alpha</div>
 <h1>Stop repeating<br><em>yourself.</em></h1>
-<p>SkillRefit is an open-source Claude Code plugin that learns from repeated corrections and reminds Claude of your project preferences.</p>
+<p>SkillRefit is an open-source Claude Code plugin that remembers your preferences and brings verified fixes into the next chat.</p>
 <div class="actions"><a class="primary btn" href="#start">Get started <svg><use href="#arrow"/></svg></a><a class="btn" href="#demo"><svg viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z"/></svg>Try the demo</a></div>
 </div>
 <div class="art">
@@ -227,6 +227,8 @@ python3 bench/scenarios.py</code></pre></div>
 <p class="note">Ready to use Claude Code? <a href="examples.html">Set up these examples →</a> · <a href="short-summaries.html">Short summaries →</a></p>
 </section>
 <section class="wrap faq"><small>Before you install</small><h2>Common questions</h2>
+<details><summary>Do I have to ask twice?</summary><p>A clear ongoing preference like “From now on, use these headings for meeting recaps” can start a trial after one matching result. Ordinary requests usually need a second example for broader use. Adaptive mode recognizes some paraphrases, including “meeting minutes” and “meeting recap”.</p></details>
+<details><summary>Can a skill learn from a fix Claude made on its own?</summary><p>Yes, for supported recoveries. If one skill looks in the wrong folder and Claude then edits the same filename in the correct folder, SkillRefit can remind that skill to check the project tree in a fresh chat. A failed attempt alone teaches no lasting fix. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#learning-across-chats">See how it works ↗</a></p></details>
 <details><summary>What can it learn?</summary><p>The alpha recognizes specific English corrections for short summaries, npm or pnpm, and admin tables. Optional adaptive mode can also learn some repeated output formats and naming preferences. It cannot learn arbitrary workflows or rewrite installed skills.</p></details>
 <details><summary>Does SkillRefit change Claude or my installed skills?</summary><p>SkillRefit adds short reminders to Claude Code’s context. The underlying model and skill files stay unchanged. Claude can still ignore a reminder. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md">Read the alpha test results ↗</a></p></details>
 <details><summary>What stays on my machine?</summary><p>The learning engine processes hook events locally. It stores decisions, counters and opaque identifiers outside the repository. Adaptive mode also saves readable labels and code names locally. It has no telemetry or network client. Reminders enter Claude’s normal model context and can add tokens.</p></details>

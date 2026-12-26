@@ -37,6 +37,12 @@ class Messages(BaseHTTPRequestHandler):
                  usage=dict(output_tokens=1)),
             dict(type="message_stop"),
         ]
+        if request.get("stream") and getattr(self.server, "actions", []):
+            tool, arguments = self.server.actions.pop(0)
+            events[1]["content_block"] = dict(type="tool_use", id=f"toolu_{len(self.server.actions)}",
+                                               name=tool, input={})
+            events[2]["delta"] = dict(type="input_json_delta", partial_json=json.dumps(arguments))
+            events[4]["delta"]["stop_reason"] = "tool_use"
         self.send_response(200)
         if request.get("stream"):
             self.send_header("Content-Type", "text/event-stream")

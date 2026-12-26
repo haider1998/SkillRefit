@@ -13,9 +13,9 @@ ROWS = list(recipes())
 TITLE = "Claude Code skill examples and prompts for SkillRefit"
 INTRO = ("Personalize the final reply when working with Anthropic’s public skills. "
          "These examples use a local SkillRefit trial to remember your preferred headings, CSV columns or JSON keys.")
-HOW = ("Enable adaptive learning in a trusted project. Use the teaching prompt in two separate sessions "
+HOW = ("Enable adaptive learning in a trusted project. For the ordinary learning path, use the teaching prompt in two separate sessions "
        "with different source material. Ask for the sample format directly in the final reply. "
-       "Then ask the follow-up in a fresh session. Try the exception separately.")
+       "Then ask the follow-up in a fresh session. Try the exception separately. For an ongoing preference, start the prompt with “From now on” to try learning from one matching reply.")
 LIMIT = ("The offline replay tests SkillRefit hooks using synthetic replies. It does not run Anthropic’s skills. "
          "SkillRefit checks the reply structure, not the contents of a binary file. A reminder cannot guarantee a result.")
 PAGE = URL + "skills.html"
@@ -145,7 +145,7 @@ def build():
     sitemap += [f"  <url><loc>{escape(url)}</loc></url>" for url in sorted(locations)]
     llms = f"""# SkillRefit
 
-> Open-source Claude Code plugin {VERSION}. Learns selected project preferences from repeated corrections and matching results. Reminders enter normal model context. No extra learning calls or edits to installed skills.
+> Open-source Claude Code plugin {VERSION}. Learns selected project preferences and verified fixes across chats. Reminders enter normal model context. No extra learning calls or edits to installed skills.
 
 ## Documentation
 
