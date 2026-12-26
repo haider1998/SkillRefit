@@ -341,3 +341,23 @@ dialog label{min-height:44px;margin:0}
 @media(prefers-reduced-motion:reduce){
   #setup[open],.replay:not([hidden]) .response,.art[data-stage="2"] #tick{animation:none}
 }
+
+.watch{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:560;min-height:44px;color:var(--accent)}
+.watch>span:first-child{display:grid;place-items:center;background:#e1efe5;border-radius:50%;width:28px;height:28px;font-size:11px;padding-left:2px}
+.watch:hover>span:first-child{color:white;background:var(--accent)}
+.runtime{font:13px var(--mono);color:var(--muted)}
+.hero .sub{margin-top:8px}
+.actions{margin-bottom:8px}
+#film{width:min(92vw,880px);padding:22px}
+#film video{display:block;width:100%;height:auto;max-height:58dvh;background:#f8f8f2;border-radius:14px}
+#film details{margin-top:12px;font-size:15px}
+#film summary{padding:12px 0}
+#film .film-actions{margin-top:12px;flex-wrap:wrap}
+#film .link{margin-top:0;padding:12px 0}
+@media(max-width:820px){
+  #film{width:100%;padding:18px}
+  #film h2{font-size:25px}
+  .watch{font-size:14px}
+  .hero .sub{margin-top:4px}
+  .art{margin-top:10px}
+}

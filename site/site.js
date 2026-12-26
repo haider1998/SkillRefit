@@ -283,3 +283,20 @@ if ('IntersectionObserver' in window) {
   }, {rootMargin: '-64px 0px 0px'})
   observer.observe(document.querySelector('.actions'))
 }
+
+const watch = document.querySelector('.watch')
+const film = el('film')
+const video = film.querySelector('video')
+watch.onclick = event => {
+  if (!film.showModal || event.metaKey || event.ctrlKey || event.shiftKey) return
+  event.preventDefault()
+  film.showModal()
+  if (!video.src) video.src = watch.href
+  video.play().catch(() => video.focus())
+}
+film.querySelector('.close').onclick = () => film.close()
+film.querySelector('a[href="#demo"]').onclick = () => film.close()
+film.onclose = () => {
+  video.pause()
+  if (video.readyState) video.currentTime = 0
+}
