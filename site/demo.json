@@ -1,0 +1,36 @@
+{
+  "checkout": [
+    {
+      "prompt": "Change Reserve to Continue in checkout.html.",
+      "skill": "frontend-design",
+      "hint": "Previously verified project file for this skill: \"ui/checkout.html\". Confirm it is the intended target."
+    },
+    {
+      "prompt": "Change Reserve to Continue in archive/checkout.html.",
+      "skill": "frontend-design",
+      "hint": ""
+    },
+    {
+      "prompt": "Change Reserve to Continue in checkout.html.",
+      "skill": "doc-coauthoring",
+      "hint": ""
+    }
+  ],
+  "notes": [
+    {
+      "prompt": "Draft our meeting minutes.",
+      "skill": "internal-comms",
+      "hint": "Project output convention (headings, in order): [\"Decisions\", \"Next Steps\", \"Owners\"]."
+    },
+    {
+      "prompt": "Draft our meeting minutes in plain text this time.",
+      "skill": "internal-comms",
+      "hint": ""
+    },
+    {
+      "prompt": "Draft a launch announcement.",
+      "skill": "internal-comms",
+      "hint": ""
+    }
+  ]
+}

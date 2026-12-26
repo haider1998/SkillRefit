@@ -33,6 +33,7 @@ jobs:
       - run: python bench/continuity.py
       - run: python bench/skill_guides.py
       - run: python bench/scenarios.py
+      - run: python bench/site_demo.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

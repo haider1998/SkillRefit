@@ -10,15 +10,15 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://haider1998.github.io/SkillRefit/">
 <meta property="og:title" content="SkillRefit — Self-learning skills for Claude Code">
-<meta property="og:description" content="SkillRefit learns from your corrections and verified fixes. Try a new chat and see what Claude remembers.">
-<meta property="og:image" content="https://haider1998.github.io/SkillRefit/launch.png">
-<meta property="og:image:alt" content="SkillRefit for Claude Code showing a verified checkout file in the ui folder">
+<meta property="og:description" content="Claude fixed the checkout button. See how SkillRefit brings the verified file path into the next chat.">
+<meta property="og:image" content="https://haider1998.github.io/SkillRefit/launch-green.png">
+<meta property="og:image:alt" content="Claude fixed it. SkillRefit remembers. A checkout file sits in the ui folder.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:title" content="SkillRefit · Self-learning skills for Claude Code">
-<meta name="twitter:description" content="See how a verified fix follows you into the next chat.">
-<meta name="twitter:image" content="https://haider1998.github.io/SkillRefit/launch.png">
-<meta name="twitter:image:alt" content="SkillRefit remembers the verified path ui/checkout.html">
+<meta name="twitter:description" content="Try a checkout fix in a new chat. Change the folder or skill to see when the reminder disappears.">
+<meta name="twitter:image" content="https://haider1998.github.io/SkillRefit/launch-green.png">
+<meta name="twitter:image:alt" content="Claude fixed it. SkillRefit remembers the verified path ui/checkout.html.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">
@@ -27,7 +27,7 @@
   "@type": "SoftwareApplication",
   "name": "SkillRefit",
   "url": "https://haider1998.github.io/SkillRefit/",
-  "image": "https://haider1998.github.io/SkillRefit/launch.png",
+  "image": "https://haider1998.github.io/SkillRefit/launch-green.png",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "macOS, Linux, Windows",
   "softwareRequirements": "Claude Code CLI and Python 3.11 or later",
@@ -52,7 +52,7 @@
 <link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="style.css">
 <script src="site.js" defer></script>
-<noscript><style>.interactive,.copy-command,#clipboard,.controls{display:none!important}</style></noscript>
+<noscript><style>.interactive,.copy-command,#clipboard,.controls{display:none!important}.replay+.replay{margin-top:32px}</style></noscript>
 </head>
 <body id="top">
 <header><nav class="wrap" aria-label="Main">
@@ -84,23 +84,92 @@
 <path d="M0 257V19Q0 0 20 0H126Q139 0 148 12L168 36H355Q374 36 374 55V260Q374 281 355 281H22Q0 281 0 257" fill="url(#back)" stroke="#6cb48e" stroke-width="3"/>
 <g id="sheet"><rect x="42" y="-25" width="307" height="260" rx="14" fill="#8ba998" stroke="#ebfff2" transform="rotate(5 194 100)"/>
 <rect x="29" y="-38" width="309" height="247" rx="14" fill="url(#page)" stroke="white" stroke-width="3" filter="url(#lift)"/>
-<g fill="#296545" font-family="monospace"><text x="54" y="22" font-size="20" font-weight="bold">&lt;/&gt; checkout.html</text><text x="54" y="60" font-size="15">&lt;button&gt;Reserve&lt;/button&gt;</text></g>
+<g fill="#296545" font-family="monospace"><text x="54" y="22" font-size="20" font-weight="bold">&lt;/&gt; checkout.html</text><text x="54" y="60" font-size="15">&lt;button&gt;<tspan id="buttonLabel">Continue</tspan>&lt;/button&gt;</text></g>
 <path stroke="#a5bcaf" stroke-width="7" stroke-linecap="round" d="M57 83h159m-159 20h105m14 0h95"/></g>
 <path d="M16 260 34 132Q37 114 53 114H395Q412 114 410 134L389 268Q387 283 370 283H35Q15 283 16 260" fill="#11523a" stroke="#0c6c48" stroke-width="4"/>
 <path d="M16 254 34 126Q37 109 53 109H395Q412 109 410 129L389 263Q387 278 370 278H35Q15 278 16 254" fill="url(#face)" stroke="#aeffd0" stroke-width="2"/>
 <path d="M41 126H399" stroke="white" opacity=".48" stroke-dasharray="3 4"/>
-<text x="56" y="238" font-family="monospace" font-size="35" fill="#175d42">ui/</text>
+<text id="locationLabel" x="56" y="238" font-family="monospace" font-size="35" fill="#175d42">ui/</text>
 </g>
 <g id="tick" filter="url(#lift)"><rect x="253" y="299" width="265" height="57" rx="15" fill="#102e22"/><circle cx="282" cy="327" r="13" fill="#a6fcc1"/><path d="m276 327 4 4 8-9" stroke="#155138" stroke-width="2.5" fill="none"/><text id="path" x="306" y="333" font-family="monospace" font-size="17" fill="white">ui/checkout.html</text></g>
 </svg><figcaption><span id="stepText" aria-live="polite">New chat · Claude gets the verified path.</span>
 <div class="steps interactive" role="group" aria-label="File recovery example">
-<button data-step="0">Missed</button><button data-step="1">Fixed</button><button data-step="2" aria-pressed="true">Reused</button>
+<button data-step="0" aria-pressed="false">Missed</button><button data-step="1" aria-pressed="false">Fixed</button><button data-step="2" aria-pressed="true">Reused</button>
 </div></figcaption></figure></div>
-<section class=row id=demo><div><span class=label>Interactive demo · No account needed</span><h2>Try a fresh chat.</h2><div class="switch interactive"><button id=checkout aria-pressed=true>Checkout file</button><button id=notes aria-pressed=false>Meeting notes</button></div><p id="history">Claude tried the wrong folder, then edited ui/checkout.html. Optional path memory was enabled.</p>
-<a class="link" href="#examples">Explore four more examples →</a></div>
-<div class=card><div class=bar><strong>New chat</strong><small id="skill">frontend-design</small></div><div aria-live=polite><div class="bubble" id="question">Change Pay to Reserve in checkout.html.</div><small id="badge">SkillRefit reminder</small><div class="answer" id="answer">Check ui/checkout.html first.</div></div><button class="link interactive" id="exception">Try a different folder →</button></div></section>
-<section class="row" id="results"><div><span class=label>Claude Code 2.1.352 · scripted test</span><h2>Before the first lookup.</h2><p>In four scripted follow-ups, SkillRefit supplied the right details before Claude read a linked note.</p><div class="switch interactive"><button id=before aria-pressed=true>Before lookup</button><button id=after aria-pressed=false>After lookup</button></div></div>
-<div class=card aria-live=polite><div class=bar>Native memory <strong id=score>0 / 4</strong></div><div class="track native"><div id="fill"></div></div><div class=bar>Native + SkillRefit <strong>4 / 4</strong></div><div class=track><div class="full"></div></div><p style="font-size:14px">Five repeats of two recaps and two edits. Median plugin overhead was 1.63 seconds per four tasks.</p><a class=link href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md">Read the benchmark ↗</a></div></section>
+<section class="row" id="demo">
+<div>
+<span class="label">Interactive demo · No account needed</span>
+<h2>What carries over?</h2>
+<p>Change one detail to see when a reminder disappears.</p>
+<div class="switch interactive" role="group" aria-label="Example">
+<button id="checkout" aria-pressed="true">Checkout file</button>
+<button id="notes" aria-pressed="false">Meeting notes</button>
+</div>
+<div class="choices interactive" role="group" aria-label="Change the next request">
+<button data-case="0" aria-pressed="true">Same skill</button>
+<button data-case="1" aria-pressed="false">Different folder</button>
+<button data-case="2" aria-pressed="false">Different skill</button>
+</div>
+</div>
+<div class="card demo-card">
+<div id="replays" aria-live="polite">
+<!-- sync:replays -->
+
+<article class="replay" data-example="checkout" data-case="0">
+<div class="bar"><strong>New chat</strong><small>frontend-design</small></div>
+<p class="previous">Claude missed checkout.html, then edited ui/checkout.html. File memory was enabled.</p>
+<blockquote>Change Reserve to Continue in checkout.html.</blockquote>
+<div class="response"><small>SkillRefit reminder</small><p>Check ui/checkout.html first.</p></div>
+<details><summary>What Claude received</summary><code>Previously verified project file for this skill: &quot;ui/checkout.html&quot;. Confirm it is the intended target.</code></details>
+</article>
+<article class="replay" data-example="checkout" data-case="1">
+<div class="bar"><strong>New chat</strong><small>frontend-design</small></div>
+<p class="previous">Claude missed checkout.html, then edited ui/checkout.html. File memory was enabled.</p>
+<blockquote>Change Reserve to Continue in archive/checkout.html.</blockquote>
+<div class="response"><small>No reminder</small><p>You named a different folder.</p></div>
+<details><summary>What Claude received</summary><code>SkillRefit sent no additional context.</code></details>
+</article>
+<article class="replay" data-example="checkout" data-case="2">
+<div class="bar"><strong>New chat</strong><small>doc-coauthoring</small></div>
+<p class="previous">Claude missed checkout.html, then edited ui/checkout.html. File memory was enabled.</p>
+<blockquote>Change Reserve to Continue in checkout.html.</blockquote>
+<div class="response"><small>No reminder</small><p>A different skill is active.</p></div>
+<details><summary>What Claude received</summary><code>SkillRefit sent no additional context.</code></details>
+</article>
+<article class="replay" data-example="notes" data-case="0">
+<div class="bar"><strong>New chat</strong><small>internal-comms</small></div>
+<p class="previous">You asked for three headings from now on. Claude used them in the first recap.</p>
+<blockquote>Draft our meeting minutes.</blockquote>
+<div class="response"><small>SkillRefit reminder</small><p>Use Decisions, Next Steps and Owners.</p></div>
+<details><summary>What Claude received</summary><code>Project output convention (headings, in order): [&quot;Decisions&quot;, &quot;Next Steps&quot;, &quot;Owners&quot;].</code></details>
+</article>
+<article class="replay" data-example="notes" data-case="1">
+<div class="bar"><strong>New chat</strong><small>internal-comms</small></div>
+<p class="previous">You asked for three headings from now on. Claude used them in the first recap.</p>
+<blockquote>Draft our meeting minutes in plain text this time.</blockquote>
+<div class="response"><small>No reminder</small><p>You asked for plain text.</p></div>
+<details><summary>What Claude received</summary><code>SkillRefit sent no additional context.</code></details>
+</article>
+<article class="replay" data-example="notes" data-case="2">
+<div class="bar"><strong>New chat</strong><small>internal-comms</small></div>
+<p class="previous">You asked for three headings from now on. Claude used them in the first recap.</p>
+<blockquote>Draft a launch announcement.</blockquote>
+<div class="response"><small>No reminder</small><p>This is a different task.</p></div>
+<details><summary>What Claude received</summary><code>SkillRefit sent no additional context.</code></details>
+</article>
+
+<!-- /sync:replays -->
+</div>
+<div class="demo-tools interactive">
+<a id="tryExample" href="#start" class="btn install" aria-haspopup="dialog">Try the checkout fix ↗</a>
+<button id="shareExample" class="link">Share example</button>
+</div>
+<span id="demoStatus" role="status"></span>
+</div>
+<a class="link more-examples" href="#examples">Explore more examples →</a>
+</section>
+<section class="row" id="results"><div><span class=label>Claude Code 2.1.352 · scripted test</span><h2>Before the first lookup.</h2><p>SkillRefit supplied the right details in all four follow-ups before Claude read a linked memory note.</p><div class="switch interactive"><button id=before aria-pressed=true>Before lookup</button><button id=after aria-pressed=false>After lookup</button></div></div>
+<div class=card aria-live=polite><div class=bar>Native memory <strong id=score>0 / 4</strong></div><div class="track native"><div id="fill"></div></div><div class=bar>Native + SkillRefit <strong>4 / 4</strong></div><div class=track><div class="full"></div></div><p style="font-size:14px">Five runs of two recaps and two edits. Median overhead was 1.63 seconds per four tasks. This test measures when context arrives.</p><a class=link href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md">Read the benchmark ↗</a></div></section>
 <section id="examples"><span id="how"></span>
 <small>More examples</small>
 <h2>How it works in practice.</h2>
@@ -210,14 +279,16 @@ python3 bench/scenarios.py</code></pre></div>
 <dialog id=setup aria-labelledby=title><div class=bar><h2 id=title>Install SkillRefit</h2><button class=close aria-label=Close>×</button></div>
 <p>Run in a trusted project on your computer with Git, Python 3.11+ and Claude Code.</p>
 <div class="handoff"><button id="share" class="btn secondary">Send to my computer ↗</button><span id="shared" role="status"></span></div>
-<div class=switch><button id=unix>macOS / Linux</button><button id=win>Windows</button></div>
+<div class="switch" role="group" aria-label="Computer platform"><button id="unix">macOS / Linux</button><button id="win">Windows</button></div>
 <p>Usage and diagnostics are on by default. <a class=link href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics" target=_blank rel=noopener>Details ↗</a></p>
 <label><input type=checkbox id=privateMode> Turn off reporting across projects</label>
-<label><input type=checkbox id=paths> Remember verified file paths (updates project settings)</label>
+<label><input type=checkbox id=paths> Remember verified file paths</label><p id="pathNotice" hidden>Enabling path memory updates project settings. Relative filenames may reach Claude.</p>
 <label><input type=checkbox id=auto> Load every time I run Claude here (requires python3)</label>
-<pre tabindex=0 id=commands></pre><div class=bar><button class=btn id=copy>Copy commands</button><span role=status id=statusText></span></div><p style="margin-top:15px" id=nextSession></p>
-<details class="first-task"><summary>Try it in your next chat</summary>
-<p>Ask Claude for a meeting recap using your usual headings. After two matching recaps, ask for meeting minutes in a fresh chat. SkillRefit can suggest the same headings.</p></details>
+<pre tabindex=0 id=commands></pre><div class="bar copy-row"><button class="btn" id="copy">Copy commands</button><span role=status id=statusText></span></div><p style="margin-top:15px" id=nextSession></p>
+<details class="first-task"><summary>Try a meeting recap</summary>
+<p id="firstTask">Try a meeting recap.</p>
+<button class="link" id="copyPrompt">Copy sample prompt</button><span id="promptStatus" role="status"></span>
+</details>
 </dialog>
 </main>
 <div class="phone-actions interactive"><a class="btn secondary" href="#demo">Try the demo</a><a class="btn install" href="#start" aria-haspopup="dialog">Install SkillRefit ⌄</a></div>

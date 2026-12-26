@@ -24,6 +24,31 @@ def cards(prefix):
         for r in ROWS) + '\n</div>'
 
 
+def demo_cards():
+    """Keep the exact replay prompts and hook output readable without JavaScript."""
+    data = json.loads((SITE / "demo.json").read_text(encoding="utf-8"))
+    stories = {
+        "checkout": ("Claude missed checkout.html, then edited ui/checkout.html. File memory was enabled.",
+                     "Check ui/checkout.html first.", "You named a different folder.", "A different skill is active."),
+        "notes": ("You asked for three headings from now on. Claude used them in the first recap.",
+                  "Use Decisions, Next Steps and Owners.", "You asked for plain text.", "This is a different task."),
+    }
+    panels = []
+    for name, (previous, *summaries) in stories.items():
+        for i, (case, summary) in enumerate(zip(data[name], summaries, strict=True)):
+            reminder = case["hint"]
+            badge = "SkillRefit reminder" if reminder else "No reminder"
+            evidence = escape(reminder) if reminder else "SkillRefit sent no additional context."
+            panels.append(f"""<article class="replay" data-example="{name}" data-case="{i}">
+<div class="bar"><strong>New chat</strong><small>{escape(case['skill'])}</small></div>
+<p class="previous">{previous}</p>
+<blockquote>{escape(case['prompt'])}</blockquote>
+<div class="response"><small>{badge}</small><p>{summary}</p></div>
+<details><summary>What Claude received</summary><code>{evidence}</code></details>
+</article>""")
+    return "\n".join(panels)
+
+
 def markdown():
     text = f"""# {TITLE}
 
@@ -62,7 +87,7 @@ def markdown():
 
 def html():
     data = json.dumps({"@context": "https://schema.org", "@type": "TechArticle", "headline": TITLE,
-                       "url": PAGE, "description": INTRO, "image": URL + "launch.png",
+                       "url": PAGE, "description": INTRO, "image": URL + "launch-green.png",
                        "about": {"@type": "SoftwareApplication", "@id": URL + "#plugin", "name": "SkillRefit"},
                        "articleSection": [r["title"] for r in ROWS]}, ensure_ascii=False, indent=2)
     text = f"""<!doctype html>
@@ -77,7 +102,7 @@ def html():
 <meta property="og:type" content="article">
 <meta property="og:title" content="{TITLE}">
 <meta property="og:description" content="{INTRO}">
-<meta property="og:image" content="{URL}launch.png">
+<meta property="og:image" content="{URL}launch-green.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="style.css">
@@ -131,6 +156,7 @@ def build():
     release = f"**{VERSION}** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · No extra learning calls"
     readme = replace_block(readme, "release", release)
     home = replace_block((SITE / "index.html").read_text(encoding="utf-8"), "cards", cards("skills.html"))
+    home = replace_block(home, "replays", demo_cards())
     pattern = r'(<script type="application/ld\+json">)(.*?)(</script>)'
     data = json.loads(re.search(pattern, home, re.S)[2])
     data.update({"@id": URL + "#plugin", "softwareVersion": VERSION, "isAccessibleForFree": True,
@@ -146,7 +172,9 @@ def build():
 
 ## Documentation
 
-- [Project and interactive demo]({URL})
+- [Project and interactive demo]({URL}#demo)
+- [Replay the six demo cases with local hooks]({REPO}/blob/main/bench/site_demo.py)
+- [Install SkillRefit in one project]({URL}#start)
 - [Setup, controls, data storage and removal]({RAW}docs/usage.md)
 - [Claude Code skills and prompt examples]({PAGE}) — {', '.join(r['skill'] for r in ROWS)}.
 - [Markdown prompt guide]({RAW}docs/skills.md)
