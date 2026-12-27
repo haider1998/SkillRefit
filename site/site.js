@@ -82,45 +82,21 @@ const press = (a,b,on) => {
   el(a).setAttribute('aria-pressed', !on)
   el(b).setAttribute('aria-pressed', on)
 }
-const art = document.querySelector('.art')
-const steps = [
-  ['checkout.html', 'First chat · Claude looks in the wrong folder.'],
-  ['ui/checkout.html', 'Verified edit · SkillRefit learns the location.'],
-  ['ui/checkout.html', 'New chat · Claude gets the verified path.']
-]
-for (const button of art.querySelectorAll('[data-step]')) {
-  button.onclick = () => {
-    const step = button.dataset.step
-    art.dataset.stage = step
-    el('path').textContent = steps[step][0]
-    el('stepText').textContent = steps[step][1]
-    el('buttonLabel').textContent = ['Pay', 'Reserve', 'Continue'][step]
-    el('locationLabel').textContent = step === '0' ? './' : 'ui/'
-    for (const item of art.querySelectorAll('[data-step]')) item.setAttribute('aria-pressed', item === button)
-  }
-}
-if (matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)').matches) {
-  art.onpointermove = e => {
-    const rect = art.getBoundingClientRect()
-    art.style.setProperty('--ry', ((e.clientX-rect.left)/rect.width-.5)*12+'deg')
-    art.style.setProperty('--rx', (.5-(e.clientY-rect.top)/rect.height)*10+'deg')
-  }
-  art.onpointerleave = () => art.removeAttribute('style')
-}
-
 const panels = [...document.querySelectorAll('.replay')]
 const choices = [...document.querySelectorAll('.choices button')]
 const examples = {
+  design: ['Same skill', 'Explicit override', 'Different skill'],
+  tests: ['Run tests', 'Explicit npm', 'Unrelated task'],
   checkout: ['Same skill', 'Different folder', 'Different skill'],
   notes: ['Meeting minutes', 'Plain text', 'New topic']
 }
-let example = 'checkout'
+let example = 'design'
 let selected = 0
 
 function showReplay(name, index, userAction = false) {
   example = name
   selected = index
-  press('checkout', 'notes', name === 'notes')
+  for (const key of Object.keys(examples)) el(key).setAttribute('aria-pressed', key === name)
   choices.forEach((button, i) => {
     button.textContent = examples[name][i]
     button.setAttribute('aria-pressed', index === i)
@@ -135,11 +111,11 @@ function showReplay(name, index, userAction = false) {
     }
   }
   el('demoStatus').textContent = ''
-  el('tryExample').textContent = name === 'checkout' ? 'Try the checkout fix ↗' : 'Try a meeting recap ↗'
+  el('tryExample').textContent = ({design: 'Try UI conventions ↗', tests: 'Try test recovery ↗', checkout: 'Try file recovery ↗', notes: 'Try a meeting recap ↗'})[name]
 }
 
 function readReplay() {
-  const match = location.hash.match(/^#demo\?(checkout|notes)=(0|1|2)$/)
+  const match = location.hash.match(/^#demo\?(design|tests|checkout|notes)=(0|1|2)$/)
   if (match) {
     showReplay(match[1], Number(match[2]))
     el('demo').scrollIntoView({behavior: 'instant'})
@@ -178,8 +154,10 @@ for (const id of ['before','after']) {
 
 const setup = el('setup')
 let windows = /Win/.test(navigator.platform)
-let task = 'notes'
+let task = 'design'
 const firstPrompts = {
+  design: 'Use the frontend-design skill. For checkout screens use BrandButton instead of Button. Update the payment screen.',
+  tests: 'Check the latest fix and run the tests.',
   notes: 'From now on, for meeting recaps use headings Decisions, Next Steps and Owners. Draft a recap. We chose blue. Maya will order fabric by Friday.',
   checkout: 'Use the frontend-design skill. Change the checkout button from Pay to Reserve in checkout.html.'
 }
@@ -188,11 +166,14 @@ function install() {
   const auto = el('auto').checked
   el('pathNotice').hidden = !el('paths').checked && task !== 'checkout'
   el('promptStatus').textContent = ''
-  const file = task === 'checkout'
-  setup.querySelector('.first-task summary').textContent = file ? 'Try a checkout edit' : 'Try a meeting recap'
-  el('firstTask').textContent = file
-    ? 'Use a test project with the frontend-design skill and a checkout.html file in a subfolder. Enable path memory above. If Claude misses the file and then edits it, try another edit in a fresh chat.'
-    : 'Copy the sample prompt. If the reply uses the three headings, start a fresh chat and ask for meeting minutes. Use the status command to check what SkillRefit learned.'
+  const taskInstructions = {
+    design: ['Try a UI convention', 'In a test project with frontend-design and an existing BrandButton component, ask for a UI change. If Claude applies your convention in the edit, start a fresh chat and ask for a checkout confirmation screen.'],
+    tests: ['Try test recovery', 'In a test project that declares pnpm, ask Claude to check a fix. If npm test fails and Claude successfully switches to pnpm test, ask it to run tests in a fresh chat.'],
+    checkout: ['Try a checkout edit', 'Use a test project with frontend-design and a checkout.html file in a subfolder. Enable path memory above. If Claude misses the file and then edits it, try another edit in a fresh chat.'],
+    notes: ['Try a meeting recap', 'Copy the sample prompt. If the reply uses the three headings, start a fresh chat and ask for meeting minutes.']
+  }
+  setup.querySelector('.first-task summary').textContent = taskInstructions[task][0]
+  el('firstTask').textContent = taskInstructions[task][1]
   const paths = el('paths').checked
   const repo = 'https://github.com/haider1998/SkillRefit.git'
   const root = windows ? '"$HOME/SkillRefit"' : '~/SkillRefit'
@@ -221,7 +202,7 @@ for (const link of document.querySelectorAll('.install')) {
   link.onclick = event => {
     if (!setup.showModal || event.metaKey || event.ctrlKey) return
     event.preventDefault()
-    task = link.id === 'tryExample' ? example : 'notes'
+    task = link.id === 'tryExample' ? example : 'design'
     setup.querySelector('.first-task').open = link.id === 'tryExample'
     openSetup()
   }
@@ -230,7 +211,7 @@ function followInstallLink() {
   const [anchor, query] = location.hash.split('?')
   if (anchor !== '#install' || !setup.showModal) return
   const options = new URLSearchParams(query)
-  task = options.get('example') === 'checkout' ? 'checkout' : 'notes'
+  task = Object.hasOwn(examples, options.get('example')) ? options.get('example') : 'design'
   setup.querySelector('.first-task').open = options.has('example')
   if (options.has('os')) windows = options.get('os') === 'windows'
   for (const id of ['privateMode', 'paths', 'auto']) {

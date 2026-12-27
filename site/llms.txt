@@ -1,11 +1,11 @@
 # SkillRefit
 
-> Open-source Claude Code plugin 0.5.0-alpha.1. Saves preferences, rules and fixes as local lessons that carry across projects and survive skill updates. Reminders enter normal model context. An optional end-of-turn reflection uses one extra model turn. No edits to installed skills.
+> Open-source Claude Code plugin 0.5.0-alpha.1. Automatically learns supported preferences and verified fixes from everyday work with existing skills. Local lessons can carry across trusted projects and survive skill updates. Broader inferred lessons require approval. Reminders enter normal model context. An optional end-of-turn reflection uses one extra model turn. No edits to installed skills.
 
 ## Documentation
 
 - [Project and interactive demo](https://haider1998.github.io/SkillRefit/#demo)
-- [Replay the six demo cases with local hooks](https://github.com/haider1998/SkillRefit/blob/main/bench/site_demo.py)
+- [Replay the twelve demo cases with local hooks](https://github.com/haider1998/SkillRefit/blob/main/bench/site_demo.py)
 - [Install SkillRefit in one project](https://haider1998.github.io/SkillRefit/#start)
 - [Setup, controls, data storage and removal](https://raw.githubusercontent.com/haider1998/SkillRefit/main/docs/usage.md)
 - [Claude Code skills and prompt examples](https://haider1998.github.io/SkillRefit/skills.html) — frontend-design, internal-comms, xlsx, pptx, pdf, webapp-testing, doc-coauthoring, skill-creator.

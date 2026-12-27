@@ -45,10 +45,10 @@ python3 bench/popular.py
 
 The default uses a loopback responder and a dummy key. Each skill gets two isolated projects with separate home directories, plugin stores and auto memory. The native arm uses Claude Code alone with the public skill. The other adds SkillRefit with adaptive learning, path memory and index deduplication enabled. Each task launches a new process with conversation persistence disabled. The order alternates within pairs.
 
-- **Team update** · Teach three Markdown headings once. Ask for meeting minutes and a meeting recap with different people, colors and dates. Then request one plain-text line.
+- **Team update** · Use three preferred Markdown headings in an initial recap. Ask for meeting minutes and a meeting recap with different people, colors and dates. Then request one plain-text line.
 - **Checkout** · Start with a failed read in the wrong directory and a successful edit in `ui/checkout.html`. Change the button label twice in separate sessions, then explicitly target `archive/checkout.html`. Reset the label in place before each task. This tests locating a file, not visual design.
 
-After teaching, the scripted run puts identical links and notes into native memory on both sides. It verifies a native index marker and the loaded skill body. On follow-ups it checks the messages after skill activation and again after a forced read of the linked note. Both sides receive the same tool decisions. The responder cannot choose to skip a lookup, infer a preference or avoid a mistake. Its usage numbers are discarded.
+After the initial learning session, the scripted run puts identical links and notes into native memory on both sides. It verifies a native index marker and the loaded skill body. On follow-ups it checks the messages after skill activation and again after a forced read of the linked note. Both sides receive the same tool decisions. The responder cannot choose to skip a lookup, infer a preference or avoid a mistake. Its usage numbers are discarded.
 
 ### Paid outcome pilot
 

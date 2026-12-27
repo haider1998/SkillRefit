@@ -11,7 +11,7 @@ from catalog import RAW, REPO, ROOT, SITE, URL, VERSION, recipes
 
 ROWS = list(recipes())
 TITLE = "Claude Code skill examples and prompts for SkillRefit"
-INTRO = "SkillRefit learns your preferred headings, CSV columns and JSON keys as you work."
+INTRO = "SkillRefit automatically learns reusable preferences from everyday work with your existing AI skills. These examples demonstrate output conventions across different domains."
 HOW = ("Quickstart enables automatic learning. Matching replies across two chats can reveal a preference. "
        "A clear ongoing request like “From now on” can start a trial after one matching reply.")
 LIMIT = "The offline test checks reminders using sample replies. Claude chooses the final format."
@@ -28,6 +28,10 @@ def demo_cards():
     """Keep the exact replay prompts and hook output readable without JavaScript."""
     data = json.loads((SITE / "demo.json").read_text(encoding="utf-8"))
     stories = {
+        "design": ("During a UI task, you refine the component convention. Claude uses BrandButton in the edit.",
+                   "Reuse the project’s BrandButton convention.", "Your explicit Button request takes priority.", "The active skill is different."),
+        "tests": ("Claude tries npm test, then successfully runs pnpm test, matching the project configuration.",
+                  "Reuse the verified package manager convention.", "Your explicit npm request takes priority.", "A release summary does not need a test runner."),
         "checkout": ("Claude missed checkout.html, then edited ui/checkout.html. File memory was enabled.",
                      "Check ui/checkout.html first.", "You named a different folder.", "A different skill is active."),
         "notes": ("You asked for three headings from now on. Claude used them in the first recap.",
@@ -168,12 +172,12 @@ def build():
     sitemap += [f"  <url><loc>{escape(url)}</loc></url>" for url in sorted(locations)]
     llms = f"""# SkillRefit
 
-> Open-source Claude Code plugin {VERSION}. Saves preferences, rules and fixes as local lessons that carry across projects and survive skill updates. Reminders enter normal model context. An optional end-of-turn reflection uses one extra model turn. No edits to installed skills.
+> Open-source Claude Code plugin {VERSION}. Automatically learns supported preferences and verified fixes from everyday work with existing skills. Local lessons can carry across trusted projects and survive skill updates. Broader inferred lessons require approval. Reminders enter normal model context. An optional end-of-turn reflection uses one extra model turn. No edits to installed skills.
 
 ## Documentation
 
 - [Project and interactive demo]({URL}#demo)
-- [Replay the six demo cases with local hooks]({REPO}/blob/main/bench/site_demo.py)
+- [Replay the twelve demo cases with local hooks]({REPO}/blob/main/bench/site_demo.py)
 - [Install SkillRefit in one project]({URL}#start)
 - [Setup, controls, data storage and removal]({RAW}docs/usage.md)
 - [Claude Code skills and prompt examples]({PAGE}) — {', '.join(r['skill'] for r in ROWS)}.

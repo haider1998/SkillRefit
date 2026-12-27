@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SkillRefit | Self-improving AI skills for Claude Code</title>
-<meta name="description" content="SkillRefit is an open-source Claude Code plugin that remembers preferred formats and verified file locations across sessions. Compare it with native auto memory.">
+<meta name="description" content="SkillRefit is an open-source self-learning layer for Claude Code skills. It learns preferences and successful recoveries from everyday work and reuses relevant lessons across sessions.">
 <link rel="canonical" href="https://haider1998.github.io/SkillRefit/">
 <meta name="theme-color" content="#f8f8f2">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://haider1998.github.io/SkillRefit/">
 <meta property="og:title" content="SkillRefit — Self-learning skills for Claude Code">
-<meta property="og:description" content="Claude fixed the checkout button. See how SkillRefit brings the verified file path into the next chat.">
+<meta property="og:description" content="Your AI skills learn as you work. SkillRefit captures everyday corrections and successful recoveries, so your knowledge compounds over time.">
 <meta property="og:image" content="https://haider1998.github.io/SkillRefit/launch-green.png">
 <meta property="og:image:alt" content="Claude fixed it. SkillRefit remembers. A checkout file sits in the ui folder.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:title" content="SkillRefit · Self-learning skills for Claude Code">
-<meta name="twitter:description" content="Try a checkout fix in a new chat. Change the folder or skill to see when the reminder disappears.">
+<meta name="twitter:description" content="Let your existing AI skills learn from everyday work. Explore automatic learning, relevant recall and reusable lessons.">
 <meta name="twitter:image" content="https://haider1998.github.io/SkillRefit/launch-green.png">
 <meta name="twitter:image:alt" content="Claude fixed it. SkillRefit remembers the verified path ui/checkout.html.">
 <meta name="twitter:card" content="summary_large_image">
@@ -31,7 +31,7 @@
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "macOS, Linux, Windows",
   "softwareRequirements": "Claude Code CLI and Python 3.11 or later",
-  "description": "An open-source Claude Code plugin that learns project preferences and verified fixes across sessions.",
+  "description": "An open-source self-learning layer that personalizes existing AI skills through everyday work and reuses relevant lessons across sessions.",
   "license": "https://www.apache.org/licenses/LICENSE-2.0",
   "downloadUrl": "https://github.com/haider1998/SkillRefit",
   "offers": {
@@ -65,49 +65,32 @@
 <div class="hero">
 <div class="intro">
 <span class="label">Open-source plugin for Claude Code</span>
-<h1>New chat.<br><em>Less rework.</em></h1>
-<p>SkillRefit learns from your corrections and verified fixes, then reminds Claude what worked in the next chat.</p>
+<h1>AI skills that<br><em>learn as you work.</em></h1>
+<p>SkillRefit automatically learns from the work you already do. Your preferences, conventions and successful fixes become reusable knowledge, so your existing AI skills get more personalized over time.</p>
 <div class="actions"><a href="#start" class="btn install" aria-haspopup="dialog">Install SkillRefit <span aria-hidden="true">⌄</span></a><a class="btn secondary" href="#demo">Try the demo ↓</a></div>
-<a class="watch" href="checkout-vertical.mp4" aria-haspopup="dialog"><span aria-hidden="true">▶</span> Watch the checkout fix <span class="runtime">0:20 · Music</span></a>
-<p class="sub">Local learning · Optional reflection · Apache 2.0</p>
+<a class="watch" href="checkout-vertical.mp4" aria-haspopup="dialog"><span aria-hidden="true">▶</span> Watch a simple recovery example <span class="runtime">0:20 · Music</span></a>
+<p class="sub">Automatic learning · Local storage · Apache 2.0</p>
 </div>
-<figure class="art">
-<svg role=img aria-label="A checkout file and its project folder" viewBox="0 0 560 465">
-<defs>
-<linearGradient id="back" x2=".9" y2="1"><stop stop-color="#7fb79b"/><stop offset=".7" stop-color="#14553b"/><stop offset="1" stop-color="#082818"/></linearGradient>
-<linearGradient id="face" x2=".8" y2="1"><stop stop-color="#b6ffcb"/><stop offset=".34" stop-color="#74dca6"/><stop offset="1" stop-color="#178258"/></linearGradient>
-<linearGradient id="page" x2="1" y2=".8"><stop stop-color="white"/><stop offset="1" stop-color="#d7e9df"/></linearGradient>
-<filter id="blur" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="14"/></filter>
-<filter id="lift" x="-30%" y="-50%" width="170%" height="230%"><feDropShadow dx="1" dy="10" stdDeviation="9" flood-color="#0b3122" flood-opacity=".23"/></filter>
-</defs>
-<ellipse cx="278" cy="384" rx="185" ry="27" transform="rotate(-8 278 384)" fill="#102c20" opacity=".34" filter="url(#blur)"/>
-<g transform="matrix(1 -.165 .11 1 55 137)">
-<path d="M0 257V19Q0 0 20 0H126Q139 0 148 12L168 36H355Q374 36 374 55V260Q374 281 355 281H22Q0 281 0 257" fill="url(#back)" stroke="#6cb48e" stroke-width="3"/>
-<g id="sheet"><rect x="42" y="-25" width="307" height="260" rx="14" fill="#8ba998" stroke="#ebfff2" transform="rotate(5 194 100)"/>
-<rect x="29" y="-38" width="309" height="247" rx="14" fill="url(#page)" stroke="white" stroke-width="3" filter="url(#lift)"/>
-<g fill="#296545" font-family="monospace"><text x="54" y="22" font-size="20" font-weight="bold">&lt;/&gt; checkout.html</text><text x="54" y="60" font-size="15">&lt;button&gt;<tspan id="buttonLabel">Continue</tspan>&lt;/button&gt;</text></g>
-<path stroke="#a5bcaf" stroke-width="7" stroke-linecap="round" d="M57 83h159m-159 20h105m14 0h95"/></g>
-<path d="M16 260 34 132Q37 114 53 114H395Q412 114 410 134L389 268Q387 283 370 283H35Q15 283 16 260" fill="#11523a" stroke="#0c6c48" stroke-width="4"/>
-<path d="M16 254 34 126Q37 109 53 109H395Q412 109 410 129L389 263Q387 278 370 278H35Q15 278 16 254" fill="url(#face)" stroke="#aeffd0" stroke-width="2"/>
-<path d="M41 126H399" stroke="white" opacity=".48" stroke-dasharray="3 4"/>
-<text id="locationLabel" x="56" y="238" font-family="monospace" font-size="35" fill="#175d42">ui/</text>
-</g>
-<g id="tick" filter="url(#lift)"><rect x="253" y="299" width="265" height="57" rx="15" fill="#102e22"/><circle cx="282" cy="327" r="13" fill="#a6fcc1"/><path d="m276 327 4 4 8-9" stroke="#155138" stroke-width="2.5" fill="none"/><text id="path" x="306" y="333" font-family="monospace" font-size="17" fill="white">ui/checkout.html</text></g>
-</svg><figcaption><span id="stepText" aria-live="polite">New chat · Claude gets the verified path.</span>
-<div class="steps interactive" role="group" aria-label="File recovery example">
-<button data-step="0" aria-pressed="false">Missed</button><button data-step="1" aria-pressed="false">Fixed</button><button data-step="2" aria-pressed="true">Reused</button>
-</div></figcaption></figure></div>
+<figure class="art learning-loop">
+<div class="loop-card">
+<div class="loop-stage"><small>01 · Everyday work</small><strong>Use your existing skills</strong><p>Build features, run tests, review code. Refine results as you normally would.</p></div>
+<div class="loop-stage"><small>02 · Automatic learning</small><strong>Capture what works</strong><p>Pick up recurring preferences and verified recoveries. Broader inferred lessons can be reviewed.</p></div>
+<div class="loop-stage"><small>03 · Future work</small><strong>Reuse relevant knowledge</strong><p>Bring the right lessons into new sessions and selected projects.</p></div>
+<div class="loop-footer">Work → Learn → Reuse → Improve</div>
+</div><figcaption>Knowledge compounds as you work.</figcaption></figure></div>
 <section class="row" id="updates">
 <div><small>New in 0.5 alpha</small><h2>Skills update. Your lessons stay.</h2></div>
-<div><p>Teach a preference or approve a fix once, for any kind of work. SkillRefit keeps it outside your skills, so an update cannot overwrite it. When a skill changes, Claude is asked to recheck the lessons linked to it. <a class="link" href="https://github.com/haider1998/SkillRefit#your-skills-update-your-lessons-stay">How it works ↗</a></p></div>
+<div><p>SkillRefit captures reusable knowledge as you work, with optional reflection for broader lessons. Inferred lessons require approval before reuse. Your lessons live separately from your skills, survive updates and can be rechecked when a skill changes. <a class="link" href="https://github.com/haider1998/SkillRefit#your-skills-update-your-lessons-stay">How it works ↗</a></p></div>
 </section>
 <section class="row" id="demo">
 <div>
 <span class="label">Interactive demo · No account needed</span>
-<h2>What carries over?</h2>
-<p>Change one detail to see when a reminder disappears.</p>
+<h2>Experience becomes reusable knowledge.</h2>
+<p>Explore real hook replays of automatic learning, and see how the next request controls when knowledge is reused.</p>
 <div class="switch interactive" role="group" aria-label="Example">
-<button id="checkout" aria-pressed="true">Checkout file</button>
+<button id="design" aria-pressed="true">UI conventions</button>
+<button id="tests" aria-pressed="false">Test recovery</button>
+<button id="checkout" aria-pressed="false">File recovery</button>
 <button id="notes" aria-pressed="false">Meeting notes</button>
 </div>
 <div class="choices interactive" role="group" aria-label="Change the next request">
@@ -120,6 +103,48 @@
 <div id="replays" aria-live="polite">
 <!-- sync:replays -->
 
+<article class="replay" data-example="design" data-case="0">
+<div class="bar"><strong>New chat</strong><small>frontend-design</small></div>
+<p class="previous">During a UI task, you refine the component convention. Claude uses BrandButton in the edit.</p>
+<blockquote>Build the checkout confirmation screen.</blockquote>
+<div class="response"><small>SkillRefit reminder</small><p>Reuse the project’s BrandButton convention.</p></div>
+<details><summary>What Claude received</summary><code>Project code convention: prefer identifier &quot;BrandButton&quot; over &quot;Button&quot;.</code></details>
+</article>
+<article class="replay" data-example="design" data-case="1">
+<div class="bar"><strong>New chat</strong><small>frontend-design</small></div>
+<p class="previous">During a UI task, you refine the component convention. Claude uses BrandButton in the edit.</p>
+<blockquote>Build the checkout confirmation screen using Button.</blockquote>
+<div class="response"><small>No reminder</small><p>Your explicit Button request takes priority.</p></div>
+<details><summary>What Claude received</summary><code>SkillRefit sent no additional context.</code></details>
+</article>
+<article class="replay" data-example="design" data-case="2">
+<div class="bar"><strong>New chat</strong><small>doc-coauthoring</small></div>
+<p class="previous">During a UI task, you refine the component convention. Claude uses BrandButton in the edit.</p>
+<blockquote>Build the checkout confirmation screen.</blockquote>
+<div class="response"><small>No reminder</small><p>The active skill is different.</p></div>
+<details><summary>What Claude received</summary><code>SkillRefit sent no additional context.</code></details>
+</article>
+<article class="replay" data-example="tests" data-case="0">
+<div class="bar"><strong>New chat</strong><small>Project</small></div>
+<p class="previous">Claude tries npm test, then successfully runs pnpm test, matching the project configuration.</p>
+<blockquote>Run the tests</blockquote>
+<div class="response"><small>SkillRefit reminder</small><p>Reuse the verified package manager convention.</p></div>
+<details><summary>What Claude received</summary><code>The project&#x27;s package manager is pnpm.</code></details>
+</article>
+<article class="replay" data-example="tests" data-case="1">
+<div class="bar"><strong>New chat</strong><small>Project</small></div>
+<p class="previous">Claude tries npm test, then successfully runs pnpm test, matching the project configuration.</p>
+<blockquote>Run npm test</blockquote>
+<div class="response"><small>No reminder</small><p>Your explicit npm request takes priority.</p></div>
+<details><summary>What Claude received</summary><code>SkillRefit sent no additional context.</code></details>
+</article>
+<article class="replay" data-example="tests" data-case="2">
+<div class="bar"><strong>New chat</strong><small>Project</small></div>
+<p class="previous">Claude tries npm test, then successfully runs pnpm test, matching the project configuration.</p>
+<blockquote>Draft a release summary</blockquote>
+<div class="response"><small>No reminder</small><p>A release summary does not need a test runner.</p></div>
+<details><summary>What Claude received</summary><code>SkillRefit sent no additional context.</code></details>
+</article>
 <article class="replay" data-example="checkout" data-case="0">
 <div class="bar"><strong>New chat</strong><small>frontend-design</small></div>
 <p class="previous">Claude missed checkout.html, then edited ui/checkout.html. File memory was enabled.</p>
@@ -166,7 +191,7 @@
 <!-- /sync:replays -->
 </div>
 <div class="demo-tools interactive">
-<a id="tryExample" href="#start" class="btn install" aria-haspopup="dialog">Try the checkout fix ↗</a>
+<a id="tryExample" href="#start" class="btn install" aria-haspopup="dialog">Try UI conventions ↗</a>
 <button id="shareExample" class="link">Share example</button>
 </div>
 <span id="demoStatus" role="status"></span>
@@ -234,8 +259,8 @@
 </section>
 <section class="library" id="skills">
 <small>Public skill examples</small>
-<h2>Same skill. <em>Your format.</em></h2>
-<p>Choose a skill for ready-to-use prompts and sample replies.</p>
+<h2>Existing skills. <em>Personalized over time.</em></h2>
+<p>Explore how everyday work with different public skills can generate reusable preferences.</p>
 <!-- sync:cards -->
 
 <div class="library-grid">
@@ -274,9 +299,9 @@ python3 bench/scenarios.py</code></pre></div>
 <section class="faq"><small>Before you install</small><h2>Common questions</h2>
 <details><summary>Will a new Claude Code chat remember what worked?</summary><p>With <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#load-automatically-in-one-project">a project-local installation</a>, launch Claude normally. Relevant lessons can follow you into a new chat without loading the old conversation. You can also opt in to verified project-relative path reminders.</p></details>
 <details><summary>Does SkillRefit learn from my choices?</summary><p>It can learn a preferred output format when Claude offers a supported choice and the reply matches. For example, choose JSON for shipment receipts in two sessions and the next receipt can get a JSON reminder. You can still request CSV.</p></details>
-<details><summary>Do I have to ask twice?</summary><p>A clear ongoing preference like “From now on, use these headings for meeting recaps” can start a trial after one matching result. Ordinary requests usually need a second example for broader use. Adaptive mode recognizes some paraphrases, including “meeting minutes” and “meeting recap”.</p></details>
-<details><summary>Can a skill learn from a fix Claude made on its own?</summary><p>Yes, for supported recoveries. If one skill looks in the wrong folder and Claude then edits the same filename in the correct folder, SkillRefit can remind that skill to check the project tree in a fresh chat. A failed attempt alone teaches no lasting fix. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#learning-across-chats">See how it works ↗</a></p></details>
-<details><summary>What can it learn?</summary><p>The alpha recognizes specific English corrections for short summaries, npm or pnpm, and admin tables. Quickstart also learns some repeated output formats and naming preferences. It cannot learn arbitrary workflows or rewrite installed skills.</p></details>
+<details><summary>Do I need a separate learning session?</summary><p>Just work normally. A clear ongoing preference can start a trial after one matching result. Some ordinary requests need a second naturally occurring example for broader use. Adaptive mode recognizes some paraphrases, including “meeting minutes” and “meeting recap”.</p></details>
+<details><summary>Can a skill learn from a fix Claude made on its own?</summary><p>Yes. For example, when Claude switches from a failed test command to the project’s declared package manager and succeeds, SkillRefit can automatically reuse that convention in a later session. Optional reflection can propose broader lessons from recoveries for approval. A failure alone does not establish a lasting fix. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#learning-across-chats">See how it works ↗</a></p></details>
+<details><summary>What can it learn?</summary><p>The alpha automatically recognizes supported conventions, formats, code identifiers and verified tool recoveries. Optional reflection can propose short preferences, rules, fixes, pitfalls, recipes and facts from any domain for approval. Arbitrary workflow capture and recall are not guaranteed, and installed skills remain unchanged.</p></details>
 <details><summary>Does SkillRefit change Claude or my installed skills?</summary><p>SkillRefit adds short reminders to Claude Code’s context. The underlying model and skill files stay unchanged. Claude can still ignore a reminder. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md">Read the alpha test results ↗</a></p></details>
 <details><summary>What stays on my machine?</summary><p>The learning engine processes hook events locally. It stores decisions, counters and opaque identifiers outside the repository. Adaptive mode also saves readable labels and code names locally. Optional path memory can save and suggest verified project-relative filenames. By default, analytics sends a random installation ID, activity, plugin version and diagnostic categories. Run <code>python3 skillrefit.py analytics off</code> before setup or at any time to stop reporting across projects. Reports exclude prompts and project data. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics">See what gets sent ↗</a> Reminders enter Claude’s normal model context and can add tokens. Lessons add readable instructions, scrubbed commands, recent prompts for up to seven days and copies of installed skill text, all stored locally.</p></details>
 <details><summary>How do I turn it off?</summary><p>From your project, run the SkillRefit launcher with <code>pause</code> to suspend learning and reminders. Use <code>status</code> to review decisions or <code>undo brief</code> to suspend just the short-summary preference.</p></details>

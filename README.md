@@ -2,7 +2,7 @@
 
 # SkillRefit · Self-improving AI skills for Claude Code
 
-**SkillRefit learns as you work.** It picks up project preferences and verified fixes from your everyday chats. A fresh chat can use what worked in the last one, even when Claude fixed a mistake on its own. Your installed skills stay untouched.
+**Your AI skills get more useful as you work.** SkillRefit is a self-learning layer for the skills you already use. It automatically picks up your conventions, workflow preferences and successful recoveries from everyday work, then brings relevant lessons into future sessions. Reuse knowledge across trusted projects so your experience compounds over time. Your installed skills stay untouched.
 
 [**Try the interactive demo ↗**](https://haider1998.github.io/SkillRefit/#demo)  ·  [Skill examples](docs/skills.md)  ·  [Installation](#use-it-in-one-project)  ·  [Benchmarks](docs/results.md)  ·  [Feedback](https://github.com/haider1998/SkillRefit/issues/new?template=feedback.md)  ·  [Privacy](docs/usage.md#data-and-recovery)
 
@@ -12,14 +12,16 @@
 
 <!-- /sync:release -->
 
-## Teach it once, in any domain
+## Skills that improve through everyday work
 
-SkillRefit saves **lessons**: preferences, rules, fixes, pitfalls, recipes and facts. They work for code, data, writing, design, finance or anything else your agent does, with any skill. Public skills are never edited.
+SkillRefit saves **lessons**: preferences, rules, fixes, pitfalls, recipes and facts. Lessons can capture knowledge from any domain, including engineering, data, design and operations. Supported corrections and verified recoveries can be learned automatically. Optional reflection proposes broader lessons from ordinary work without a separate training session. Inferred lessons require approval before reuse. Public skills are never edited.
+
+Think about the knowledge developers accumulate during normal work: component conventions, testing strategies, deployment prerequisites, integration constraints, migration safeguards and successful troubleshooting approaches. SkillRefit aims to turn that experience into reusable, scoped knowledge instead of leaving it behind in a chat.
 
 | When | What happens |
 |---|---|
 | You say “From now on…” or “Remember:” | Your sentence is saved at once. |
-| You correct Claude, or a tool fails and then works | At the end of the turn, Claude decides whether there is a lesson worth keeping. |
+| You refine a result, or Claude recovers from a failure | Supported patterns are detected automatically. With reflection enabled, Claude can also propose a reusable lesson. |
 | Claude infers a lesson itself | It stays pending until you approve it. |
 | A new session starts | Standing and tool lessons load, followed by an index of the rest. |
 | A lesson misleads twice | It is put on hold. |
@@ -28,7 +30,7 @@ SkillRefit saves **lessons**: preferences, rules, fixes, pitfalls, recipes and f
 claude plugin marketplace add "$PWD"
 claude plugin install skillrefit@skillrefit --scope user
 
-python3 skillrefit.py remember "Slide titles state the takeaway" --when "slide deck"
+# Optional: inspect and manage lessons captured during work
 python3 skillrefit.py lesson list
 python3 skillrefit.py lesson approve ID --global
 python3 skillrefit.py lesson forget ID
@@ -72,11 +74,13 @@ A hand edit is recoverable only if SkillRefit saw the skill before you edited it
 
 ## See it work in 30 seconds
 
-Your team uses the same three headings in two meeting recaps. SkillRefit picks up the pattern and reminds Claude next time.
+During ordinary development, you refine a UI component convention or Claude recovers from a failed test command. SkillRefit can pick up those lessons and bring them into a fresh chat at the right moment. The same mechanism also learns repeated meeting formats.
+
+Try the [interactive developer scenarios](https://haider1998.github.io/SkillRefit/#demo) or run `python3 bench/site_demo.py` to verify all twelve replay cases.
 
 ![Two matching replies start a local trial. A meeting recap gets the preferred headings. A plain text request gets no reminder.](site/learning.svg)
 
-Run the actual hooks with sample replies. No Claude account, API key or pip packages required.
+Run the meeting example using the actual hooks with sample replies. No Claude account, API key or pip packages required.
 
 ```sh
 git clone https://github.com/haider1998/SkillRefit.git
@@ -197,7 +201,7 @@ Five repeats gave the same counts. [See the timing, test design and raw results 
 ## How does learning stay under control?
 
 - **Local learning.** The original pattern engine uses Python and SQLite with no model calls; lesson reflection asks your Claude model for one extra turn. [Analytics](docs/usage.md#analytics) sends a random installation ID, activity, plugin version and diagnostic categories by default. Prompts and project data stay out of reports. Saved lessons do contain your instruction sentences and scrubbed commands, stored locally. Adaptive mode saves readable labels and code identifiers outside the project. Reminders enter normal Claude context and can add tokens.
-- **Scoped to your work.** English prompts and matching results can teach output formats and code identifier preferences. The engine can miss paraphrases. Lessons can hold any short instruction. Neither part trains a model or rewrites a public skill.
+- **Scoped to your work.** The engine can automatically learn output formats and code identifier preferences from English prompts and matching results. The engine can miss paraphrases. Lessons can hold any short instruction. Neither part trains a model or rewrites a public skill.
 - **Reversible as tools change.** Conflicting evidence can suspend a rule. Supply paired scores to skip advice for a model that no longer benefits. [Compare four workflows](https://haider1998.github.io/SkillRefit/examples.html) or run `python3 bench/scenarios.py`.
 
 [Website](https://haider1998.github.io/SkillRefit/) · [Short summaries](https://haider1998.github.io/SkillRefit/short-summaries.html) · [Architecture target](docs/architecture.md) · [Validation plan](docs/validation.md) · [Contribute](CONTRIBUTING.md) · [Apache 2.0](LICENSE)
