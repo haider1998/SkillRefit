@@ -12,6 +12,7 @@
 - [Markdown prompt guide](https://raw.githubusercontent.com/haider1998/SkillRefit/main/docs/skills.md)
 - [Meeting recaps, expenses, model changes and pnpm](https://haider1998.github.io/SkillRefit/examples.html)
 - [Short summaries](https://haider1998.github.io/SkillRefit/short-summaries.html)
+- [Keep Claude Code skill preferences across updates](https://haider1998.github.io/SkillRefit/skill-updates.html)
 - [Project README](https://raw.githubusercontent.com/haider1998/SkillRefit/main/README.md)
 
 ## Claude Code auto memory comparison

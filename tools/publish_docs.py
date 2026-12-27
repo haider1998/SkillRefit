@@ -188,6 +188,7 @@ def build():
 - [Markdown prompt guide]({RAW}docs/skills.md)
 - [Meeting recaps, expenses, model changes and pnpm]({URL}examples.html)
 - [Short summaries]({URL}short-summaries.html)
+- [Keep Claude Code skill preferences across updates]({URL}skill-updates.html)
 - [Project README]({RAW}README.md)
 
 ## Claude Code auto memory comparison

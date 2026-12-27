@@ -47,7 +47,7 @@ python3 skillrefit.py lesson review-result ID keep   # or: covered
 python3 skillrefit.py lesson adopt my-skill       # keep lines you typed into a skill file
 ```
 
-A hand edit is recoverable only if SkillRefit saw the skill before you edited it. `python3 bench/skill_update_smoke.py` installs and updates a real plugin in Claude Code to check this flow.
+[Read the practical skill-update guide](https://haider1998.github.io/SkillRefit/skill-updates.html). A hand edit is recoverable only if SkillRefit saw the skill before you edited it. `python3 bench/skill_update_smoke.py` installs and updates a real plugin in Claude Code to check this flow.
 
 ## Beyond one tool and one person
 
@@ -146,6 +146,8 @@ On Windows PowerShell, clone to `"$HOME/SkillRefit"` and replace each `python3 ~
 1. In Claude, ask: “From now on, for meeting recaps use headings Decisions, Next Steps and Owners. Draft a recap. We chose blue. Maya will order fabric by Friday.”
 2. After Claude replies using those headings, leave the session and start a fresh one using quickstart in the same project. Ask: “Draft meeting minutes. We chose Friday. Sam will book a room.” Look for the three headings without repeating the convention.
 3. Ask for a plain-text recap this time. Explicit exceptions should take priority. If Claude did not reuse the preference, report a fictional example via [feedback](https://github.com/haider1998/SkillRefit/issues/new?template=feedback.md).
+
+Help improve the alpha: [share your first-session result](https://github.com/haider1998/SkillRefit/issues/new?template=first-session.md), including failed setup or missed reuse. Use fictional examples only.
 
 Inspect with `python3 ~/SkillRefit/skillrefit.py status` and `python3 ~/SkillRefit/skillrefit.py lesson list`. Use `pause` to suspend learning and recall in the project, or see [removal and retention](docs/usage.md#data-and-recovery). You can also reproduce the reminder and undo with `python3 ~/SkillRefit/bench/demo.py` without a Claude account. The offline demo uses sample replies, so it does not establish live-model success.
 
