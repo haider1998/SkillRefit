@@ -1,10 +1,10 @@
 # Claude Code skill examples and prompts for SkillRefit
 
-SkillRefit automatically learns reusable preferences from everyday work with your existing AI skills. These examples demonstrate output conventions across different domains.
+Try eight Claude Code skills with sample prompts, follow-up requests and one-off exceptions.
 
 [Setup and privacy](usage.md) · [Browser guide](https://haider1998.github.io/SkillRefit/skills.html) · [Offline replay](../bench/skill_guides.py)
 
-Quickstart enables automatic learning. Matching replies across two chats can reveal a preference. A clear ongoing request like “From now on” can start a trial after one matching reply.
+Two matching replies can establish a preference. “From now on” can start a trial after one matching reply.
 
 The offline test checks reminders using sample replies. Claude chooses the final format.
 

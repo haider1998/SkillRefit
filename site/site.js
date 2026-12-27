@@ -42,10 +42,15 @@ function showCase(index) {
 function readLocation() {
   pause()
   const index = links.findIndex(link => link.hash === location.hash)
-  if (index >= 0) {
-    showCase(index)
+  if (index >= 0 || location.hash === '#examples' || location.hash === '#how') {
+    demo.open = true
+    showCase(Math.max(index, 0))
     demo.scrollIntoView({behavior: 'instant'})
-  } else if (location.hash === '#examples') showCase(0)
+  } else if (location.hash === '#offline') {
+    const offline = document.querySelector('#offline')
+    offline.open = true
+    offline.scrollIntoView({behavior: 'instant'})
+  }
 }
 function choose(index) {
   pause()
@@ -71,6 +76,7 @@ play.onclick = () => {
     if (current === cases.length - 1) pause()
   }, 7500)
 }
+demo.addEventListener('toggle', () => { if (!demo.open) pause() })
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause() })
 window.addEventListener('hashchange', readLocation)
 showCase(0)
@@ -149,6 +155,9 @@ for (const id of ['before','after']) {
   el(id).onclick = () => {
     const after = id === 'after'
     press('before','after',after)
+    el('resultNote').textContent = after
+      ? 'Both had the right context after the note read.'
+      : 'After the note read, both reached 4 / 4.'
     el('score').textContent = after ? '4 / 4' : '0 / 4'
     el('fill').style.width = after ? '100%' : '0%'
   }

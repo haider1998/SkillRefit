@@ -10,15 +10,15 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://haider1998.github.io/SkillRefit/">
 <meta property="og:title" content="SkillRefit — Self-learning skills for Claude Code">
-<meta property="og:description" content="Your AI skills learn as you work. SkillRefit captures everyday corrections and successful recoveries, so your knowledge compounds over time.">
-<meta property="og:image" content="https://haider1998.github.io/SkillRefit/launch-green.png">
-<meta property="og:image:alt" content="Claude fixed it. SkillRefit remembers. A checkout file sits in the ui folder.">
+<meta property="og:description" content="Your Claude Code skills learn from corrections and successful fixes. See what carries over to the next chat.">
+<meta property="og:image" content="https://haider1998.github.io/SkillRefit/skillrefit-social.png">
+<meta property="og:image:alt" content="SkillRefit brings a Figma preference from a checkout task into a new pricing page chat.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:title" content="SkillRefit · Self-learning skills for Claude Code">
-<meta name="twitter:description" content="Let your existing AI skills learn from everyday work. Explore automatic learning, relevant recall and reusable lessons.">
-<meta name="twitter:image" content="https://haider1998.github.io/SkillRefit/launch-green.png">
-<meta name="twitter:image:alt" content="Claude fixed it. SkillRefit remembers the verified path ui/checkout.html.">
+<meta name="twitter:description" content="Tell Claude once. SkillRefit can bring your preferences and successful fixes into future chats.">
+<meta name="twitter:image" content="https://haider1998.github.io/SkillRefit/skillrefit-social.png">
+<meta name="twitter:image:alt" content="SkillRefit brings a Figma preference from a checkout task into a new pricing page chat.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">
@@ -27,7 +27,7 @@
   "@type": "SoftwareApplication",
   "name": "SkillRefit",
   "url": "https://haider1998.github.io/SkillRefit/",
-  "image": "https://haider1998.github.io/SkillRefit/launch-green.png",
+  "image": "https://haider1998.github.io/SkillRefit/skillrefit-social.png",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "macOS, Linux, Windows",
   "softwareRequirements": "Claude Code CLI and Python 3.11 or later",
@@ -50,14 +50,14 @@
 }
 </script>
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=recall">
-<script src="site.js?v=workflow" defer></script>
+<link rel="stylesheet" href="style.css?v=signal">
+<script src="site.js?v=signal" defer></script>
 <noscript><style>.interactive,.copy-command,#clipboard,.controls{display:none!important}.replay+.replay{margin-top:32px}</style></noscript>
 </head>
 <body id="top">
 <header><nav class="wrap" aria-label="Main">
 <a class="brand" href="#top"><img width="32" height="32" src="logo.svg" alt="">SkillRefit</a>
-<a href="#demo">Demo</a><a href="#results">Benchmarks</a><a href="skills.html">Skills</a>
+<a href="#demo">Demo</a><a href="#results">Benchmarks</a><a href="skills.html">Skill guide</a>
 <a href="https://github.com/haider1998/SkillRefit">GitHub ↗</a>
 <a class="btn install" href="#start" aria-haspopup="dialog">Install <span aria-hidden="true">⌄</span></a>
 </nav></header>
@@ -66,10 +66,10 @@
 <div class="intro">
 <span class="label">Open-source plugin for Claude Code</span>
 <h1>AI skills that<br><em>learn as you work.</em></h1>
-<p>SkillRefit remembers your preferences and successful fixes. In a new chat, Claude gets a reminder when it matters.</p>
+<p>SkillRefit learns from your corrections and Claude’s successful fixes. It brings the right lesson into your next chat.</p>
 <div class="actions"><a href="#start" class="btn install" aria-haspopup="dialog">Install SkillRefit <span aria-hidden="true">⌄</span></a><a class="btn secondary" href="#demo">Try the demo ↓</a></div>
-<a class="watch" href="workflow.mp4?v=25" aria-haspopup="dialog"><span aria-hidden="true">▶</span> Watch the demo <span class="runtime">0:25 · Music</span></a>
-<p class="sub">Automatic learning · Local storage · Apache 2.0</p>
+<a class="watch" href="workflow.mp4?v=25" aria-haspopup="dialog"><span aria-hidden="true">▶</span> Watch the video <span class="runtime">0:25 · Music</span></a>
+<p class="sub">macOS · Windows · Linux</p>
 </div>
 <figure class="recall">
 <fieldset>
@@ -87,9 +87,9 @@
 <div class="chat">
 <small>New chat · Pricing</small>
 <strong>“Build a pricing page.”</strong>
-<div class="hint">Start in Figma.</div>
+<div class="hint">Start in Figma before coding.</div>
 </div>
-<a href="#demo?figma=0">Try this example ↗</a>
+<a href="#demo?figma=0">Try this example ↓</a>
 </div>
 <div class="story api">
 <div class="chat">
@@ -102,20 +102,16 @@
 <strong>“Call another external API.”</strong>
 <div class="hint">Check the approved proxy.</div>
 </div>
-<a href="#demo?proxy=0">Try this example ↗</a>
+<a href="#demo?proxy=0">Try this example ↓</a>
 </div>
 </fieldset>
-<figcaption>Across projects with a shared workflow profile</figcaption>
+<figcaption>Both examples use an optional shared profile.</figcaption>
 </figure></div>
-<section class="row" id="updates">
-<div><small>New in 0.5 alpha</small><h2>Skills update. Your lessons stay.</h2></div>
-<div><p>Your lessons live separately from skill files. When a skill updates, SkillRefit can recheck what still applies. You approve broader inferred lessons before reuse. <a class="link" href="https://github.com/haider1998/SkillRefit#your-skills-update-your-lessons-stay">How it works ↗</a></p></div>
-</section>
 <section class="row" id="demo">
 <div>
-<span class="label">Interactive demo · No account needed</span>
+<span class="label">Interactive demo · No install needed</span>
 <h2>What carries over?</h2>
-<p>Try a new request. See what Claude gets from SkillRefit.</p>
+<p>Choose a task, then change the request.</p>
 <div class="switch interactive" role="group" aria-label="Example">
 <button id="figma" aria-pressed="true">Figma first</button>
 <button id="proxy" aria-pressed="false">Proxy retry</button>
@@ -136,126 +132,126 @@
 
 <article class="replay" data-example="figma" data-case="0">
 <div class="bar"><strong>New chat</strong><small>frontend-design</small></div>
-<p class="previous">On checkout, you said “From now on, start in Figma before coding.” Both projects share a workflow profile.</p>
+<p class="previous">You asked for Figma first on checkout. Both projects share a profile.</p>
 <blockquote>Build a pricing page.</blockquote>
 <div class="response"><small>SkillRefit reminder</small><p>Start in Figma if available and permitted.</p></div>
 <details><summary>What Claude received</summary><code>Design preference: start with Figma before coding, if available and permitted.</code></details>
 </article>
 <article class="replay" data-example="figma" data-case="1">
 <div class="bar"><strong>New chat</strong><small>frontend-design</small></div>
-<p class="previous">On checkout, you said “From now on, start in Figma before coding.” Both projects share a workflow profile.</p>
+<p class="previous">You asked for Figma first on checkout. Both projects share a profile.</p>
 <blockquote>Build a pricing page without Figma.</blockquote>
 <div class="response"><small>No reminder</small><p>You asked to skip Figma.</p></div>
 <details><summary>What Claude received</summary><code>SkillRefit sent no additional context.</code></details>
 </article>
 <article class="replay" data-example="figma" data-case="2">
 <div class="bar"><strong>New chat</strong><small>design</small></div>
-<p class="previous">On checkout, you said “From now on, start in Figma before coding.” Both projects share a workflow profile.</p>
+<p class="previous">You asked for Figma first on checkout. Both projects share a profile.</p>
 <blockquote>Build a pricing page.</blockquote>
 <div class="response"><small>No reminder</small><p>The skill changed.</p></div>
 <details><summary>What Claude received</summary><code>SkillRefit sent no additional context.</code></details>
 </article>
 <article class="replay" data-example="proxy" data-case="0">
 <div class="bar"><strong>New chat</strong><small>Billing</small></div>
-<p class="previous">A direct request failed. The same request worked through a proxy. Both projects share a workflow profile.</p>
+<p class="previous">A direct request failed. A proxy retry worked. Both projects share a profile.</p>
 <blockquote>Call another external API.</blockquote>
 <div class="response"><small>SkillRefit reminder</small><p>Check the approved proxy before connecting.</p></div>
 <details><summary>What Claude received</summary><code>A previous external request succeeded after a proxy retry. Check whether the approved proxy applies here before connecting. Follow current network policy.</code></details>
 </article>
 <article class="replay" data-example="proxy" data-case="1">
 <div class="bar"><strong>New chat</strong><small>Billing</small></div>
-<p class="previous">A direct request failed. The same request worked through a proxy. Both projects share a workflow profile.</p>
+<p class="previous">A direct request failed. A proxy retry worked. Both projects share a profile.</p>
 <blockquote>Call an external API without a proxy.</blockquote>
 <div class="response"><small>No reminder</small><p>Your request overrides the reminder. Network policy still applies.</p></div>
 <details><summary>What Claude received</summary><code>SkillRefit sent no additional context.</code></details>
 </article>
 <article class="replay" data-example="proxy" data-case="2">
 <div class="bar"><strong>New chat</strong><small>Billing</small></div>
-<p class="previous">A direct request failed. The same request worked through a proxy. Both projects share a workflow profile.</p>
+<p class="previous">A direct request failed. A proxy retry worked. Both projects share a profile.</p>
 <blockquote>Call an internal service.</blockquote>
 <div class="response"><small>No reminder</small><p>This service is internal.</p></div>
 <details><summary>What Claude received</summary><code>SkillRefit sent no additional context.</code></details>
 </article>
 <article class="replay" data-example="design" data-case="0">
 <div class="bar"><strong>New chat</strong><small>frontend-design</small></div>
-<p class="previous">During a UI task, you refine the component convention. Claude uses BrandButton in the edit.</p>
+<p class="previous">You asked for BrandButton. Claude used it on the payment screen.</p>
 <blockquote>Build the checkout confirmation screen.</blockquote>
-<div class="response"><small>SkillRefit reminder</small><p>Reuse the project’s BrandButton convention.</p></div>
+<div class="response"><small>SkillRefit reminder</small><p>Use BrandButton for checkout screens.</p></div>
 <details><summary>What Claude received</summary><code>Project code convention: prefer identifier &quot;BrandButton&quot; over &quot;Button&quot;.</code></details>
 </article>
 <article class="replay" data-example="design" data-case="1">
 <div class="bar"><strong>New chat</strong><small>frontend-design</small></div>
-<p class="previous">During a UI task, you refine the component convention. Claude uses BrandButton in the edit.</p>
+<p class="previous">You asked for BrandButton. Claude used it on the payment screen.</p>
 <blockquote>Build the checkout confirmation screen using Button.</blockquote>
 <div class="response"><small>No reminder</small><p>Your explicit Button request takes priority.</p></div>
 <details><summary>What Claude received</summary><code>SkillRefit sent no additional context.</code></details>
 </article>
 <article class="replay" data-example="design" data-case="2">
 <div class="bar"><strong>New chat</strong><small>doc-coauthoring</small></div>
-<p class="previous">During a UI task, you refine the component convention. Claude uses BrandButton in the edit.</p>
+<p class="previous">You asked for BrandButton. Claude used it on the payment screen.</p>
 <blockquote>Build the checkout confirmation screen.</blockquote>
 <div class="response"><small>No reminder</small><p>The active skill is different.</p></div>
 <details><summary>What Claude received</summary><code>SkillRefit sent no additional context.</code></details>
 </article>
 <article class="replay" data-example="tests" data-case="0">
 <div class="bar"><strong>New chat</strong><small>Project</small></div>
-<p class="previous">Claude tries npm test, then successfully runs pnpm test, matching the project configuration.</p>
+<p class="previous">npm test failed. pnpm test worked and matched package.json.</p>
 <blockquote>Run the tests</blockquote>
-<div class="response"><small>SkillRefit reminder</small><p>Reuse the verified package manager convention.</p></div>
+<div class="response"><small>SkillRefit reminder</small><p>Use pnpm for this project.</p></div>
 <details><summary>What Claude received</summary><code>The project&#x27;s package manager is pnpm.</code></details>
 </article>
 <article class="replay" data-example="tests" data-case="1">
 <div class="bar"><strong>New chat</strong><small>Project</small></div>
-<p class="previous">Claude tries npm test, then successfully runs pnpm test, matching the project configuration.</p>
+<p class="previous">npm test failed. pnpm test worked and matched package.json.</p>
 <blockquote>Run npm test</blockquote>
 <div class="response"><small>No reminder</small><p>Your explicit npm request takes priority.</p></div>
 <details><summary>What Claude received</summary><code>SkillRefit sent no additional context.</code></details>
 </article>
 <article class="replay" data-example="tests" data-case="2">
 <div class="bar"><strong>New chat</strong><small>Project</small></div>
-<p class="previous">Claude tries npm test, then successfully runs pnpm test, matching the project configuration.</p>
+<p class="previous">npm test failed. pnpm test worked and matched package.json.</p>
 <blockquote>Draft a release summary</blockquote>
 <div class="response"><small>No reminder</small><p>A release summary does not need a test runner.</p></div>
 <details><summary>What Claude received</summary><code>SkillRefit sent no additional context.</code></details>
 </article>
 <article class="replay" data-example="checkout" data-case="0">
 <div class="bar"><strong>New chat</strong><small>frontend-design</small></div>
-<p class="previous">Claude missed checkout.html, then edited ui/checkout.html. File memory was enabled.</p>
+<p class="previous">Claude found and edited ui/checkout.html after a failed lookup. File memory was on.</p>
 <blockquote>Change Reserve to Continue in checkout.html.</blockquote>
 <div class="response"><small>SkillRefit reminder</small><p>Check ui/checkout.html first.</p></div>
 <details><summary>What Claude received</summary><code>Previously verified project file for this skill: &quot;ui/checkout.html&quot;. Confirm it is the intended target.</code></details>
 </article>
 <article class="replay" data-example="checkout" data-case="1">
 <div class="bar"><strong>New chat</strong><small>frontend-design</small></div>
-<p class="previous">Claude missed checkout.html, then edited ui/checkout.html. File memory was enabled.</p>
+<p class="previous">Claude found and edited ui/checkout.html after a failed lookup. File memory was on.</p>
 <blockquote>Change Reserve to Continue in archive/checkout.html.</blockquote>
 <div class="response"><small>No reminder</small><p>You named a different folder.</p></div>
 <details><summary>What Claude received</summary><code>SkillRefit sent no additional context.</code></details>
 </article>
 <article class="replay" data-example="checkout" data-case="2">
 <div class="bar"><strong>New chat</strong><small>doc-coauthoring</small></div>
-<p class="previous">Claude missed checkout.html, then edited ui/checkout.html. File memory was enabled.</p>
+<p class="previous">Claude found and edited ui/checkout.html after a failed lookup. File memory was on.</p>
 <blockquote>Change Reserve to Continue in checkout.html.</blockquote>
 <div class="response"><small>No reminder</small><p>A different skill is active.</p></div>
 <details><summary>What Claude received</summary><code>SkillRefit sent no additional context.</code></details>
 </article>
 <article class="replay" data-example="notes" data-case="0">
 <div class="bar"><strong>New chat</strong><small>internal-comms</small></div>
-<p class="previous">You asked for three headings from now on. Claude used them in the first recap.</p>
+<p class="previous">You asked for three headings. Claude used them in the first recap.</p>
 <blockquote>Draft our meeting minutes.</blockquote>
 <div class="response"><small>SkillRefit reminder</small><p>Use Decisions, Next Steps and Owners.</p></div>
 <details><summary>What Claude received</summary><code>Project output convention (headings, in order): [&quot;Decisions&quot;, &quot;Next Steps&quot;, &quot;Owners&quot;].</code></details>
 </article>
 <article class="replay" data-example="notes" data-case="1">
 <div class="bar"><strong>New chat</strong><small>internal-comms</small></div>
-<p class="previous">You asked for three headings from now on. Claude used them in the first recap.</p>
+<p class="previous">You asked for three headings. Claude used them in the first recap.</p>
 <blockquote>Draft our meeting minutes in plain text this time.</blockquote>
 <div class="response"><small>No reminder</small><p>You asked for plain text.</p></div>
 <details><summary>What Claude received</summary><code>SkillRefit sent no additional context.</code></details>
 </article>
 <article class="replay" data-example="notes" data-case="2">
 <div class="bar"><strong>New chat</strong><small>internal-comms</small></div>
-<p class="previous">You asked for three headings from now on. Claude used them in the first recap.</p>
+<p class="previous">You asked for three headings. Claude used them in the first recap.</p>
 <blockquote>Draft a launch announcement.</blockquote>
 <div class="response"><small>No reminder</small><p>This is a different task.</p></div>
 <details><summary>What Claude received</summary><code>SkillRefit sent no additional context.</code></details>
@@ -269,14 +265,86 @@
 </div>
 <span id="demoStatus" role="status"></span>
 </div>
-<a class="link more-examples" href="#examples">Explore more examples →</a>
+<a class="link more-examples" href="#examples">See more workflows →</a>
 </section>
-<section class="row" id="results"><div><span class=label>Claude Code 2.1.352 · scripted test</span><h2>Before the first lookup.</h2><p>SkillRefit supplied the right details in all four follow-ups before Claude read a linked memory note.</p><div class="switch interactive"><button id=before aria-pressed=true>Before lookup</button><button id=after aria-pressed=false>After lookup</button></div></div>
-<div class=card aria-live=polite><div class=bar>Native memory <strong id=score>0 / 4</strong></div><div class="track native"><div id="fill"></div></div><div class=bar>Native + SkillRefit <strong>4 / 4</strong></div><div class=track><div class="full"></div></div><p style="font-size:14px">Five runs of two recaps and two edits. Median overhead was 1.63 seconds per four tasks. This test measures when context arrives.</p><a class=link href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md">Read the benchmark ↗</a></div></section>
-<section id="examples"><span id="how"></span>
-<small>More examples</small>
-<h2>How it works in practice.</h2>
-<p>Choose a task and try an exception.</p>
+<section class="row" id="results">
+<div>
+<span class="label">Scripted benchmark · SkillRefit 0.4</span>
+<h2>When does Claude get the context?</h2>
+<p>In four follow-up tasks, SkillRefit supplied the right context before Claude read a linked memory note.</p>
+<a class="link" href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md">See the method and results ↗</a>
+</div>
+<div class="benchmark">
+<div class="bar"><strong>Context available</strong><small>4 tasks</small></div>
+<div class="switch interactive" role="group" aria-label="When to measure context"><button id="before" aria-pressed="true">Before note read</button><button id="after" aria-pressed="false">After note read</button></div>
+<div aria-live="polite">
+<div class="bar">Claude Code auto memory <strong id="score">0 / 4</strong></div>
+<div class="track native"><div id="fill"></div></div>
+<div class="bar">Auto memory + SkillRefit <strong>4 / 4</strong></div>
+<div class="track"><div class="full"></div></div>
+<p id="resultNote">After the note read, both reached 4 / 4.</p>
+</div>
+<details><summary>What did the test measure?</summary>
+<p>Five runs of two recaps and two edits on Claude Code 2.1.352. Median extra time was 1.63 seconds per four tasks. The test measured context delivery. Live cost and time savings remain unmeasured.</p>
+</details>
+</div>
+</section>
+<section class="row" id="updates">
+<div><small>Skill updates</small><h2>Skills update. Your lessons stay.</h2></div>
+<div><p>SkillRefit keeps your lessons separate from installed skills. When a skill updates, Claude can check which lessons still apply.</p><a class="link" href="https://github.com/haider1998/SkillRefit#your-skills-update-your-lessons-stay">How updates work ↗</a></div>
+</section>
+<section class="library" id="skills">
+<small>Prompt guide</small>
+<h2>Eight skills to try.</h2>
+<!-- sync:cards -->
+
+<div class="library-grid">
+<a href="skills.html#frontend-design"><code>frontend-design</code><span>Review a checkout screen</span></a>
+<a href="skills.html#internal-comms"><code>internal-comms</code><span>Turn meeting notes into actions</span></a>
+<a href="skills.html#xlsx"><code>xlsx</code><span>Prepare travel expenses for a spreadsheet</span></a>
+<a href="skills.html#pptx"><code>pptx</code><span>Plan a leadership slide deck</span></a>
+<a href="skills.html#pdf"><code>pdf</code><span>Extract a supplier invoice from a PDF</span></a>
+<a href="skills.html#webapp-testing"><code>webapp-testing</code><span>Hand off a browser regression</span></a>
+<a href="skills.html#doc-coauthoring"><code>doc-coauthoring</code><span>Review a manufacturing procedure</span></a>
+<a href="skills.html#skill-creator"><code>skill-creator</code><span>Compare two versions of a skill</span></a>
+</div>
+
+<!-- /sync:cards -->
+<a class="link" href="skills.html">Open the prompt guide →</a>
+</section>
+<section class="row" id="start">
+<div><small>Installation</small><h2>Start in one project.</h2><p>Open a trusted project with Git, Python 3.11+ and Claude Code.</p>
+<a class="btn install" href="#start" aria-haspopup="dialog">Install SkillRefit ⌄</a>
+<noscript><pre>git clone https://github.com/haider1998/SkillRefit.git ~/SkillRefit
+python3 ~/SkillRefit/skillrefit.py quickstart</pre><a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md">Windows setup ↗</a></noscript>
+<p class="note">Usage reporting is on by default. You can turn it off before setup.</p></div>
+<div class="setup-guide">
+<h3>Try a test run</h3>
+<p>Use your skills as usual. Ask Claude to run the tests. If it switches from npm to pnpm and succeeds, try the same request in a fresh chat.</p>
+<a class="link" href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md">Setup and controls ↗</a>
+<a class="link" href="#offline">Try offline without Claude →</a>
+</div>
+</section>
+<section class="faq" id="questions">
+<h2>Common questions</h2>
+<details><summary>Do I need to repeat a preference?</summary><p>A clear ongoing request can start a trial after one matching result. Some ordinary corrections need a second example.</p></details>
+<details><summary>What happens when Claude fixes a mistake?</summary><p>If npm test fails and pnpm test succeeds in a project that declares pnpm, SkillRefit can remind Claude to use pnpm next time.</p></details>
+<details><summary>Can lessons follow me across projects?</summary><p>Yes. You can join trusted projects to a shared local profile for workflows like Figma first. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#share-workflows-across-selected-projects">Set up a profile ↗</a></p></details>
+<details><summary>Does learning cost extra tokens?</summary><p>Reminders add context. Optional reflection uses up to three extra model turns per session. You approve inferred lessons before reuse. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md">See the controls ↗</a></p></details>
+<details><summary>What does SkillRefit store?</summary><p>SkillRefit can store lessons, skill text and up to seven days of prompts locally. Relevant reminders enter Claude’s context. Usage reporting sends a random ID, activity, version and diagnostic categories. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics">Reporting and opt-out ↗</a></p></details>
+<details><summary>How do I pause learning?</summary><p>Run <code>python3 ~/SkillRefit/skillrefit.py pause</code> from your project. Use <code>resume</code> to restart.</p></details>
+</section>
+<section id="feedback" class="feedback">
+<h2>Did the reminder help?</h2>
+<a class="link" href="https://github.com/haider1998/SkillRefit/issues/new?template=feedback.md">Share a fictional example on GitHub ↗</a>
+</section>
+<details id="offline"><summary>Run four examples offline</summary>
+<p>Use Git and Python 3.11+. On Windows, replace python3 with py -3.</p>
+<div class="terminal"><div class="bar">Terminal<button id="clipboard"><span aria-live="polite">Copy</span></button></div><pre><code>git clone https://github.com/haider1998/SkillRefit.git
+cd SkillRefit
+python3 bench/scenarios.py</code></pre></div>
+</details>
+<details id="examples"><summary>Explore four more workflows</summary><span id="how"></span>
 <div class="studio">
 <nav class="scenarios" aria-label="Compare scenarios">
 <a href="#demo-habits" aria-controls="demo-habits"><span>Habits<span>Meeting notes</span></span></a>
@@ -329,56 +397,7 @@
 <div class="controls interactive"><a href="examples.html">Read the examples ↗</a><button id="play">▶ Play all</button><button id="next" class="btn">Next example </button></div>
 </div>
 <p class="note">Sample replies illustrate the workflow. <a href="#offline">Run the hooks locally →</a></p>
-</section>
-<section class="library" id="skills">
-<small>Public skill examples</small>
-<h2>Existing skills. <em>Personalized over time.</em></h2>
-<p>Explore how everyday work with different public skills can generate reusable preferences.</p>
-<!-- sync:cards -->
-
-<div class="library-grid">
-<a href="skills.html#frontend-design"><code>frontend-design</code><span>Review a checkout screen</span></a>
-<a href="skills.html#internal-comms"><code>internal-comms</code><span>Turn meeting notes into actions</span></a>
-<a href="skills.html#xlsx"><code>xlsx</code><span>Prepare travel expenses for a spreadsheet</span></a>
-<a href="skills.html#pptx"><code>pptx</code><span>Plan a leadership slide deck</span></a>
-<a href="skills.html#pdf"><code>pdf</code><span>Extract a supplier invoice from a PDF</span></a>
-<a href="skills.html#webapp-testing"><code>webapp-testing</code><span>Hand off a browser regression</span></a>
-<a href="skills.html#doc-coauthoring"><code>doc-coauthoring</code><span>Review a manufacturing procedure</span></a>
-<a href="skills.html#skill-creator"><code>skill-creator</code><span>Compare two versions of a skill</span></a>
-</div>
-
-<!-- /sync:cards -->
-<p class="note"><a href="skills.html">Explore the prompt guide →</a> · <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md">Compare with native memory →</a></p>
-</section>
-<section class="row" id="start">
-<div><small>Installation</small><h2>Start in one project.</h2><p>Use a trusted project with Git, Python 3.11+ and Claude Code. Already cloned SkillRefit? Run just the last line.</p><p class="note"><a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics">Usage reporting is on by default. See how to turn it off.</a></p></div>
-<div class="terminal"><div class="bar">macOS / Linux<button class="copy-command" aria-live="polite">Copy</button></div><pre><code>git clone https://github.com/haider1998/SkillRefit.git ~/SkillRefit
-python3 ~/SkillRefit/skillrefit.py quickstart</code></pre><div class="bar">Windows PowerShell<button class="copy-command" aria-live="polite">Copy</button></div><pre><code>git clone https://github.com/haider1998/SkillRefit.git "$HOME/SkillRefit"
-py -3 "$HOME/SkillRefit/skillrefit.py" quickstart</code></pre></div>
-</section>
-<section id="offline" class="row">
-<div><small>Quickstart</small><h2>Try it locally.</h2><p>Try four examples with Python 3.11+ and Git. On Windows, use py -3 instead of python3. No Claude account needed.</p></div>
-<div class="terminal"><div class="bar">Terminal<button id="clipboard"><span aria-live="polite">Copy</span></button></div><pre><code>git clone https://github.com/haider1998/SkillRefit.git
-cd SkillRefit
-python3 bench/scenarios.py</code></pre></div>
-<p class="note">Ready to use Claude Code? <a href="examples.html">Set up these examples →</a> · <a href="short-summaries.html">Short summaries →</a></p>
-</section>
-<section id="feedback" class="faq">
-<small>Feedback</small><h2>Did the reminder help?</h2>
-<p>Tell us when a reminder was missing, came at the wrong time or saved you a correction. A fictional example and what you expected help us reproduce it.</p>
-<details><summary>Check whether SkillRefit is running</summary><p>From your project, run <code>python3 /path/to/skillrefit.py diagnose</code> using your checkout. Check whether the project is enabled or paused. Run it again after a prompt and compare the event count. You can review and copy the summary into your report.</p></details>
-<p class="note"><a href="https://github.com/haider1998/SkillRefit/issues/new?template=feedback.md">Write a public GitHub issue ↗</a> · Keep real prompts, paths and project details private.</p>
-</section>
-<section class="faq"><small>Before you install</small><h2>Common questions</h2>
-<details><summary>Will a new Claude Code chat remember what worked?</summary><p>With <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#load-automatically-in-one-project">a project-local installation</a>, launch Claude normally. Relevant lessons can follow you into a new chat without loading the old conversation. You can also opt in to verified project-relative path reminders.</p></details>
-<details><summary>Does SkillRefit learn from my choices?</summary><p>It can learn a preferred output format when Claude offers a supported choice and the reply matches. For example, choose JSON for shipment receipts in two sessions and the next receipt can get a JSON reminder. You can still request CSV.</p></details>
-<details><summary>Do I need a separate learning session?</summary><p>Just work normally. A clear ongoing preference can start a trial after one matching result. Some ordinary requests need a second naturally occurring example for broader use. Adaptive mode recognizes some paraphrases, including “meeting minutes” and “meeting recap”.</p></details>
-<details><summary>Can a skill learn from a fix Claude made on its own?</summary><p>Yes. For example, when Claude switches from a failed test command to the project’s declared package manager and succeeds, SkillRefit can automatically reuse that convention in a later session. Optional reflection can propose broader lessons from recoveries for approval. A failure alone does not establish a lasting fix. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#learning-across-chats">See how it works ↗</a></p></details>
-<details><summary>What can it learn?</summary><p>The alpha automatically recognizes supported conventions, formats, code identifiers and verified tool recoveries. Optional reflection can propose short preferences, rules, fixes, pitfalls, recipes and facts from any domain for approval. Arbitrary workflow capture and recall are not guaranteed, and installed skills remain unchanged.</p></details>
-<details><summary>Does SkillRefit change Claude or my installed skills?</summary><p>SkillRefit adds short reminders to Claude Code’s context. The underlying model and skill files stay unchanged. Claude can still ignore a reminder. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md">Read the alpha test results ↗</a></p></details>
-<details><summary>What stays on my machine?</summary><p>The learning engine processes hook events locally. It stores decisions, counters and opaque identifiers outside the repository. Adaptive mode also saves readable labels and code names locally. Optional path memory can save and suggest verified project-relative filenames. By default, analytics sends a random installation ID, activity, plugin version and diagnostic categories. Run <code>python3 skillrefit.py analytics off</code> before setup or at any time to stop reporting across projects. Reports exclude prompts and project data. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics">See what gets sent ↗</a> Reminders enter Claude’s normal model context and can add tokens. Lessons add readable instructions, scrubbed commands, recent prompts for up to seven days and copies of installed skill text, all stored locally.</p></details>
-<details><summary>How do I turn it off?</summary><p>From your project, run the SkillRefit launcher with <code>pause</code> to suspend learning and reminders. Use <code>status</code> to review decisions or <code>undo brief</code> to suspend just the short-summary preference.</p></details>
-</section>
+</details>
 <dialog id="film" aria-labelledby="filmTitle">
 <div class="bar"><h2 id="filmTitle">Same skill, new project</h2><button class="close" aria-label="Close video">×</button></div>
 <video controls playsinline preload="none" width="1080" height="1920" aria-label="Figma and proxy examples with on-screen text and instrumental music" aria-describedby="filmStory"></video>
@@ -397,12 +416,12 @@ python3 bench/scenarios.py</code></pre></div>
 <label><input type=checkbox id=paths> Remember verified file paths</label><p id="pathNotice" hidden>Enabling path memory updates project settings. Relative filenames may reach Claude.</p>
 <label><input type=checkbox id=auto> Load every time I run Claude here (requires python3)</label>
 <pre tabindex=0 id=commands></pre><div class="bar copy-row"><button class="btn" id="copy">Copy commands</button><span role=status id=statusText></span></div><p style="margin-top:15px" id=nextSession></p>
-<details class="first-task"><summary>Try a meeting recap</summary>
-<p id="firstTask">Try a meeting recap.</p>
+<details class="first-task"><summary>Try a UI convention</summary>
+<p id="firstTask">Try a UI convention.</p>
 <button class="link" id="copyPrompt">Copy sample prompt</button><span id="promptStatus" role="status"></span>
 </details>
 </dialog>
 </main>
 <div class="phone-actions interactive"><a class="btn secondary" href="#demo">Try the demo</a><a class="btn install" href="#start" aria-haspopup="dialog">Install SkillRefit ⌄</a></div>
-<footer class="wrap"><a href="#top" class="brand"><img src="logo.svg" alt="" width="26" height="26">SkillRefit</a><a href="skills.html">Skill examples</a><a href="#feedback">Feedback</a><a href="https://github.com/haider1998/SkillRefit/blob/main/CONTRIBUTING.md">Contribute ↗</a><a href="https://github.com/haider1998/SkillRefit/blob/main/LICENSE">Apache 2.0 ↗</a></footer>
+<footer class="wrap"><a href="#top" class="brand"><img src="logo.svg" alt="" width="26" height="26">SkillRefit</a><a href="skills.html">Skill examples</a><a href="#feedback">Feedback</a><a href="#examples">Workflows</a><a href="short-summaries.html">Short summaries</a><a href="https://github.com/haider1998/SkillRefit/blob/main/CONTRIBUTING.md">Contribute ↗</a><a href="https://github.com/haider1998/SkillRefit/blob/main/LICENSE">Apache 2.0 ↗</a></footer>
 </body></html>

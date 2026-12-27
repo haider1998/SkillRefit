@@ -11,9 +11,9 @@ from catalog import RAW, REPO, ROOT, SITE, URL, VERSION, recipes
 
 ROWS = list(recipes())
 TITLE = "Claude Code skill examples and prompts for SkillRefit"
-INTRO = "SkillRefit automatically learns reusable preferences from everyday work with your existing AI skills. These examples demonstrate output conventions across different domains."
-HOW = ("Quickstart enables automatic learning. Matching replies across two chats can reveal a preference. "
-       "A clear ongoing request like “From now on” can start a trial after one matching reply.")
+INTRO = "Try eight Claude Code skills with sample prompts, follow-up requests and one-off exceptions."
+HOW = ("Two matching replies can establish a preference. "
+       "“From now on” can start a trial after one matching reply.")
 LIMIT = "The offline test checks reminders using sample replies. Claude chooses the final format."
 PAGE = URL + "skills.html"
 
@@ -28,17 +28,17 @@ def demo_cards():
     """Keep the exact replay prompts and hook output readable without JavaScript."""
     data = json.loads((SITE / "demo.json").read_text(encoding="utf-8"))
     stories = {
-        "figma": ("On checkout, you said “From now on, start in Figma before coding.” Both projects share a workflow profile.",
+        "figma": ("You asked for Figma first on checkout. Both projects share a profile.",
                   "Start in Figma if available and permitted.", "You asked to skip Figma.", "The skill changed."),
-        "proxy": ("A direct request failed. The same request worked through a proxy. Both projects share a workflow profile.",
+        "proxy": ("A direct request failed. A proxy retry worked. Both projects share a profile.",
                   "Check the approved proxy before connecting.", "Your request overrides the reminder. Network policy still applies.", "This service is internal."),
-        "design": ("During a UI task, you refine the component convention. Claude uses BrandButton in the edit.",
-                   "Reuse the project’s BrandButton convention.", "Your explicit Button request takes priority.", "The active skill is different."),
-        "tests": ("Claude tries npm test, then successfully runs pnpm test, matching the project configuration.",
-                  "Reuse the verified package manager convention.", "Your explicit npm request takes priority.", "A release summary does not need a test runner."),
-        "checkout": ("Claude missed checkout.html, then edited ui/checkout.html. File memory was enabled.",
+        "design": ("You asked for BrandButton. Claude used it on the payment screen.",
+                   "Use BrandButton for checkout screens.", "Your explicit Button request takes priority.", "The active skill is different."),
+        "tests": ("npm test failed. pnpm test worked and matched package.json.",
+                  "Use pnpm for this project.", "Your explicit npm request takes priority.", "A release summary does not need a test runner."),
+        "checkout": ("Claude found and edited ui/checkout.html after a failed lookup. File memory was on.",
                      "Check ui/checkout.html first.", "You named a different folder.", "A different skill is active."),
-        "notes": ("You asked for three headings from now on. Claude used them in the first recap.",
+        "notes": ("You asked for three headings. Claude used them in the first recap.",
                   "Use Decisions, Next Steps and Owners.", "You asked for plain text.", "This is a different task."),
     }
     panels = []
@@ -95,7 +95,7 @@ def markdown():
 
 def html():
     data = json.dumps({"@context": "https://schema.org", "@type": "TechArticle", "headline": TITLE,
-                       "url": PAGE, "description": INTRO, "image": URL + "launch-green.png",
+                       "url": PAGE, "description": INTRO, "image": URL + "skillrefit-social.png",
                        "about": {"@type": "SoftwareApplication", "@id": URL + "#plugin", "name": "SkillRefit"},
                        "articleSection": [r["title"] for r in ROWS]}, ensure_ascii=False, indent=2)
     text = f"""<!doctype html>
@@ -110,10 +110,10 @@ def html():
 <meta property="og:type" content="article">
 <meta property="og:title" content="{TITLE}">
 <meta property="og:description" content="{INTRO}">
-<meta property="og:image" content="{URL}launch-green.png">
+<meta property="og:image" content="{URL}skillrefit-social.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=signal">
 <script src="guide.js" defer></script>
 <script type="application/ld+json">{data}</script>
 </head><body>
