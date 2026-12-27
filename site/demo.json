@@ -1,4 +1,72 @@
 {
+  "figma": [
+    {
+      "prompt": "Build a pricing page.",
+      "skill": "frontend-design",
+      "hint": "Design preference: start with Figma before coding, if available and permitted."
+    },
+    {
+      "prompt": "Build a pricing page without Figma.",
+      "skill": "frontend-design",
+      "hint": ""
+    },
+    {
+      "prompt": "Build a pricing page.",
+      "skill": "design",
+      "hint": ""
+    }
+  ],
+  "proxy": [
+    {
+      "prompt": "Call another external API.",
+      "skill": "Billing",
+      "hint": "A previous external request succeeded after a proxy retry. Check whether the approved proxy applies here before connecting. Follow current network policy."
+    },
+    {
+      "prompt": "Call an external API without a proxy.",
+      "skill": "Billing",
+      "hint": ""
+    },
+    {
+      "prompt": "Call an internal service.",
+      "skill": "Billing",
+      "hint": ""
+    }
+  ],
+  "design": [
+    {
+      "prompt": "Build the checkout confirmation screen.",
+      "skill": "frontend-design",
+      "hint": "Project code convention: prefer identifier \"BrandButton\" over \"Button\"."
+    },
+    {
+      "prompt": "Build the checkout confirmation screen using Button.",
+      "skill": "frontend-design",
+      "hint": ""
+    },
+    {
+      "prompt": "Build the checkout confirmation screen.",
+      "skill": "doc-coauthoring",
+      "hint": ""
+    }
+  ],
+  "tests": [
+    {
+      "prompt": "Run the tests",
+      "skill": "Project",
+      "hint": "The project's package manager is pnpm."
+    },
+    {
+      "prompt": "Run npm test",
+      "skill": "Project",
+      "hint": ""
+    },
+    {
+      "prompt": "Draft a release summary",
+      "skill": "Project",
+      "hint": ""
+    }
+  ],
   "checkout": [
     {
       "prompt": "Change Reserve to Continue in checkout.html.",

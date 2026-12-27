@@ -139,3 +139,26 @@ Require at least two distinct positive cases, one out-of-scope counterexample an
 - Target p95 below 50 ms per synchronous hook including process startup and below 250 ms total added blocking time per representative task. Restrict matchers, benchmark dense tool use and move optional work off the critical path. A timeout or database failure must never block the user's coding task.
 - Cap event input, row count, file size and work per event. When the size limit is reached, purge expired observations first and pause new capture before risking active rules. Migrate with a backup and rollback. Corrupt or incompatible data produces no advice.
 - Default model replay budget is zero. The separate benchmark runner estimates a run before launch, enforces run and token limits, and stops when spend cannot be bounded. Publish actual usage, failures and cached token effects separately from local engine cost.
+
+## 7. Lessons layer (shipped in 0.5 alpha)
+
+Sections 1 to 6 describe the pattern engine, which stores only typed facts. Lessons deliberately relax that rule so that any instruction in any domain can be kept. The safeguards move from "no free text" to provenance and review.
+
+```text
+capture                      store                         deliver
+user phrase ─────────▶  lessons.db (outside skills) ──▶ session start: standing, tool and index
+end-of-turn reflection ─▶  active / pending / held      prompt and skill match
+failed→worked command ─▶  / retired                     after a failed tool
+                               ▲
+installed skills ── read only ─┘ content hash, previous text, stale flag
+```
+
+| Decision | Reason |
+|---|---|
+| Lessons never live in skill files | Updates replace skill files. A separate overlay needs no merge. |
+| Compare content, not version strings | Skills can change without a new version. |
+| The host model words lessons and judges staleness | Keyword code cannot do either across domains. |
+| Agent-inferred lessons are pending | Tool output can carry planted instructions. |
+| One item per lesson with its own ID | Updates stay local and reversible, with no rewriting of a whole playbook. |
+
+Limits: recall by keyword is weak on paraphrases, the session index is capped at about 3,000 characters, and approval relies on Claude asking and on the Bash permission prompt.

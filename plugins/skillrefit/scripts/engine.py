@@ -118,6 +118,9 @@ def prompt(store, session, sid, event):
         # An explicit manifest is independent project evidence for this fact.
         session["verified"][pm] = sid
     facts = []
+    if store.get("profile") and store.get("adaptive") and store.get("mode") == "auto":
+        import workflows
+        workflows.prepare(store, session, text, facts)
     if store.get("adaptive"):
         import adaptive
         if adaptive.prepare(session, text):
@@ -145,6 +148,9 @@ def recall(store, session, facts, route):
     if store.get("mode") == "observe" or not store.get("adaptive"):
         return
     import adaptive
+    if route and session.get("workflow"):
+        import workflows
+        workflows.recall(store, session, facts, route)
     pair = adaptive.match(store, session, route)
     if pair and pair[1] and deliver(store, session, pair[0], pair[1], facts, scoped=pair[2]):
         session["pattern_sent"] = pair[0]
@@ -348,6 +354,9 @@ def process(store, event):
         if kind == "PostToolUse" and store.get("adaptive") and event.get("tool_name") == "AskUserQuestion":
             import adaptive
             adaptive.observe_choice(session, event)
+        if "workflow" in session and session.get("turn"):
+            import workflows
+            workflows.observe(store, session, event)
         tool(store, session, sid, event)
         if (kind == "PostToolUse" and event.get("tool_name") == "Skill" and session.get("turn")
                 and not event.get("is_interrupt") and session.get("observed_routes")):
@@ -370,6 +379,9 @@ def process(store, event):
         if store.get("adaptive"):
             import adaptive
             adaptive.record(store, session, sid, event.get("last_assistant_message"))
+        if "workflow" in session:
+            import workflows
+            workflows.finish(store, session, sid, event.get("last_assistant_message"))
         finish(store, session, sid)
     else:
         return

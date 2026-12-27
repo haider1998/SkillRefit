@@ -8,7 +8,7 @@
       "name": "skillrefit",
       "source": "./plugins/skillrefit",
       "description": "Local, reversible project preferences for Claude Code.",
-      "version": "0.4.0-alpha.2"
+      "version": "0.5.0-alpha.1"
     }
   ],
   "metadata": {

@@ -23,5 +23,7 @@ jobs:
       - run: python tools/publish_docs.py --check
       - run: python bench/continuity.py
       - run: python bench/skill_guides.py
+      - run: python bench/workflow_transfer.py
       - run: python bench/scenarios.py
       - run: python bench/latency.py
+      - run: python bench/lessons_recall.py

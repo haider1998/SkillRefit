@@ -45,10 +45,10 @@ python3 bench/popular.py
 
 The default uses a loopback responder and a dummy key. Each skill gets two isolated projects with separate home directories, plugin stores and auto memory. The native arm uses Claude Code alone with the public skill. The other adds SkillRefit with adaptive learning, path memory and index deduplication enabled. Each task launches a new process with conversation persistence disabled. The order alternates within pairs.
 
-- **Team update** · Teach three Markdown headings once. Ask for meeting minutes and a meeting recap with different people, colors and dates. Then request one plain-text line.
+- **Team update** · Use three preferred Markdown headings in an initial recap. Ask for meeting minutes and a meeting recap with different people, colors and dates. Then request one plain-text line.
 - **Checkout** · Start with a failed read in the wrong directory and a successful edit in `ui/checkout.html`. Change the button label twice in separate sessions, then explicitly target `archive/checkout.html`. Reset the label in place before each task. This tests locating a file, not visual design.
 
-After teaching, the scripted run puts identical links and notes into native memory on both sides. It verifies a native index marker and the loaded skill body. On follow-ups it checks the messages after skill activation and again after a forced read of the linked note. Both sides receive the same tool decisions. The responder cannot choose to skip a lookup, infer a preference or avoid a mistake. Its usage numbers are discarded.
+After the initial learning session, the scripted run puts identical links and notes into native memory on both sides. It verifies a native index marker and the loaded skill body. On follow-ups it checks the messages after skill activation and again after a forced read of the linked note. Both sides receive the same tool decisions. The responder cannot choose to skip a lookup, infer a preference or avoid a mistake. Its usage numbers are discarded.
 
 ### Paid outcome pilot
 
@@ -125,3 +125,7 @@ The [latency script](../bench/latency.py) launched four fresh processes per synt
 The local suite passed 40 tests, both offline demos and plugin and marketplace validation. All six jobs in the [CI matrix](https://github.com/haider1998/SkillRefit/actions/runs/51876359410) passed on Python 3.11 and 3.14 on Ubuntu, macOS and Windows. It runs Python and synthetic hooks without a Claude installation. Real CLI integration, including a portable copy with an absolute Python path, was exercised on macOS only. Tests for switching models and changing plugin versions use synthetic events and operator scores. Real longitudinal behavior after upgrades remains open.
 
 [Reproduce the checks](../CONTRIBUTING.md)
+
+## Lessons layer, 0.5.0-alpha.1
+
+Linux, Claude Code 2.1.286, scripted model. A real plugin install and update kept a skill's lesson, asked for a recheck and showed the changed line. Session start took about 55 ms with 300 small skills and a warm cache. These runs show the mechanism works. They say nothing about live model quality or savings.

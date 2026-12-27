@@ -21,6 +21,9 @@ def parse():
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="action", required=True)
     sub.add_parser("diagnose", help="print a local, text-free summary for a bug report")
+    profile = sub.add_parser("profile", help="manage local workflow sharing across selected projects")
+    profile.add_argument("operation", choices=("join", "leave", "list", "approve", "forget", "share", "restrict"))
+    profile.add_argument("value", nargs="?")
     analytics = sub.add_parser("analytics", help="installation and daily activity reporting across projects (on by default)")
     analytics.add_argument("setting", choices=["on", "off", "status"])
     analytics.add_argument("endpoint", nargs="?", help="optional custom HTTPS collector for on")
@@ -86,7 +89,7 @@ def report(s, only=None):
                 "SELECT reason,ts FROM history WHERE name=? ORDER BY id DESC LIMIT 10", (name,))]
         items.append(item)
     repairs = {r[0]: r[1] for r in s.sql("SELECT kind,count(*) FROM recovery GROUP BY kind")}
-    return dict(adaptive=bool(s.get("adaptive")), remember_paths=bool(s.get("remember_paths")),
+    return dict(profile=s.get("profile") or None, adaptive=bool(s.get("adaptive")), remember_paths=bool(s.get("remember_paths")),
                 native_index=bool(s.get("native_index")),
                 enabled=bool(s.get("mode")), paused=bool(s.get("paused")), mode=s.get("mode"),
                 ui_example=bool(s.get("example")), learn_brief=bool(s.get("brief_check")), rules=items, possible_repairs=repairs)
@@ -165,6 +168,9 @@ def control(a):
     with s.db:
         if hasattr(a, "rule") and a.rule not in FACTS and not s.rule(a.rule):
             raise ValueError("Unknown preference. Check status for IDs.")
+        if action == "profile":
+            from workflows import manage
+            return manage(s, a.operation, a.value)
         if action == "diagnose":
             from reporting import version
             return {"version": version(), "enabled": bool(s.get("mode")), "paused": bool(s.get("paused")),

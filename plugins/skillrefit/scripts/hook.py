@@ -16,9 +16,12 @@ def main():
     if (not event.get("session_id") or not event.get("cwd")
             or (event.get("agent_id") and not failure) or os.environ.get("SKILLREFIT_OFF") == "1"):
         return
-    if not failure and event.get("tool_name") == "Bash" and event.get("tool_input", {}).get("command") not in (
-            "npm test", "pnpm test", "python3 -m unittest", "pytest"):
-        return
+    curl = False
+    if not failure and event.get("tool_name") == "Bash":
+        command = event.get("tool_input", {}).get("command", "")
+        curl = command.startswith("curl -")
+        if not curl and command not in ("npm test", "pnpm test", "python3 -m unittest", "pytest"):
+            return
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from store import locate, Store
@@ -34,6 +37,8 @@ def main():
         from engine import process
         store = Store(*target)
         with closing(store.db), store.db:
+            if (curl or event.get("tool_name", "").startswith("mcp__")) and not store.get("profile"):
+                return
             result = process(store, event)
             active = (event.get("hook_event_name") == "UserPromptSubmit" and not event.get("is_meta")
                       and event.get("origin") not in ("scheduled", "agent", "task", "system")

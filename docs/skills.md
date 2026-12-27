@@ -1,6 +1,6 @@
 # Claude Code skill examples and prompts for SkillRefit
 
-SkillRefit learns your preferred headings, CSV columns and JSON keys as you work.
+SkillRefit automatically learns reusable preferences from everyday work with your existing AI skills. These examples demonstrate output conventions across different domains.
 
 [Setup and privacy](usage.md) · [Browser guide](https://haider1998.github.io/SkillRefit/skills.html) · [Offline replay](../bench/skill_guides.py)
 

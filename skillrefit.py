@@ -23,6 +23,10 @@ def bind_python(target):
 
 
 def main(args):
+    if args[:1] == ["lesson"] or args[:1] == ["remember"]:
+        action = ["add"] if args[0] == "remember" else []
+        return subprocess.call([sys.executable, "-I", "-S", PLUGIN / "scripts/lessons.py",
+                                *action, *args[1:]])
     control = [sys.executable, "-I", "-S", PLUGIN / "scripts/control.py"]
     quickstart = args[:1] == ["quickstart"]
     if not quickstart and args[:1] != ["start"]:

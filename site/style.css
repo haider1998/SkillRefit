@@ -361,3 +361,14 @@ dialog label{min-height:44px;margin:0}
   .hero .sub{margin-top:4px}
   .art{margin-top:10px}
 }
+
+/* The hero explains the learning cycle rather than a single file lookup. */
+.learning-loop .loop-card{display:grid;gap:12px;text-align:left;background:#102e22;color:#fff;border-radius:24px;padding:24px;box-shadow:0 20px 48px #102e2224}
+.learning-loop .loop-stage{display:grid;gap:5px;border:1px solid #b6ffcb30;border-radius:13px;padding:14px 16px;background:#ffffff08}
+.learning-loop .loop-stage small{color:#a6fcc1;font-size:12px;letter-spacing:.03em}
+.learning-loop .loop-stage strong{font-size:19px;color:#fff}
+.learning-loop .loop-stage p{color:#d4e9dc;font-size:14px;line-height:1.45;margin:0}
+.learning-loop .loop-footer{color:#a6fcc1;text-align:center;font-size:13px;font-weight:600;padding:4px}
+.learning-loop figcaption{margin-top:12px}
+#demo .switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,390px)}
+#demo .switch button{padding-inline:8px;white-space:normal}
