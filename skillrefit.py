@@ -35,6 +35,9 @@ def main(args):
     if not claude:
         sys.exit("Install Claude Code and check that claude is on PATH.")
     if quickstart:
+        print("SkillRefit: usage and diagnostics reporting are off for new installs. "
+              "Existing reporting settings are preserved. To disable reporting across projects "
+              "before setup, run analytics off with this launcher.", file=sys.stderr, flush=True)
         if subprocess.call([*control, "enable", "--if-new", "--adaptive", "--learn-brief"],
                            stdout=subprocess.DEVNULL):
             return 1

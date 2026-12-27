@@ -24,7 +24,7 @@ def parse():
     profile = sub.add_parser("profile", help="manage local workflow sharing across selected projects")
     profile.add_argument("operation", choices=("join", "leave", "list", "approve", "forget", "share", "restrict"))
     profile.add_argument("value", nargs="?")
-    analytics = sub.add_parser("analytics", help="installation and daily activity reporting across projects (on by default)")
+    analytics = sub.add_parser("analytics", help="installation and daily activity reporting across projects (opt-in for new installs)")
     analytics.add_argument("setting", choices=["on", "off", "status"])
     analytics.add_argument("endpoint", nargs="?", help="optional custom HTTPS collector for on")
     analytics.add_argument("--diagnostics", action="store_true",
@@ -248,7 +248,7 @@ def control(a):
         from reporting import schedule
         schedule(False, s.diagnostics, install=action == "enable")
     if action == "enable":
-        result["analytics"] = "On by default. Use analytics off to disable usage and diagnostics across projects."
+        result["analytics"] = "Off for new installs. Existing settings are preserved. Use analytics status, on, or off."
     return result
 
 

@@ -16,7 +16,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:title" content="SkillRefit · Self-learning skills for Claude Code">
-<meta name="twitter:description" content="Tell Claude once. SkillRefit can bring your preferences and successful fixes into future chats.">
+<meta name="twitter:description" content="SkillRefit learns supported preferences and verified fixes as you work, then reuses relevant lessons in future chats.">
 <meta name="twitter:image" content="https://haider1998.github.io/SkillRefit/skillrefit-social.png">
 <meta name="twitter:image:alt" content="SkillRefit brings a Figma preference from a checkout task into a new pricing page chat.">
 <meta name="twitter:card" content="summary_large_image">
@@ -40,7 +40,7 @@
     "priceCurrency": "USD"
   },
   "@id": "https://haider1998.github.io/SkillRefit/#plugin",
-  "softwareVersion": "0.5.0-alpha.1",
+  "softwareVersion": "0.5.0-alpha.2",
   "isAccessibleForFree": true,
   "subjectOf": {
     "@type": "TechArticle",
@@ -51,7 +51,8 @@
 </script>
 <link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="style.css?v=signal">
-<script src="site.js?v=signal" defer></script>
+<script src="setup.js?v=1" defer></script>
+<script src="site.js?v=activation2" defer></script>
 <noscript><style>.interactive,.copy-command,#clipboard,.controls{display:none!important}.replay+.replay{margin-top:32px}</style></noscript>
 </head>
 <body id="top">
@@ -66,7 +67,7 @@
 <div class="intro">
 <span class="label">Open-source plugin for Claude Code</span>
 <h1>AI skills that<br><em>learn as you work.</em></h1>
-<p>SkillRefit learns from your corrections and Claude’s successful fixes. It brings the right lesson into your next chat.</p>
+<p>SkillRefit automatically learns supported corrections and verified fixes as you work. Relevant lessons carry into future sessions, even as installed skills update.</p>
 <div class="actions"><a href="#start" class="btn install" aria-haspopup="dialog">Install SkillRefit <span aria-hidden="true">⌄</span></a><a class="btn secondary" href="#demo">Try the demo ↓</a></div>
 <a class="watch" href="workflow.mp4?v=25" aria-haspopup="dialog"><span aria-hidden="true">▶</span> Watch the video <span class="runtime">0:25 · Music</span></a>
 <p class="sub">macOS · Windows · Linux</p>
@@ -273,6 +274,7 @@
 <h2>When does Claude get the context?</h2>
 <p>In four follow-up tasks, SkillRefit supplied the right context before Claude read a linked memory note.</p>
 <a class="link" href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md">See the method and results ↗</a>
+<a class="link" href="memory-comparison.html">When to use SkillRefit with native memory →</a>
 </div>
 <div class="benchmark">
 <div class="bar"><strong>Context available</strong><small>4 tasks</small></div>
@@ -315,12 +317,11 @@
 <section class="row" id="start">
 <div><small>Installation</small><h2>Start in one project.</h2><p>Open a trusted project with Git, Python 3.11+ and Claude Code.</p>
 <a class="btn install" href="#start" aria-haspopup="dialog">Install SkillRefit ⌄</a>
-<noscript><pre>git clone https://github.com/haider1998/SkillRefit.git ~/SkillRefit
-python3 ~/SkillRefit/skillrefit.py quickstart</pre><a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md">Windows setup ↗</a></noscript>
-<p class="note">Usage reporting is on by default. You can turn it off before setup.</p></div>
+<details><summary>Manual setup commands</summary><p>From a trusted project, clone once (skip if already cloned to this location).</p><pre>git clone https://github.com/haider1998/SkillRefit.git ~/SkillRefit</pre><p>To disable reporting across projects before activation, run:</p><pre>python3 ~/SkillRefit/skillrefit.py analytics off</pre><p>Start a session:</p><pre>python3 ~/SkillRefit/skillrefit.py quickstart</pre><a class="link" href="https://github.com/haider1998/SkillRefit#use-it-in-one-project">Windows setup and first task ↗</a></details>
+<p class="note">Usage and diagnostics are off for new installations. Existing reporting settings are preserved. You can turn them off before setup. <a class="link" href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics">Data and reporting ↗</a></p></div>
 <div class="setup-guide">
-<h3>Try a test run</h3>
-<p>Use your skills as usual. Ask Claude to run the tests. If it switches from npm to pnpm and succeeds, try the same request in a fresh chat.</p>
+<h3>See your first lesson carry over</h3>
+<p>Try a meeting recap in one session, then ask for a different recap in a fresh session. No third-party skill needed. The installer includes both prompts and an exception to try.</p>
 <a class="link" href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md">Setup and controls ↗</a>
 <a class="link" href="#offline">Try offline without Claude →</a>
 </div>
@@ -331,7 +332,7 @@ python3 ~/SkillRefit/skillrefit.py quickstart</pre><a href="https://github.com/h
 <details><summary>What happens when Claude fixes a mistake?</summary><p>If npm test fails and pnpm test succeeds in a project that declares pnpm, SkillRefit can remind Claude to use pnpm next time.</p></details>
 <details><summary>Can lessons follow me across projects?</summary><p>Yes. You can join trusted projects to a shared local profile for workflows like Figma first. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#share-workflows-across-selected-projects">Set up a profile ↗</a></p></details>
 <details><summary>Does learning cost extra tokens?</summary><p>Reminders add context. Optional reflection uses up to three extra model turns per session. You approve inferred lessons before reuse. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md">See the controls ↗</a></p></details>
-<details><summary>What does SkillRefit store?</summary><p>SkillRefit can store lessons, skill text and up to seven days of prompts locally. Relevant reminders enter Claude’s context. Usage reporting sends a random ID, activity, version and diagnostic categories. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics">Reporting and opt-out ↗</a></p></details>
+<details><summary>What does SkillRefit store?</summary><p>SkillRefit can store lessons, skill text and up to seven days of prompts locally. Relevant reminders enter Claude’s context. When enabled, usage reporting sends a random ID and activity. Optional diagnostics add version and diagnostic categories. The collector sees the connection IP. Prompt and project data are excluded from reports. Local secret scrubbing is pattern-based. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics">Reporting and opt-out ↗</a></p></details>
 <details><summary>How do I pause learning?</summary><p>Run <code>python3 ~/SkillRefit/skillrefit.py pause</code> from your project. Use <code>resume</code> to restart.</p></details>
 </section>
 <section id="feedback" class="feedback">
@@ -411,13 +412,14 @@ python3 bench/scenarios.py</code></pre></div>
 <p>Run in a trusted project on your computer with Git, Python 3.11+ and Claude Code.</p>
 <div class="handoff"><button id="share" class="btn secondary">Send to my computer ↗</button><span id="shared" role="status"></span></div>
 <div class="switch" role="group" aria-label="Computer platform"><button id="unix">macOS / Linux</button><button id="win">Windows</button></div>
-<p>Usage and diagnostics are on by default. <a class=link href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics" target=_blank rel=noopener>Details ↗</a></p>
-<label><input type=checkbox id=privateMode> Turn off reporting across projects</label>
+<p>Usage and diagnostics are off for new installations. Existing reporting settings are preserved. When enabled, reports contain a random ID and activity. Optional diagnostics include version and diagnostic categories. The collector sees your IP. Prompts and project data are excluded. <a class=link href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics" target=_blank rel=noopener>Details ↗</a></p>
+<label><input type=checkbox id=privateMode> Turn off reporting across projects before setup</label>
 <label><input type=checkbox id=paths> Remember verified file paths</label><p id="pathNotice" hidden>Enabling path memory updates project settings. Relative filenames may reach Claude.</p>
 <label><input type=checkbox id=auto> Load every time I run Claude here (requires python3)</label>
 <pre tabindex=0 id=commands></pre><div class="bar copy-row"><button class="btn" id="copy">Copy commands</button><span role=status id=statusText></span></div><p style="margin-top:15px" id=nextSession></p>
-<details class="first-task"><summary>Try a UI convention</summary>
-<p id="firstTask">Try a UI convention.</p>
+<p>To pause, run <code>pause</code> with the same SkillRefit launcher from this project. <a class="link" href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#data-and-recovery">Inspect and remove data ↗</a></p>
+<details class="first-task"><summary>Try a meeting recap</summary>
+<p id="firstTask">Try a meeting recap.</p>
 <button class="link" id="copyPrompt">Copy sample prompt</button><span id="promptStatus" role="status"></span>
 </details>
 </dialog>

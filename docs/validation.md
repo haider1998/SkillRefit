@@ -82,7 +82,33 @@ Publish a versioned UTF-8 results file with one row per run and a concise Markdo
 |---|---|
 | Capture, approval, scope, retirement, pause | `tests/test_lessons.py` |
 | Survival, recheck and rescue across skill updates | `tests/test_skill_updates.py` |
-| Recall and false alarms | `bench/lessons_recall.py`, 14 authored lessons. Cue reuse 14/14, paraphrase 2/14, unrelated requests 0/10 |
+| Recall and false alarms | `bench/lessons_recall.py`, 14 authored lessons. Cue reuse 14/14, paraphrase 8/14 (formerly 2/14), unrelated requests 0/10. Authored development cases, not an independent holdout |
 | Real Claude Code hooks with a scripted model | `bench/lessons_smoke.py`, `bench/skill_update_smoke.py` |
+| Contextual recall, ambiguous near-misses and explicit format exception | `bench/recall_challenge.py --check`: 11 authored positive prompts and 11 controls. Development cases used to tune matching, not a blind holdout. |
+| Additional paraphrase probes | `bench/recall_followups.py --check`: 6/11 positives and 0/11 triggered controls after correcting two ambiguous negative cues. Remaining misses are published. |
+| Local marketplace install and upgrade, stale lesson review, retirement and removal | `bench/marketplace_offline.py`; no model calls |
 
 Not yet measured: whether a live model writes useful lessons, follows them, or judges a stale one correctly. Run 20 or more real tasks with SkillRefit on and off. Count repeated instructions, failed tool calls, lessons you would keep and extra tokens. Publish misses along with wins.
+
+### Seeded paid outcome comparison (0.5 alpha)
+
+`python3 bench/live_outcomes.py` prints a six-family, 30-pair plan without inference. The optional live runner compares native memory with native memory plus a pre-seeded SkillRefit lesson in separate disposable projects. Both arms receive identical linked native notes and Read access. The fixed scorer checks required formats and fixture facts, not general prose quality or nuanced correctness. It tests reuse, not whether a live model can discover or write a lesson automatically.
+
+With an authorized, funded dedicated Anthropic API key and a supported model, run:
+
+```sh
+python3 bench/live_outcomes.py --execute --model MODEL --budget-usd BUDGET --output results/live.jsonl
+python3 bench/live_outcomes.py --summarize results/live.jsonl
+```
+
+Replace MODEL and BUDGET explicitly. The CLI budget is per invocation and cannot guarantee a provider invoice cap. The runner stops on errors or missing cost, preserves partial results and refuses to overwrite existing output. The summary counts complete pairs and reports incomplete pairs and errors separately. Inference, real acquisition, independent pilots and live performance remain unmeasured.
+
+### Pre-push release checks
+
+Run from the repository root with Python 3.11+ and Node.js:
+
+```sh
+python3 tools/release_check.py --marketplace --latency
+```
+
+Add `--loopback` on a host that permits a local HTTP listener to verify actual Claude CLI hook delivery using a synthetic responder. Marketplace and loopback require Claude Code; neither requires a paid model key. Missing/failed selected checks cause a nonzero exit. Timing is reported rather than machine-dependently gated. The Pages workflow also gates deployment on Python tests, installer tests, contextual recall and website validation. This does not verify search indexing, production deployment or live-model outcomes.

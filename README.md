@@ -2,13 +2,13 @@
 
 # SkillRefit · Self-improving AI skills for Claude Code
 
-**Your AI skills get more useful as you work.** SkillRefit is a self-learning layer for the skills you already use. It automatically picks up your conventions, workflow preferences and successful recoveries from everyday work, then brings relevant lessons into future sessions. Reuse knowledge across trusted projects so your experience compounds over time. Your installed skills stay untouched.
+**Your AI skills get more useful as you work.** SkillRefit is a self-learning layer for the skills you already use. It automatically picks up supported corrections, workflow preferences and verified recoveries from everyday work, then brings relevant lessons into future sessions. Reuse knowledge across trusted projects so your experience compounds over time. Your installed skills stay untouched.
 
 [**Try the interactive demo ↗**](https://haider1998.github.io/SkillRefit/#demo)  ·  [Skill examples](docs/skills.md)  ·  [Installation](#use-it-in-one-project)  ·  [Benchmarks](docs/results.md)  ·  [Feedback](https://github.com/haider1998/SkillRefit/issues/new?template=feedback.md)  ·  [Privacy](docs/usage.md#data-and-recovery)
 
 <!-- sync:release -->
 
-**0.5.0-alpha.1** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · Optional end-of-turn reflection
+**0.5.0-alpha.2** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · Optional end-of-turn reflection
 
 <!-- /sync:release -->
 
@@ -26,15 +26,7 @@ Think about the knowledge developers accumulate during normal work: component co
 | A new session starts | Standing and tool lessons load, followed by an index of the rest. |
 | A lesson misleads twice | It is put on hold. |
 
-```sh
-claude plugin marketplace add "$PWD"
-claude plugin install skillrefit@skillrefit --scope user
-
-# Optional: inspect and manage lessons captured during work
-python3 skillrefit.py lesson list
-python3 skillrefit.py lesson approve ID --global
-python3 skillrefit.py lesson forget ID
-```
+[Start in one project](#use-it-in-one-project) to see learning in a fresh session.
 
 ## Your skills update. Your lessons stay.
 
@@ -68,7 +60,7 @@ A hand edit is recoverable only if SkillRefit saw the skill before you edited it
 - The end-of-turn reflection costs an extra model turn, at most three per session. Projects that opt into an isolated [workflow profile](docs/usage.md#share-workflows-across-selected-projects) use deterministic profile learning without global lesson hooks. It is skipped in scripted `claude -p` runs. `SKILLREFIT_REFLECT=off` disables it.
 - Lessons are stored locally. Your last ten prompts per session are kept, scrubbed and truncated, for up to seven days to check that a lesson quoted as yours is really yours.
 - Secret scrubbing and unsafe-text checks are pattern based, so review your lessons now and then.
-- Keyword recall misses most paraphrases (2 of 14 in `bench/lessons_recall.py`). The session index covers the gap while your lessons fit in about 3,000 characters.
+- Local cue matching can still miss paraphrases (8 of 14 in the authored `bench/lessons_recall.py` cases, up from 2 of 14). The session index covers the gap while your lessons fit in about 3,000 characters.
 - SkillRefit keeps a local copy of each installed skill's text to detect changes.
 - `pause` or `disable` in a project silences its lessons. `SKILLREFIT_OFF=1` silences everything.
 
@@ -123,19 +115,39 @@ The [prompt guide](docs/skills.md) pairs real Anthropic skills with sample tasks
 
 ## Use it in one project
 
-Start in the cloned SkillRefit folder with Python 3.11+ and the Claude Code CLI installed. Choose a project you trust.
+Use Git, Python 3.11+ and Claude Code on your computer. Open a disposable or trusted project in your terminal. No third-party skill is required for the first example.
 
-**Analytics is on by default.** SkillRefit reports activation, daily use and diagnostic categories to the project’s Cloudflare collector. To disable reporting across projects before setup, run `python3 skillrefit.py analytics off` from the clone. [What gets sent](docs/usage.md#analytics)
+**Before setup:** usage and diagnostics are off for new installations. Existing reporting settings are preserved. When enabled, reports include a random installation ID and activity. Optional diagnostics add version and diagnostic categories. The collector sees your connection IP. Prompts and project data are excluded from reports. Lessons, skill text and scrubbed recent prompt excerpts are stored locally. Relevant reminders enter Claude’s context. [Data controls and retention](docs/usage.md#analytics)
 
-### Start in one command
+### Start in one project
 
-From a trusted project, run the command below after cloning SkillRefit to your home directory. It starts Claude with automatic learning enabled for a new project. Repeat it to reuse existing settings.
+From the project you want to personalize, clone SkillRefit once (skip the clone if you already have it at this location).
+
+```sh
+git clone https://github.com/haider1998/SkillRefit.git ~/SkillRefit
+```
+
+For an existing installation or to explicitly turn off reporting across projects, run this before activation. New installations do not report unless you enable it.
+
+```sh
+python3 ~/SkillRefit/skillrefit.py analytics off
+```
+
+Start Claude with learning enabled.
 
 ```sh
 python3 ~/SkillRefit/skillrefit.py quickstart
 ```
 
-On Windows PowerShell, use `py -3 "$HOME/SkillRefit/skillrefit.py" quickstart`. To load SkillRefit whenever you run plain `claude`, use the local installation below.
+On Windows PowerShell, clone to `"$HOME/SkillRefit"` and replace each `python3 ~/SkillRefit/skillrefit.py` with `py -3 "$HOME/SkillRefit/skillrefit.py"`. Quickstart preserves existing project settings. Run it again in the same project to start a fresh session.
+
+### See the first useful lesson
+
+1. In Claude, ask: “From now on, for meeting recaps use headings Decisions, Next Steps and Owners. Draft a recap. We chose blue. Maya will order fabric by Friday.”
+2. After Claude replies using those headings, leave the session and start a fresh one using quickstart in the same project. Ask: “Draft meeting minutes. We chose Friday. Sam will book a room.” Look for the three headings without repeating the convention.
+3. Ask for a plain-text recap this time. Explicit exceptions should take priority. If Claude did not reuse the preference, report a fictional example via [feedback](https://github.com/haider1998/SkillRefit/issues/new?template=feedback.md).
+
+Inspect with `python3 ~/SkillRefit/skillrefit.py status` and `python3 ~/SkillRefit/skillrefit.py lesson list`. Use `pause` to suspend learning and recall in the project, or see [removal and retention](docs/usage.md#data-and-recovery). You can also reproduce the reminder and undo with `python3 ~/SkillRefit/bench/demo.py` without a Claude account. The offline demo uses sample replies, so it does not establish live-model success.
 
 ### Load automatically in this project
 
@@ -196,11 +208,11 @@ Replace `RULE` with an ID from `status`. For example, run `"$refit" why brief` o
 | Checkout path before lookup | 0/2 | 2/2 |
 | Reminders on exceptions | 0/2 | 0/2 |
 
-Five repeats gave the same counts. [See the timing, test design and raw results →](docs/results.md)
+Five repeats gave the same counts. [See the timing, test design and raw results →](docs/results.md) · [When to use SkillRefit with native memory](https://haider1998.github.io/SkillRefit/memory-comparison.html)
 
 ## How does learning stay under control?
 
-- **Local learning.** The original pattern engine uses Python and SQLite with no model calls; lesson reflection asks your Claude model for one extra turn. [Analytics](docs/usage.md#analytics) sends a random installation ID, activity, plugin version and diagnostic categories by default. Prompts and project data stay out of reports. Saved lessons do contain your instruction sentences and scrubbed commands, stored locally. Adaptive mode saves readable labels and code identifiers outside the project. Reminders enter normal Claude context and can add tokens.
+- **Local learning.** The original pattern engine uses Python and SQLite with no model calls; lesson reflection asks your Claude model for one extra turn. [Analytics](docs/usage.md#analytics) can send a random installation ID and activity when enabled, plus plugin version and diagnostic categories if separately enabled. Prompts and project data stay out of reports. Saved lessons do contain your instruction sentences and scrubbed commands, stored locally. Adaptive mode saves readable labels and code identifiers outside the project. Reminders enter normal Claude context and can add tokens.
 - **Scoped to your work.** The engine can automatically learn output formats and code identifier preferences from English prompts and matching results. The engine can miss paraphrases. Lessons can hold any short instruction. Neither part trains a model or rewrites a public skill.
 - **Reversible as tools change.** Conflicting evidence can suspend a rule. Supply paired scores to skip advice for a model that no longer benefits. [Compare four workflows](https://haider1998.github.io/SkillRefit/examples.html) or run `python3 bench/scenarios.py`.
 

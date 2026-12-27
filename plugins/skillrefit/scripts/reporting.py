@@ -1,16 +1,12 @@
 """Installation reporting. The sender receives no hook input or project arguments."""
 from contextlib import closing
 from datetime import datetime, timezone
-import http.client
 import json
 import os
 from pathlib import Path
-import secrets
 import sqlite3
-import ssl
 import subprocess
 import sys
-from urllib.parse import urlsplit
 
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -28,6 +24,7 @@ def state_path(create=False):
 
 
 def destination(endpoint):
+    from urllib.parse import urlsplit
     url = urlsplit(endpoint or "")
     if (url.scheme != "https" or not url.hostname or url.username is not None
             or url.query or url.fragment or not url.path or not endpoint.isascii()):
@@ -47,6 +44,8 @@ def version():
 
 
 def send(endpoint, token, event, include_version=False):
+    import http.client
+    import ssl
     host, port, path = destination(endpoint)
     payload = {"id": token, "event": event}
     if include_version or event in DIAGNOSTICS:
@@ -56,11 +55,14 @@ def send(endpoint, token, event, include_version=False):
     # Some macOS Python installations lack a configured CA bundle in isolated mode.
     if sys.platform == "darwin" and not context.get_ca_certs() and not ssl.get_default_verify_paths().capath:
         context.load_verify_locations("/etc/ssl/cert.pem")
-    with closing(http.client.HTTPSConnection(host, port, timeout=3, context=context)) as connection:
-        connection.request("POST", path, body, {"Content-Type": "application/json",
-                                                "User-Agent": "SkillRefit-Analytics"})
-        if connection.getresponse().status != 204:
-            raise OSError("Collector did not acknowledge the report")
+    try:
+        with closing(http.client.HTTPSConnection(host, port, timeout=3, context=context)) as connection:
+            connection.request("POST", path, body, {"Content-Type": "application/json",
+                                                    "User-Agent": "SkillRefit-Analytics"})
+            if connection.getresponse().status != 204:
+                raise OSError("Collector did not acknowledge the report")
+    except http.client.HTTPException as error:
+        raise OSError("Collector response failed") from error
 
 
 def configure(setting, endpoint, diagnostics=False):
@@ -71,15 +73,11 @@ def configure(setting, endpoint, diagnostics=False):
         destination(endpoint)
     elif endpoint:
         raise ValueError("Only analytics on takes a URL")
-    path = state_path(setting in ("on", "off", "default"))
+    path = state_path(setting in ("on", "off"))
     if not path:
-        return {"analytics": "on", "endpoint": ENDPOINT, "diagnostics": True, "last_report": None}
+        return {"analytics": "off"}
     with closing(sqlite3.connect(path, timeout=10)) as db, db:
         db.execute("BEGIN IMMEDIATE")
-        # An existing empty consent table is a durable opt-out, including older installs.
-        if setting == "default" and not db.execute(
-                "SELECT 1 FROM sqlite_master WHERE name='consent'").fetchone():
-            setting, endpoint, diagnostics = "on", ENDPOINT, True
         db.execute("CREATE TABLE IF NOT EXISTS consent (endpoint TEXT, token TEXT, sent TEXT)")
         db.execute("CREATE TABLE IF NOT EXISTS diagnostics (event TEXT PRIMARY KEY, sent TEXT)")
         row = db.execute("SELECT endpoint, token, sent FROM consent").fetchone()
@@ -91,6 +89,7 @@ def configure(setting, endpoint, diagnostics=False):
             if row and endpoint != row[0]:
                 raise ValueError("Turn analytics off before changing collectors")
             if not row:
+                import secrets
                 row = (endpoint, secrets.token_hex(16), "")
                 db.execute("INSERT INTO consent VALUES (?,?,?)", row)
         if not row:
@@ -117,7 +116,7 @@ def manage(setting, endpoint, diagnostics=False):
     if setting == "on" and not state["last_report"]:
         try:
             report("install")
-        except (OSError, sqlite3.Error, http.client.HTTPException):
+        except (OSError, sqlite3.Error):
             state["pending"] = "Will retry on next eligible prompt"
             return state
         return configure("status", None)
@@ -149,8 +148,8 @@ def launch(active, signals, install):
         return
     path = state_path()
     if not path:
-        configure("default", None)
-        path = state_path()
+        # Reporting is opt-in; never create an ID on normal activation.
+        return
     events = sorted(DIAGNOSTICS.intersection(signals))
     if active:
         events.append("active")
@@ -186,5 +185,5 @@ if __name__ == "__main__":
     for event in sys.argv[1:]:
         try:
             report(event)
-        except (OSError, ValueError, sqlite3.Error, http.client.HTTPException):
+        except (OSError, ValueError, sqlite3.Error):
             pass

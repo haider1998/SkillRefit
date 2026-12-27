@@ -1,5 +1,8 @@
 """Exercise the portable launcher and interpreter binding with paths containing spaces."""
 import json
+import io
+from contextlib import redirect_stderr
+from unittest.mock import patch
 import unittest
 from pathlib import Path
 import subprocess
@@ -9,7 +12,7 @@ from test_refit import RefitFixture, SCRIPTS
 
 ROOT = SCRIPTS.parents[2]
 sys.path.insert(0, str(ROOT))
-from skillrefit import bind_python
+from skillrefit import bind_python, main
 
 
 class Launcher(RefitFixture, unittest.TestCase):
@@ -22,6 +25,24 @@ class Launcher(RefitFixture, unittest.TestCase):
         self.cli("disable")
         result = self.run_script("control.py", "enable", "--if-new", "--adaptive", "--learn-brief")
         self.assertIn("Project disabled", result.stderr)
+
+    def test_quickstart_discloses_reporting_before_activation(self):
+        output = io.StringIO()
+        calls = []
+
+        def call(args, **kwargs):
+            calls.append(args)
+            self.assertIn("reporting are off for new installs", output.getvalue())
+            return 0
+
+        with redirect_stderr(output), patch("skillrefit.shutil.which", return_value="/fake/claude"), \
+                patch("skillrefit.subprocess.call", side_effect=call), \
+                patch("skillrefit.subprocess.run") as run:
+            run.return_value.returncode = 0
+            self.assertEqual(main(["quickstart"]), 0)
+        self.assertIn("analytics off", output.getvalue())
+        self.assertIn("--if-new", calls[0])
+        self.assertEqual(calls[-1][1], "--plugin-dir")
 
     def test_bound_hooks(self):
         folder = self.root / "temporary plugin"

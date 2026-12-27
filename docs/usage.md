@@ -13,7 +13,7 @@ Use Python 3.11+ with SQLite and the Claude Code CLI on PATH. The integration ta
 
 Use `python` instead of `py -3` if that starts Python 3.11+ on your computer. Keep Python, Claude and your files in the same OS environment. WSL and native Windows have separate settings and stores. Other systems need a compatible Claude CLI and Python runtime and are unverified.
 
-**Before enabling a project**, use `"$refit" analytics off` to disable default usage and diagnostic reporting across projects. [Reporting details](#analytics)
+**Before enabling a project**, use `"$refit" analytics off` to make sure usage and diagnostic reporting are disabled across projects. [Reporting details](#analytics)
 
 For the fastest start, run `python3 ~/SkillRefit/skillrefit.py quickstart` from a trusted project after cloning to your home directory. On Windows use `py -3 "$HOME/SkillRefit/skillrefit.py" quickstart`. This combines first-time activation with the per-session launcher. Existing settings are preserved.
 
@@ -200,7 +200,7 @@ To clear **all projects**, close active sessions and remove the dedicated data d
 
 ## Analytics
 
-Usage and diagnostics are **on by default**. The setting applies across projects sharing a SkillRefit data directory. Use the launcher from a trusted checkout. Existing settings, including a previous opt-out or a usage-only choice, are preserved.
+Usage and diagnostics are **off for new installations**. Previously configured reporting continues unchanged, including installations created under the old default. The setting applies across projects sharing a SkillRefit data directory. Use the launcher from a trusted checkout. Existing settings, including a previous opt-out or a usage-only choice, are preserved.
 
 ```sh
 python3 skillrefit.py analytics status
@@ -209,9 +209,9 @@ python3 skillrefit.py analytics on https://skillrefit-analytics.skillrefit-haide
 python3 skillrefit.py analytics off
 ```
 
-The first successful `enable` creates a random installation ID and schedules an `install` event. For an existing enabled project, the first eligible hook can initialize reporting. A marketplace download alone is invisible to SkillRefit. The first processed user prompt each UTC day in an enabled, unpaused project triggers an `active` event in a separate process. Failed reports can retry on a later prompt. The collector uses the day it receives the report. It counts an active ID even if the initial install report failed. The payload contains the ID and event, plus the plugin version for activity and diagnostic events when diagnostics are enabled. It excludes prompts, replies, session IDs, project names, paths and file contents. The network endpoint sees the connection IP.
+Explicitly running `analytics on` creates a random installation ID and attempts an `install` event. Normal project activation and hooks do not initialize reporting. A marketplace download alone is invisible to SkillRefit. The first processed user prompt each UTC day in an enabled, unpaused project triggers an `active` event in a separate process. Failed reports can retry on a later prompt. The collector uses the day it receives the report. It counts an active ID even if the initial install report failed. The payload contains the ID and event, plus the plugin version for activity and diagnostic events when diagnostics are enabled. It excludes prompts, replies, session IDs, project names, paths and file contents. The network endpoint sees the connection IP.
 
-Use `analytics on` without `--diagnostics` for usage-only reporting. Add `--diagnostics` to restore the default, which includes the plugin version and the following categories. Each category is reported at most once per UTC day per installation, even if it occurs in multiple projects.
+Use `analytics on` without `--diagnostics` for usage-only reporting. Add `--diagnostics` to enable optional diagnostics, which include the plugin version and the following categories. Each category is reported at most once per UTC day per installation, even if it occurs in multiple projects.
 
 | Category | What happened |
 | --- | --- |

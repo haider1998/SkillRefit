@@ -197,6 +197,7 @@ def build():
 
 ## Evidence and limitations
 
+- [When to use SkillRefit with native memory]({URL}memory-comparison.html) — practical alternatives and trade-offs.
 - [Test results and native memory comparison]({RAW}docs/results.md) — context delivery only. Live answer quality remains unmeasured.
 - [Offline replay]({REPO}/blob/main/bench/skill_guides.py) — real hooks with synthetic replies. No public skills or live models are run.
 - [Four interactive scenarios]({REPO}/blob/main/bench/scenarios.py)

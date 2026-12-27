@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code memory and SkillRefit | When to use both</title>
+<meta name="description" content="Compare Claude Code auto memory, project instructions and SkillRefit for recurring skill corrections. See measured context delivery, trade-offs and a reproducible test.">
+<link rel="canonical" href="https://haider1998.github.io/SkillRefit/memory-comparison.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="When should you use SkillRefit with Claude Code memory?">
+<meta property="og:description" content="Compare recurring conventions, skill updates, exceptions and published scripted results.">
+<meta property="og:url" content="https://haider1998.github.io/SkillRefit/memory-comparison.html">
+<meta property="og:image" content="https://haider1998.github.io/SkillRefit/skillrefit-social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css?v=signal">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"When should you use SkillRefit with Claude Code memory?","url":"https://haider1998.github.io/SkillRefit/memory-comparison.html","author":{"@type":"Organization","name":"SkillRefit contributors","url":"https://github.com/haider1998/SkillRefit"},"about":{"@type":"SoftwareApplication","name":"SkillRefit","url":"https://haider1998.github.io/SkillRefit/"}}
+</script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="./"><img src="logo.svg" alt="" width="34" height="34">SkillRefit</a><a class="btn github" href="./#start">Try SkillRefit ↗</a></div></header>
+<main class="guide wrap">
+<small>Practical guide · Alpha</small>
+<h1>When should you use SkillRefit with Claude Code memory?</h1>
+<p>Keep native memory enabled if it meets your needs. SkillRefit is an optional learning layer for recurring corrections, verified recoveries and skill-specific preferences that need to carry into fresh sessions.</p>
+<h2>Choose the simplest fit</h2>
+<p><strong>Project instructions.</strong> Use CLAUDE.md for a known, stable convention you want available in the project.</p>
+<p><strong>Native auto memory.</strong> Use Claude Code's own memory when it already recalls the context you need. If reusing it solves the recurring problem, you may need nothing else.</p>
+<p><strong>SkillRefit.</strong> Try it when conventions repeatedly need correction, successful retries need to carry forward or local lessons should survive upgrades of installed skills. Supported patterns can be learned automatically. Inferred lessons require approval. Existing skills remain untouched.</p>
+<h2>What the published comparison measured</h2>
+<p>In the SkillRefit 0.4 scripted comparison, five repeats of four follow-up tasks measured whether the desired context arrived before Claude read a linked memory note.</p>
+<div class="benchmark">
+<div class="bar">Native memory before lookup <strong>0 / 4</strong></div>
+<div class="track native"><div style="width:0%"></div></div>
+<div class="bar">Native memory + SkillRefit before lookup <strong>4 / 4</strong></div>
+<div class="track"><div class="full"></div></div>
+<p>Both reached 4 / 4 after the note read. SkillRefit issued zero reminders in the two tested exceptions per run.</p>
+</div>
+<p>The updated build added a median 1.63 seconds across four follow-ups versus native memory. The test used real CLI hooks, identical linked notes and scripted decisions. Live task success, token savings and cost savings remain unmeasured. These results predate the current 0.5 alpha.</p>
+<p><a href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md">Read the method, raw measurements and limitations ↗</a></p>
+<h2>Try it in a fresh session</h2>
+<p>Run the <a href="./#demo?notes=0">meeting recap demo</a> to see the reminder and its exceptions. For a real evaluation, try two disposable projects with the same starting conditions, one with native memory and one with native memory plus SkillRefit. Give both the same preference and allow normal memory reads. Open a fresh session with a new task and compare the output, time spent and any repeated corrections.</p>
+<blockquote>Draft meeting minutes. We chose Friday. Sam will book a room.</blockquote>
+<p>Try a plain-text recap as an exception too. Inspect the generated result. Context delivery alone does not guarantee that Claude follows the lesson.</p>
+<h2>Understand the trade-offs</h2>
+<p>Reminders can add context and tokens. Optional reflection can add up to three model turns per session. Local cue matching can miss paraphrases. Usage and diagnostics are opt-in for new installations. Existing settings are preserved and can be disabled before setup. Local lessons, skill text and recent scrubbed prompt excerpts can contain sensitive information, and relevant reminders enter Claude’s context.</p>
+<p><a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics">Reporting and retention ↗</a> · <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#data-and-recovery">Pause, inspect and remove data ↗</a></p>
+<p><a class="btn" href="./#start">Start in one trusted project</a></p>
+</main>
+<footer class="wrap"><a href="./" class="brand"><img src="logo.svg" alt="" width="26" height="26">SkillRefit</a><a href="skills.html">Skill examples</a><a href="./#results">Benchmark</a><a href="https://github.com/haider1998/SkillRefit">GitHub ↗</a></footer>
+</body></html>

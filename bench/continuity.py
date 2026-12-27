@@ -9,10 +9,10 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         p = Project(Path(tmp).resolve(), "studio", "--adaptive")
         print("1. One ongoing preference, different wording in the next chat")
-        p.teach("From now on, for meeting recaps use headings Decisions, Next Steps and Owners.",
+        p.teach("From now on, for meeting recaps use headings Decisions, Next Steps and Owners. Draft a recap. We chose blue. Maya will order fabric by Friday.",
                 ["## Decisions\nBlue\n## Next Steps\nOrder fabric\n## Owners\nMaya"])
-        p.check("Prepare meeting minutes.", "Owners", "new")
-        p.check("Prepare meeting minutes as plain text.", None, "override")
+        p.check("Draft meeting minutes. We chose Friday. Sam will book a room.", "Owners", "new")
+        p.check("Draft a meeting recap in plain text this time.", None, "override")
 
         print("2. The agent corrects a file location without a user correction")
         active = dict(tool_name="Skill", tool_input={"skill": "studio:copyedit"})

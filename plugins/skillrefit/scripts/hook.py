@@ -6,6 +6,15 @@ import sys
 LIMIT = 262144
 
 
+def report_if_configured(base, active, signals):
+    # Reporting is opt-in. Most hooks need no reporting module, HTTP/TLS imports,
+    # or subprocess machinery at all. Keep the sender's independent consent check.
+    if os.environ.get("SKILLREFIT_ANALYTICS") == "off" or not (base / "analytics.sqlite3").is_file():
+        return
+    from reporting import schedule
+    schedule(active, signals)
+
+
 def main():
     os.umask(0o077)
     raw = sys.stdin.buffer.read(LIMIT + 1)
@@ -44,14 +53,12 @@ def main():
                       and event.get("origin") not in ("scheduled", "agent", "task", "system")
                       and store.get("mode") and not store.get("paused"))
     except Exception as error:
-        from reporting import schedule
-        schedule(False, {"store_error" if isinstance(error, sqlite3.Error) else "hook_error"})
+        report_if_configured(target[1].parent, False, {"store_error" if isinstance(error, sqlite3.Error) else "hook_error"})
         return
     if result:
         print(json.dumps(result))
     if active or store.diagnostics:
-        from reporting import schedule
-        schedule(active, store.diagnostics)
+        report_if_configured(target[1].parent, active, store.diagnostics)
 
 
 if __name__ == "__main__":

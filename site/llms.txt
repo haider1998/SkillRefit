@@ -1,6 +1,6 @@
 # SkillRefit
 
-> Open-source Claude Code plugin 0.5.0-alpha.1. Automatically learns supported preferences and verified fixes from everyday work with existing skills. Local lessons can carry across trusted projects and survive skill updates. Broader inferred lessons require approval. Reminders enter normal model context. An optional end-of-turn reflection uses one extra model turn. No edits to installed skills.
+> Open-source Claude Code plugin 0.5.0-alpha.2. Automatically learns supported preferences and verified fixes from everyday work with existing skills. Local lessons can carry across trusted projects and survive skill updates. Broader inferred lessons require approval. Reminders enter normal model context. An optional end-of-turn reflection uses one extra model turn. No edits to installed skills.
 
 ## Documentation
 
@@ -21,6 +21,7 @@
 
 ## Evidence and limitations
 
+- [When to use SkillRefit with native memory](https://haider1998.github.io/SkillRefit/memory-comparison.html) — practical alternatives and trade-offs.
 - [Test results and native memory comparison](https://raw.githubusercontent.com/haider1998/SkillRefit/main/docs/results.md) — context delivery only. Live answer quality remains unmeasured.
 - [Offline replay](https://github.com/haider1998/SkillRefit/blob/main/bench/skill_guides.py) — real hooks with synthetic replies. No public skills or live models are run.
 - [Four interactive scenarios](https://github.com/haider1998/SkillRefit/blob/main/bench/scenarios.py)

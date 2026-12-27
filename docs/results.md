@@ -1,4 +1,23 @@
-# SkillRefit 0.4 alpha results
+# SkillRefit validation results
+
+## Current 0.5.0-alpha.2 offline checks
+
+| Check | Observed result |
+|---|---|
+| Direct cue recall | 14/14 |
+| Paraphrase recall | 8/14 (previous iteration 5/14; initial baseline 2/14) |
+| Unrelated requests with a reminder | 0/10 |
+| Additional unrelated lessons delivered | 0/22 deliveries |
+| Contextual challenge (separate authored development suite) | 11/11 positives, 0/11 triggered controls, 0 extra reminders (baseline 4/11, 4/11, 1) |
+| Local Claude marketplace installation and fixture skill upgrade | Passed; stale review, retirement and removal verified |
+
+Run `python3 bench/lessons_recall.py`, `python3 bench/recall_challenge.py --check`, `python3 bench/recall_followups.py --check` and `python3 bench/marketplace_offline.py` to reproduce. Cue cases are authored development examples rather than a held-out dataset, and marketplace verification did not invoke a model. These checks do not establish live output quality, savings or general recall accuracy. A seeded live comparison is available as a [dry-run-first protocol](validation.md#seeded-paid-outcome-comparison-05-alpha); no paid results are available.
+
+### Local performance spot-check
+
+On the same macOS host (Python 3.14, 30 synthetic four-event pattern-engine tasks per run), deferring reporting imports reduced p95 hook duration from 81.6 ms to 55.2 ms and p95 task duration from 232.8 ms to 203.3 ms. These are fresh-process samples, not live Claude wall time. The 50 ms hook goal remains unmet; the 250 ms task goal passed. Run `python3 bench/latency.py` to reproduce. `python3 bench/lesson_latency.py` separately measures the lesson engine with 500 synthetic local lessons. A local spot-check after deferring skill imports measured p95 lookup 3.71 ms, session start 69.9 ms, prompt hook 66.1 ms and Stop 59.8 ms (reflection disabled). These timings include fresh process startup except the lookup. Neither benchmark measures model latency, cost or token savings.
+
+## Prior 0.4 alpha results
 
 ## Claude Code auto memory vs SkillRefit
 

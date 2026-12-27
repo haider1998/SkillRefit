@@ -5,7 +5,6 @@ local text and delivers it. It makes no model or network calls of its own, thoug
 end-of-turn reflection asks the host model for one extra turn. What the user typed
 applies at once. What the agent inferred stays pending until approved.
 """
-import argparse
 import json
 import os
 from pathlib import Path
@@ -16,7 +15,6 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from store import data_dir, digest, locate
-import skills
 
 MAX_TEXT, MAX_LESSONS, MAX_SHOWN, MAX_CHARS, INDEX_CHARS = 400, 500, 8, 2000, 3000
 KINDS = ("preference", "rule", "fix", "pitfall", "recipe", "fact")
@@ -51,13 +49,136 @@ def scrub(text):
 
 
 def words(text):
-    out = []
-    for w in re.findall(r"[^\W\d_]\w{2,}", text.lower()):
+    out, seen = [], set()
+    for match in re.finditer(r"[^\W\d_]\w{2,}", text.lower()):
+        w = match[0]
         if len(w) > 4 and w.endswith("s") and not w.endswith("ss"):
             w = w[:-1]
-        if w not in STOP and w not in out:
+        if w not in STOP and w not in seen:
+            seen.add(w)
             out.append(w)
-    return out[:40]
+            if len(out) == 40:
+                break
+    return out
+
+
+# Normalize a small set of unambiguous technical abbreviations and common domain
+# variants for matching only. Never rewrite stored text or use a network model.
+CUE_GROUPS = (
+    ("nda", "nondisclosure", "contract", "agreement"),
+    ("ssl", "tls", "certificate", "cert"),
+    ("chart", "graph", "plot", "visualise", "visualize", "visualisation", "visualization"),
+    ("budget", "cost", "expense", "spend", "spent", "spending", "expenditure"),
+    ("pptx", "powerpoint", "slide", "deck", "slideshow"),
+    ("postgres", "postgresql"),
+    ("k8s", "kubernetes"),
+    ("typescript", "tsx"),
+)
+
+
+# Use the same normalization for cue vocabulary as we do for stored cues.
+# Otherwise plural-looking names (Kubernetes, etc.) silently miss their aliases.
+CUE_INDEX = {}
+for family, group in enumerate(CUE_GROUPS):
+    for token in words(" ".join(group)):
+        CUE_INDEX.setdefault(token, set()).add(family)
+
+
+def cue_families(tokens, request=False):
+    matches = set().union(*(CUE_INDEX.get(token, ()) for token in tokens))
+    if request:
+        if not tokens.intersection({"chart", "graph", "plot", "data", "trend", "metric",
+                                    "result", "distribution", "statistic", "rate", "count"}):
+            matches.discard(2)
+        if tokens.intersection({"time", "hour", "day", "minute", "week", "effort"}) or not tokens.intersection(
+                {"budget", "cost", "expense", "money", "price", "much", "total", "revenue", "expenditure"}):
+            matches.discard(3)
+    return matches
+
+
+
+# Narrow concepts require evidence on both sides. They intentionally do not infer
+# a specific vendor, platform or audience from a generic task description.
+CONCEPT_CUES = {
+    "dependency": ({"pip", "package", "dependency"}, 2),
+    "schema_change": ({"schema", "database", "migration"}, 2),
+    "flaky_clock": ({"flaky", "clock", "date", "test"}, 2),
+    "invoice": ({"invoice", "billing"}, 1),
+    "sourced_research": ({"research", "cite", "source"}, 2),
+}
+
+
+def request_concepts(prompt):
+    low = prompt.lower()
+    found = set()
+    if (re.search(r"\b(?:add|install|resolve|import|upgrade)\b", low)
+            and (re.search(r"\b(?:python|venv|virtual environment|pip|pandas|scipy|numpy)\b", low))
+            and re.search(r"\b(?:environment|package|library|dependency|module|import|venv)\b", low)):
+        found.add("dependency")
+    if (re.search(r"\b(?:add|alter|drop|rename|remove|change)\b", low)
+            and re.search(r"\b(?:columns?|fields?|tables?)\b", low)
+            and (re.search(r"\b(?:relational|database|schema|sql|model)\b", low))
+            and not re.search(r"\b(?:form|spreadsheet|excel|layout|visual)\b", low)):
+        found.add("schema_change")
+    if (re.search(r"\b(?:ci|tests?|build pipeline)\b", low)
+            and re.search(r"\b(?:fail\w*|flaky|red|break\w*)\b", low)
+            and re.search(r"\b(?:midnight|clock|date|timezone|time zone)\b", low)):
+        found.add("flaky_clock")
+    if (re.search(r"\b(?:bill|billing statement)\b", low)
+            and re.search(r"\b(?:generate|prepare|create|draft|issue)\b", low)
+            and re.search(r"\b(?:service\w*|consulting|payment|tax|customer|client|amount|billing statement)\b", low)
+            and not re.search(r"\b(?:parliament|legislation|senate|congress)\b", low)):
+        found.add("invoice")
+    if re.search(r"\b(?:find|locate|gather|evaluate|review)\b", low) and re.search(
+            r"\b(?:published evidence|primary evidence|peer.reviewed|published studies|academic papers)\b", low):
+        found.add("sourced_research")
+    return found
+
+
+def request_context(low):
+    """Compute ambiguous phrase guards once per request, not once per lesson."""
+    return {
+        "meeting_context": bool(re.search(r"\b(?:meeting|standup|call|discussion|session)\b", low)),
+        "schedule_only": bool(re.search(r"\b(?:plan|schedule|organize|arrange|book)\b", low)
+                              and not re.search(r"\b(?:recap|minutes|summary|summarize|notes)\b", low)),
+        "physical_deck": bool(re.search(r"\b(?:wooden|patio|porch|timber|plank|outdoor)\b", low)),
+        "testing_context": bool(re.search(r"\b(?:tests?|ci|flaky|mock|unit|integration|suite|assert|build pipeline)\b", low)),
+        "kubernetes_context": bool(re.search(r"\b(?:k8s|kubernetes|kubectl|helm|pods?)\b", low)),
+        "no_headings": bool(re.search(r"\b(?:no|without|omit|skip)\s+(?:any\s+)?headings?\b", low)
+                            or re.search(r"\b(?:one|single)\s+plain.text\s+sentence\b", low)),
+    }
+
+
+def contextual_cues(cues, triggers, wanted, context):
+    """Remove ambiguous direct matches; leave explicit skill/tool matches intact."""
+    direct = wanted & cues
+    if cues.intersection({"meeting", "minute"}):
+        # Minutes can mean elapsed time; a meeting may be scheduled rather than summarized.
+        if not context["meeting_context"]:
+            direct -= {"minute", "recap"}
+        if context["schedule_only"]:
+            direct.discard("meeting")
+    if cues.intersection({"slide", "presentation", "deck"}) and context["physical_deck"]:
+        direct.discard("deck")
+    if "clock" in cues and cues.intersection({"test", "flaky"}) and not context["testing_context"]:
+        direct.discard("clock")
+    if cues.intersection({"k8s", "kubernete"}) and not context["kubernetes_context"]:
+        direct.discard("deployment")
+    if context["no_headings"] and ("heading" in triggers or "heading" in cues):
+        return set(), True
+    # Do not let generic overlapping lesson words reintroduce an ambiguous cue.
+    return direct, bool((wanted & cues) and not direct)
+
+
+def skill_matches(saved, incoming, installed):
+    if not saved or not incoming:
+        return False
+    if saved == incoming:
+        return True
+    # Short names can resolve only when the installed inventory is unambiguous.
+    import skills
+    left, right = skills.resolve(installed, saved), skills.resolve(installed, incoming)
+    return bool(left and left == right)
 
 
 def connect():
@@ -106,15 +227,35 @@ def add(db, text, scope="global", skill="", context="", source="user", status=No
     return ident
 
 
-def relevant(db, project, prompt="", skill="", programs=(), startup=False):
-    """Skill and tool matches count. So does one declared cue, or two shared words."""
+def relevant(db, project, prompt="", skill="", programs=(), startup=False, installed=None):
+    """Exact skill and tool matches, explicit cues, shared words and bounded cue families."""
     wanted, found = set(words(prompt)), []
+    families = cue_families(wanted, request=True)
+    concepts = request_concepts(prompt) if prompt else set()
+    context = request_context(prompt.lower()) if prompt else {}
+    # `words` drops common terms such as time, so check the original request
+    # before treating spending as a monetary cue. Direct cues are unchanged.
+    if re.search(r"(?i)\b(?:time|hours?|days?|minutes?|weeks?|effort)\b", prompt):
+        families.discard(3)
+    if installed is None:
+        if skill and project:
+            import skills
+            installed = skills.discover(project)
+        else:
+            installed = {}
     for row in db.execute("SELECT * FROM lessons WHERE status='active' AND scope IN ('global',?) "
                           "ORDER BY created DESC", (project,)):
-        cue = len(wanted & set(row["cues"].split()))
-        shared = len(wanted & set(row["triggers"].split()))
+        cues = set(row["cues"].split())
+        triggers = set(row["triggers"].split())
+        direct, blocked = contextual_cues(cues, triggers, wanted, context) if prompt else (set(), False)
+        cue = len(direct)
+        aliases = len(families & cue_families(cues)) if not cue and not blocked and families else 0
+        if not cue and not blocked and concepts:
+            aliases += sum(len(cues & CONCEPT_CUES[concept][0]) >= CONCEPT_CUES[concept][1]
+                           for concept in concepts)
+        shared = len(wanted & triggers) if not blocked else 0
         score = 0
-        if skill and row["skill"] and row["skill"].split(":")[-1] == skill.split(":")[-1]:
+        if skill_matches(row["skill"], skill, installed):
             score += 20
         if row["tool"] and row["tool"] in programs:
             score += 10
@@ -122,6 +263,9 @@ def relevant(db, project, prompt="", skill="", programs=(), startup=False):
             score += 30
         if cue or shared >= 2:
             score += 3 * cue + shared
+        elif aliases:
+            # A family match ranks below a direct cue. Do not expand every token.
+            score += aliases
         if score:
             found.append((score + row["helped"] - 2 * row["harmed"], row))
     return [row for _, row in sorted(found, key=lambda item: -item[0])]
@@ -214,6 +358,7 @@ def stable_cli():
 
 
 def review(db, project, name):
+    import skills
     found = skills.sync(db, project, add, only=name)[0]
     full = skills.resolve(found, name)
     if not full:
@@ -237,11 +382,15 @@ def review(db, project, name):
               "--replaces <id>. Ask the user before retiring a lesson they stated.")
 
 
-def reflect(session):
-    """Ask the working model, once, what this turn taught. It already has the context."""
+def reflection_enabled():
     mode = os.environ.get("SKILLREFIT_REFLECT", "")
     headless = os.environ.get("CLAUDE_CODE_ENTRYPOINT", "").startswith("sdk")
-    if mode == "off" or (headless and mode != "force"):
+    return mode != "off" and (not headless or mode == "force")
+
+
+def reflect(session):
+    """Ask the working model, once, what this turn taught. It already has the context."""
+    if not reflection_enabled():
         return
     signals = session.pop("signals", [])
     if not signals or session.get("reflections", 0) >= 3:
@@ -269,13 +418,17 @@ def signal(session, name):
 def handle(db, event):
     kind = event.get("hook_event_name")
     project = project_of(event["cwd"])
-    sid = digest(event["session_id"] + str(event.get("agent_id", "")))
+    sid = digest(json.dumps([project, event["session_id"], event.get("agent_id", "")]))
+    cutoff = int(time.time()) - 7 * 86400
+    db.execute("DELETE FROM sessions WHERE ts < ?", (cutoff,))
     row = db.execute("SELECT body FROM sessions WHERE id=?", (sid,)).fetchone()
     session = json.loads(row[0]) if row else {}
+    session["project"] = digest(project)
     output = []
     tool, data = event.get("tool_name"), event.get("tool_input") or {}
     if kind == "SessionStart":
-        session = {"typed": session.get("typed", [])}
+        import skills
+        session = {"typed": session.get("typed", []), "project": digest(project)}
         stable_cli()
         notes = skills.sync(db, project, add)[1]
         output.extend(notes)
@@ -319,11 +472,13 @@ def handle(db, event):
     elif kind in ("PreToolUse", "UserPromptExpansion"):
         skill = data.get("skill", "") if tool == "Skill" else event.get("command_name", "")
         if skill and not skill.startswith("skillrefit:"):
+            import skills
             session["skill"] = skill
             for ident in session.get("new", []):
                 db.execute("UPDATE lessons SET skill=? WHERE id=? AND skill=''", (skill, ident))
-            output.extend(skills.sync(db, project, add, only=skill)[1])
-            rows = relevant(db, project, skill=skill)
+            installed, notes = skills.sync(db, project, add, only=skill)
+            output.extend(notes)
+            rows = relevant(db, project, skill=skill, installed=installed)
             stale = [r["id"] for r in rows if r["stale"]]
             output.append(deliver(db, rows, session))
             if stale:
@@ -368,7 +523,6 @@ def handle(db, event):
                        (sid, json.dumps(session), int(time.time())))
             return {"decision": "block", "reason": reason}
     db.execute("INSERT OR REPLACE INTO sessions VALUES(?,?,?)", (sid, json.dumps(session), int(time.time())))
-    db.execute("DELETE FROM sessions WHERE ts < ?", (int(time.time()) - 7 * 86400,))
     text = "\n".join(filter(None, output))
     if text:
         return {"hookSpecificOutput": {"hookEventName": kind, "additionalContext": text}}
@@ -398,6 +552,10 @@ def hook():
     event = json.loads(raw)
     if not event.get("session_id") or not Path(event.get("cwd", "")).is_absolute():
         return
+    # A Stop event cannot learn or recall when reflection is disabled or already
+    # running. Other hooks continue to handle session retention and learning.
+    if event.get("hook_event_name") == "Stop" and (event.get("stop_hook_active") or not reflection_enabled()):
+        return
     if switched_off(event["cwd"]):
         return
     db = connect()
@@ -414,11 +572,13 @@ def normal(text):
     return " ".join(text.lower().split())
 
 
-def typed_by_user(db, quote):
+def typed_by_user(db, quote, project):
     quote = normal(scrub(quote))
+    cutoff = int(time.time()) - 7 * 86400
     return len(quote) >= 12 and any(
-        quote in prompt for row in db.execute("SELECT body FROM sessions")
-        for prompt in json.loads(row["body"]).get("typed", []))
+        quote in prompt for row in db.execute("SELECT body FROM sessions WHERE ts>=?", (cutoff,))
+        if (body := json.loads(row["body"])).get("project") == digest(project)
+        for prompt in body.get("typed", []))
 
 
 def render(rows):
@@ -454,6 +614,8 @@ def sync(db, target):
 
 
 def main(argv):
+    import argparse
+    import skills
     p = argparse.ArgumentParser(prog="skillrefit", description="Manage saved lessons")
     sub = p.add_subparsers(dest="action", required=True)
     a = sub.add_parser("add")
@@ -492,7 +654,7 @@ def main(argv):
             if args.action == "add":
                 source = args.source
                 # Inside an agent session, a claim to speak for the user needs their words.
-                if source == "user" and os.environ.get("CLAUDECODE") and not typed_by_user(db, args.quote):
+                if source == "user" and os.environ.get("CLAUDECODE") and not typed_by_user(db, args.quote, project):
                     source = "agent"
                 ident = add(db, args.text, project if args.project else "global", args.skill, "", source,
                             kind=args.kind, cues=args.when, tool=args.tool, always=args.always)

@@ -3,6 +3,9 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sqlite3
+import time
+from contextlib import closing
 import sys
 import tempfile
 import unittest
@@ -96,6 +99,58 @@ class Lessons(LessonsFixture, unittest.TestCase):
         self.say(self.a, "1", "Remember: the website in this project uses Tailwind.")
         self.assertEqual("", self.say(self.b, "2", "Build a website"))
         self.assertIn("Tailwind", self.say(self.a, "3", "Build a website"))
+
+    def test_project_evidence_does_not_follow_reused_session_id(self):
+        quote = "invoices must show GST as a separate line"
+        self.say(self.a, "shared", "No, " + quote)
+        self.cli("add", "Invoices in this project show GST as a separate line.",
+                 "--quote", quote, "--project", inside_agent=True, cwd=self.b)
+        self.assertEqual("pending", self.lessons()[0]["status"])
+        self.assertNotIn("GST", self.say(self.b, "shared", "Draft invoices"))
+        self.cli("add", "Invoices show GST as a separate line.", "--quote", quote,
+                 "--project", inside_agent=True, cwd=self.a)
+        self.assertIn("GST", self.say(self.a, "fresh", "Draft invoices"))
+        self.assertNotIn("GST", self.say(self.b, "fresh", "Draft invoices"))
+
+    def test_expired_prompt_cannot_authorize_lesson_and_is_purged(self):
+        quote = "invoices must show GST as a separate line"
+        self.say(self.a, "old", "No, " + quote)
+        path = self.root / "data/lessons/lessons.db"
+        with closing(sqlite3.connect(path)) as db, db:
+            db.execute("UPDATE sessions SET ts=?", (int(time.time()) - 8 * 86400,))
+        self.cli("add", "Invoices show GST as a separate line.", "--quote", quote,
+                 "--project", inside_agent=True, cwd=self.a)
+        self.assertEqual("pending", self.lessons()[0]["status"])
+        self.say(self.a, "new", "Draft an invoice")
+        with closing(sqlite3.connect(path)) as db:
+            self.assertEqual(0, db.execute("SELECT count(*) FROM sessions WHERE ts<?",
+                                           (int(time.time()) - 7 * 86400,)).fetchone()[0])
+
+    def test_unrelated_plugin_with_same_skill_name_does_not_trigger_lesson(self):
+        self.cli("add", "Include an appendix.", "--skill", "alpha:report")
+        unrelated = self.hook(self.a, "other", "PreToolUse", tool_name="Skill",
+                              tool_input={"skill": "beta:report"})
+        self.assertNotIn("appendix", unrelated)
+        matching = self.hook(self.a, "match", "PreToolUse", tool_name="Skill",
+                             tool_input={"skill": "alpha:report"})
+        self.assertIn("appendix", matching)
+
+    def test_alias_cues_recall_domain_requests_but_not_nearby_ambiguity(self):
+        self.cli("add", "Report financial figures in INR lakhs.", "--when", "budget revenue cost")
+        self.cli("add", "Use a color-blind safe palette.", "--when", "chart graph plot")
+        self.assertIn("INR", self.say(self.a, "money", "How much did we spend?"))
+        self.assertNotIn("INR", self.say(self.a, "time", "How much time did we spend?"))
+        self.assertIn("palette", self.say(self.a, "data", "Visualize our conversion rate"))
+        self.assertNotIn("palette", self.say(self.a, "dream", "Visualize your dream home"))
+
+    def test_forget_removes_project_lesson_in_future_sessions(self):
+        ident = self.cli("add", "Use an invoice ledger.", "--project", "--when", "invoice").split()[1]
+        self.assertIn("ledger", self.say(self.a, "first", "Draft invoices"))
+        self.assertNotIn("ledger", self.hook(self.b, "first", "SessionStart"))
+        self.cli("forget", ident)
+        self.assertNotIn("ledger", self.hook(self.a, "second", "SessionStart"))
+        self.assertNotIn("ledger", self.say(self.a, "third", "Draft invoices"))
+        self.assertEqual([], self.lessons())
 
     def test_any_tool_recovery_or_correction_asks_for_one_reflection(self):
         self.say(self.a, "r", "Publish the quarterly report")

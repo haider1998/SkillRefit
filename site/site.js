@@ -165,7 +165,7 @@ for (const id of ['before','after']) {
 
 const setup = el('setup')
 let windows = /Win/.test(navigator.platform)
-let task = 'design'
+let task = 'notes'
 const firstPrompts = {
   figma: 'Use frontend-design to build a checkout page.',
   proxy: 'Call another external API.',
@@ -185,33 +185,18 @@ function install() {
     design: ['Try a UI convention', 'In a test project with frontend-design and an existing BrandButton component, ask for a UI change. If Claude applies your convention in the edit, start a fresh chat and ask for a checkout confirmation screen.'],
     tests: ['Try test recovery', 'In a test project that declares pnpm, ask Claude to check a fix. If npm test fails and Claude successfully switches to pnpm test, ask it to run tests in a fresh chat.'],
     checkout: ['Try a checkout edit', 'Use a test project with frontend-design and a checkout.html file in a subfolder. Enable path memory above. If Claude misses the file and then edits it, try another edit in a fresh chat.'],
-    notes: ['Try a meeting recap', 'Copy the sample prompt. If the reply uses the three headings, start a fresh chat and ask for meeting minutes.']
+    notes: ['Try a meeting recap', 'Copy the sample prompt. If the reply uses the three headings, exit and reopen Claude in the same project. Ask “Draft meeting minutes. We chose Friday. Sam will book a room.” Check for the headings, then ask for a plain-text recap this time.']
   }
   setup.querySelector('.first-task summary').textContent = taskInstructions[task][0]
   el('firstTask').textContent = taskInstructions[task][1]
   const paths = el('paths').checked
-  const repo = 'https://github.com/haider1998/SkillRefit.git'
-  const root = windows ? '"$HOME/SkillRefit"' : '~/SkillRefit'
-  const launcher = windows ? 'py -3 "$HOME/SkillRefit/skillrefit.py"' : 'python3 ~/SkillRefit/skillrefit.py'
-  const clone = 'git clone '+repo+' '+root
-  const lines = [windows ? 'if (!(Test-Path '+root+')) { '+clone+' }' : '[ -d '+root+' ] || '+clone]
-  if (el('privateMode').checked) lines.push(launcher+' analytics off')
-  if (paths) lines.push(launcher+' enable --adaptive --learn-brief --remember-paths')
-  else if (auto) lines.push(launcher+' enable --if-new --adaptive --learn-brief')
-  if (task === 'figma' || task === 'proxy') {
-    if (!auto && !paths) lines.push(launcher+' enable --if-new --adaptive')
-    lines.push(launcher+' profile join studio')
-  }
-  if (auto) {
-    lines.push('claude plugin marketplace add '+root+' --scope local',
-               'claude plugin install skillrefit@skillrefit --scope local', 'claude')
-  } else {
-    lines.push(launcher+(paths || task === 'figma' || task === 'proxy' ? ' start' : ' quickstart'))
-  }
-  el('commands').textContent = lines.join('\n')
+  const {commands, next} = buildSetupCommands({
+    windows, paths, auto, privateMode: el('privateMode').checked, task
+  })
+  el('commands').textContent = commands
   el('statusText').textContent = ''
   el('shared').textContent = ''
-  el('nextSession').textContent = auto ? 'Next time, run claude here.' : 'Next time, run just the last line.'
+  el('nextSession').textContent = 'Next time, run '+next+' from the same project.'
 }
 function openSetup() {
   install()
@@ -221,8 +206,8 @@ for (const link of document.querySelectorAll('.install')) {
   link.onclick = event => {
     if (!setup.showModal || event.metaKey || event.ctrlKey) return
     event.preventDefault()
-    task = link.id === 'tryExample' ? example : 'design'
-    setup.querySelector('.first-task').open = link.id === 'tryExample'
+    task = link.id === 'tryExample' ? example : 'notes'
+    setup.querySelector('.first-task').open = true
     openSetup()
   }
 }
@@ -230,8 +215,8 @@ function followInstallLink() {
   const [anchor, query] = location.hash.split('?')
   if (anchor !== '#install' || !setup.showModal) return
   const options = new URLSearchParams(query)
-  task = Object.hasOwn(examples, options.get('example')) ? options.get('example') : 'design'
-  setup.querySelector('.first-task').open = options.has('example')
+  task = Object.hasOwn(examples, options.get('example')) ? options.get('example') : 'notes'
+  setup.querySelector('.first-task').open = true
   if (options.has('os')) windows = options.get('os') === 'windows'
   for (const id of ['privateMode', 'paths', 'auto']) {
     if (options.has(id)) el(id).checked = options.get(id) === '1'
