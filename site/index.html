@@ -50,7 +50,7 @@
 }
 </script>
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=recall">
 <script src="site.js?v=workflow" defer></script>
 <noscript><style>.interactive,.copy-command,#clipboard,.controls{display:none!important}.replay+.replay{margin-top:32px}</style></noscript>
 </head>
@@ -66,21 +66,50 @@
 <div class="intro">
 <span class="label">Open-source plugin for Claude Code</span>
 <h1>AI skills that<br><em>learn as you work.</em></h1>
-<p>SkillRefit automatically learns from the work you already do. Your preferences, conventions and successful fixes become reusable knowledge, so your existing AI skills get more personalized over time.</p>
+<p>SkillRefit remembers your preferences and successful fixes. In a new chat, Claude gets a reminder when it matters.</p>
 <div class="actions"><a href="#start" class="btn install" aria-haspopup="dialog">Install SkillRefit <span aria-hidden="true">⌄</span></a><a class="btn secondary" href="#demo">Try the demo ↓</a></div>
-<a class="watch" href="workflow.mp4?v=25" aria-haspopup="dialog"><span aria-hidden="true">▶</span> Watch a skill learn your workflow <span class="runtime">0:25 · Music</span></a>
+<a class="watch" href="workflow.mp4?v=25" aria-haspopup="dialog"><span aria-hidden="true">▶</span> Watch the demo <span class="runtime">0:25 · Music</span></a>
 <p class="sub">Automatic learning · Local storage · Apache 2.0</p>
 </div>
-<figure class="art learning-loop">
-<div class="loop-card">
-<div class="loop-stage"><small>01 · Everyday work</small><strong>Use your existing skills</strong><p>Build features, run tests, review code. Refine results as you normally would.</p></div>
-<div class="loop-stage"><small>02 · Automatic learning</small><strong>Capture what works</strong><p>Pick up recurring preferences and verified recoveries. Broader inferred lessons can be reviewed.</p></div>
-<div class="loop-stage"><small>03 · Future work</small><strong>Reuse relevant knowledge</strong><p>Bring the right lessons into new sessions and selected projects.</p></div>
-<div class="loop-footer">Work → Learn → Reuse → Improve</div>
-</div><figcaption>Knowledge compounds as you work.</figcaption></figure></div>
+<figure class="recall">
+<fieldset>
+<legend>See what Claude remembers</legend>
+<input type="radio" name="story" id="story-design" checked>
+<label for="story-design">Design preference</label>
+<input type="radio" name="story" id="story-api">
+<label for="story-api">API recovery</label>
+<div class="story design">
+<div class="chat">
+<small>First chat · Checkout</small>
+<strong>“From now on, start in Figma.”</strong>
+</div>
+<div class="memory"><img src="logo.svg" width="32" height="32" alt="">SkillRefit learns</div>
+<div class="chat">
+<small>New chat · Pricing</small>
+<strong>“Build a pricing page.”</strong>
+<div class="hint">Start in Figma.</div>
+</div>
+<a href="#demo?figma=0">Try this example ↗</a>
+</div>
+<div class="story api">
+<div class="chat">
+<small>First chat · API request</small>
+<strong class="retry"><span>Direct call failed</span> <span>Proxy worked</span></strong>
+</div>
+<div class="memory"><img src="logo.svg" width="32" height="32" alt="">SkillRefit learns</div>
+<div class="chat">
+<small>New chat · Another service</small>
+<strong>“Call another external API.”</strong>
+<div class="hint">Check the approved proxy.</div>
+</div>
+<a href="#demo?proxy=0">Try this example ↗</a>
+</div>
+</fieldset>
+<figcaption>Across projects with a shared workflow profile</figcaption>
+</figure></div>
 <section class="row" id="updates">
 <div><small>New in 0.5 alpha</small><h2>Skills update. Your lessons stay.</h2></div>
-<div><p>SkillRefit captures reusable knowledge as you work, with optional reflection for broader lessons. Inferred lessons require approval before reuse. Your lessons live separately from your skills, survive updates and can be rechecked when a skill changes. <a class="link" href="https://github.com/haider1998/SkillRefit#your-skills-update-your-lessons-stay">How it works ↗</a></p></div>
+<div><p>Your lessons live separately from skill files. When a skill updates, SkillRefit can recheck what still applies. You approve broader inferred lessons before reuse. <a class="link" href="https://github.com/haider1998/SkillRefit#your-skills-update-your-lessons-stay">How it works ↗</a></p></div>
 </section>
 <section class="row" id="demo">
 <div>
