@@ -42,7 +42,7 @@ Check the installation with `claude plugin list`. Open a fresh chat after update
 
 Hidden paths, many sensitive names and complex paths are excluded. Filters cannot guarantee confidentiality. Relative paths appear in local reports and can enter Claude’s normal context. To remove one use `forget RULE`. **Re-enabling without `--remember-paths` clears stored exact-location rules.** The default still supports general recovery hints. Disabling or uninstalling alone retains data.
 
-The plugin uses [Claude Code command hooks](https://code.claude.com/docs/en/hooks) in exec form. SessionStart and PostModelSwitch select the model. UserPromptSubmit handles normal prompts. UserPromptExpansion handles direct skill requests. PostToolUse verifies edits and supplies scoped reminders after successful skill activation. Successful Bash tests use native command filters. PostToolUseFailure monitors Bash, PowerShell, Read, Edit, Write and Skill errors. Stop checks replies. StopFailure discards unfinished evidence. Start a fresh session after updating plugins.
+The plugin uses [Claude Code command hooks](https://code.claude.com/docs/en/hooks) in exec form. SessionStart and PostModelSwitch select the model. UserPromptSubmit handles normal prompts. UserPromptExpansion handles direct skill requests. PostToolUse verifies edits and supplies scoped reminders after successful skill activation. Successful Bash tests and curl calls use native command filters. Successful curl calls are ignored outside workflow profiles. PostToolUseFailure monitors Bash, PowerShell, Read, Edit, Write and Skill errors. MCP success and failure hooks also run, with workflow learning limited to participating projects. Stop checks replies. StopFailure discards unfinished evidence. Start a fresh session after updating plugins.
 
 ## Four hands-on Claude Code examples
 
@@ -62,6 +62,42 @@ Enable `--adaptive` in auto mode and start each new session with the plugin in t
 
 Inspect `stats` for repeat_failures, recovery_hints, verified_edit_repairs, verified_switches, verified_choices, location_reminders and skill_repair_reminders. Use `mode review` to keep new rules pending and silence automatic retry hints, `mode observe` for no delivery, or `pause` to stop processing. Up to 32 skill recovery rules can coexist. Recovery evidence ages out after 30 days. Held rules stay suspended until restored or forgotten.
 
+## Share workflows across selected projects
+
+Profiles are optional and local to this machine. Start with two trusted repositories. From each root, run the following commands using the launcher path from Setup. If the project already uses adaptive learning in auto mode, skip the first command. Re-enabling without your existing flags can reset options such as path memory.
+
+```sh
+"$refit" enable --if-new --adaptive
+"$refit" profile join studio
+"$refit" start
+```
+
+Choose a different profile name for each trust boundary. Every member can contribute lessons. A project can join one profile at a time. Existing project rules, file locations and chat histories stay separate. Observe, review, pause and disable stop profile learning and recall while preserving membership.
+
+**Try a correction.** Ask a migration skill to plan database migrations. In the next turn say “Actually, include rollback steps.” If its short reply mentions rollback steps, ask the same skill to plan database migrations in the second repository. Try “Skip rollback steps this time” to suppress the reminder. Use `"$refit" profile list` to inspect what qualified.
+
+The recognizer uses the observed skill name, task words and evidence. No per-skill registration is required. It handles short English preferences expressed with familiar verbs such as include, use, compare, validate, cite, preserve, report and group by. It cannot interpret arbitrary conversations or verify that Claude followed the reminder.
+
+| How you teach it | What changes |
+|---|---|
+| “For model evaluations, always report confidence intervals.” | The preference applies to matching tasks with that skill. |
+| “Always cite primary sources.” | A skill-wide preference follows that exact skill across member projects. |
+| “Always use DuckDB.” followed by “Always use PostgreSQL.” | A replacement method supersedes the prior method for the same scope. Independent checks can accumulate. |
+| “Whenever you build a website, use Figma or Google Stitch.” | A design task can match related words such as screen or landing page. This does not install or call a design tool. |
+| “Please include rollback steps for database migrations.” | Two matching ordinary requests in separate sessions of one project within 30 days can teach the preference. |
+
+**Reuse between skills** is a separate choice. Run `"$refit" profile share ID` on a topic-specific preference to allow other skills to receive it in matching tasks. Run `"$refit" profile restrict ID` to reverse that choice. Skill-wide rules, broad design aliases, notes and tool repairs do not qualify. The matcher compares normalized topic words, requiring two matches when at least two are available. A replacement starts private to the skill again. Specific matches take priority over broad or transferred methods. Only a limited number of reminders fit in each event.
+
+**Learning from tool failures.** When an MCP tool reports a missing field, SkillRefit compares the next MCP call against the failed call. The same tool must succeed within five minutes with exactly that field added and other inputs unchanged. A completed single-skill turn can then teach a reminder about the field for 30 days. The reminder names the method and field and asks Claude to check the current schema. It never supplies the previous argument value. Ambiguous errors, sensitive fields, changed targets and failed retries do not qualify. This is evidence of a successful retry, not proof that the entire task succeeded.
+
+- For a custom workflow, say “For this skill, always include a rollback plan.” Alternatively use “For this skill, remember: Include a rollback plan.” Use one short English sentence with letters, spaces and simple punctuation. Pending notes stay readable in the originating project until approved or discarded. Keep confidential information out of notes. Run `"$refit" profile list` there and review the text before using `"$refit" profile approve ID`. Approved notes can appear on any task using that exact skill. Several notes can coexist within a limited reminder budget.
+- A completed turn must identify one skill through activation or direct expansion, or immediately follow a turn that identified one. Multiple skills make attribution ambiguous. Matching uses the full skill name including its namespace, stored as a digest. A renamed skill needs fresh evidence.
+- **Proxy recovery** applies across skills in the same profile. A direct `curl -fsS https://example.org/status` failure with exit code 6 or 7 followed by a successful `curl -fsS --proxy "$CORP_PROXY" https://example.org/status` in the same turn within five minutes can establish a 30-day reminder. This example illustrates matching only. Follow company policy and never trigger a failure deliberately. The parser accepts a single flag group drawn from f, s, S, L including f, a simple HTTPS URL, and an explicit quoted HTTPS_PROXY, CORP_PROXY or COMPANY_PROXY variable after --proxy or -x. It compares target digests without storing raw URLs, commands, proxy values or responses. A successful retry suggests checking the approved proxy for later explicit external API or service requests. It cannot prove causation, configure networking or authorize access.
+
+Inspect lessons with `"$refit" profile list`. Use `"$refit" profile forget ID` to remove a shared lesson for all members or discard a pending local note. Use `"$refit" profile leave` to disconnect this project without deleting data. Joining another profile switches membership. A profile holds up to 128 lessons and a project holds up to 32 pending notes. Remove unused entries to make room.
+
+**Offline validation.** Run `python3 bench/workflow_transfer.py` from the clone. It uses the eight names and example tasks in the public skill guide to check positive transfer, one-off overrides, different namespaces and isolated profiles. It runs the actual hook scripts with simulated events and does not run third-party skill code or a live model.
+
 ## Try your own convention
 
 Enable `--adaptive` once. Ask “For meeting recaps use headings Decisions, Next Steps and Owners.” Repeat with different notes in another new session. After matching replies, ask “Draft a team meeting recap.” Look for a `pattern-…` ID in `status`. Use that ID with `why`, `undo` or `forget`. The offline demo reproduces this sequence. More examples you can adapt follow.
@@ -79,6 +115,38 @@ Short English prompts can supply labels in order, including a comma-separated li
 At most 48 patterns are stored per project. Two conflicting structured replies in different sessions suspend learned guidance. Failed or unverified turns cannot confirm a trial. SkillRefit never executes a learned command or edits a public skill.
 
 To skip some duplicate reminders, optionally enable with `--adaptive --native-index /absolute/path/to/MEMORY.md` using the actual project index shown by Claude's `/memory`. This reads the first 200 lines up to 25,000 bytes at session start. A short inline fact like `meeting recap: Markdown headings Decisions, Next Steps, Owners` can suppress a matching reminder. Linked notes are never opened. Leave this off if native memory is disabled or you cannot confirm the path. The index path is stored locally. Re-enable without the option to clear it. Include all desired flags when re-enabling.
+
+## Lessons
+
+A lesson is one instruction in any domain: a preference, rule, fix, pitfall, recipe or fact. Lessons work without `enable` in projects where the plugin is installed. Use `--scope user` at install to cover all projects.
+
+**Choose your trust boundary.** Ordinary projects use the 0.5 lesson engine, including global lessons and host-model reflection. Projects explicitly joined to a workflow profile use the isolated deterministic profile engine instead. The general lesson hooks neither collect prompts nor recall global lessons in those projects. Leaving the profile restores general lesson hooks. Explicit lesson CLI commands still manage the separate 0.5 store.
+
+**How one is created**
+
+- A message with a sentence starting “From now on”, “Going forward” or “Remember:” saves that sentence at once.
+- After a correction, or a tool that failed and then worked, Claude gets one reflection turn to decide whether anything is worth keeping. At most three per session, none in `claude -p` runs. `SKILLREFIT_REFLECT=off` disables it.
+- A command that fails and then works after a changed option or environment variable produces a pending draft.
+- You add one: `python3 skillrefit.py remember "..." --when "words" --skill name`.
+
+Inside a Claude Code session, a lesson counts as yours only if it quotes words you typed. Otherwise it stays pending.
+
+**Commands** (`python3 skillrefit.py lesson <command>`)
+
+| Command | Effect |
+| --- | --- |
+| `list [--pending]` | Show lessons and their status |
+| `approve ID... [--global]` | Activate pending, held or retired lessons |
+| `forget ID...` | Delete lessons |
+| `feedback ID helped\|harmed` | Two harmed votes, outnumbering helped, put a lesson on hold |
+| `skills` | List installed skills, lesson counts and pending rechecks |
+| `review SKILL` | Show a skill's lessons and its latest change |
+| `review-result ID keep\|covered` | Keep a lesson after an update, or retire it |
+| `adopt SKILL` | Save lines added to a skill file as pending lessons |
+| `sync agents-md\|skill` | Write lessons for other agents |
+| `export FILE`, `import FILE` | Share project lessons; imports stay pending |
+
+**Skill tracking.** SkillRefit reads skills from `.claude/skills` and `.agents/skills` in the project and your home, and from installed Claude Code plugins. It never writes to them. It compares content, so a change without a new version number is noticed too. The covered-by-the-skill hint in `review` compares words only, so read both before retiring a lesson.
 
 ## Local controls
 
@@ -123,7 +191,9 @@ If base passes where advice fails, suspend the reminder for that observed model 
 
 Windows uses `%LOCALAPPDATA%\SkillRefit` and relies on your profile permissions. Use a private directory with restricted Windows access controls. The plugin does not audit Windows ACLs. The Unix default is `~/.local/share/skillrefit`. To isolate an experiment, set `SKILLREFIT_HOME` to a new absolute path outside the project for both CLI and Claude. On Unix existing directories must be owner-only (0700). Set `SKILLREFIT_OFF=1` before launching Claude to bypass all hooks. Local SQLite is not encrypted. Store it on an appropriately protected device.
 
-The store contains rule states, decisions, counts, coarse test types, timestamps and truncated SHA-256 identifiers for projects, prompts, sessions, model names, files and plugins. Digests are pseudonymous, not anonymous. Adaptive mode stores readable candidate labels, code identifiers, hashed words and optionally the native index path and verified project-relative locations. Word hashes can be guessed. Use non-sensitive labels. No full prompts, file bodies or transcripts are saved. Hooks process event inputs up to 256 KiB and read selected files up to 128 KiB. Session and duplicate records age out after seven days, correction evidence and repair records after 30, history after 90. Cleanup runs on use. Current decisions can persist until forgotten.
+The store contains rule states, decisions, counts, coarse test types, timestamps and truncated SHA-256 identifiers for projects, prompts, sessions, model names, files and plugins. Digests are pseudonymous, not anonymous. Adaptive mode stores readable candidate labels, code identifiers, hashed words and optionally the native index path and verified project-relative locations. Word hashes can be guessed. Use non-sensitive labels. Workflow profiles store a readable profile name, short preference phrases, tool method and field names, evidence categories and explicitly proposed or approved note text. Topic words and skill routes are hashed. Use non-sensitive phrases and trusted MCP servers. Automatic filters cannot detect all confidential data. The pattern and profile engines do not save file bodies or transcripts. Hooks process event inputs up to 256 KiB and read selected files up to 128 KiB. Session and duplicate records age out after seven days, correction evidence and repair records after 30, history after 90. Cleanup runs on use. Current decisions can persist until forgotten.
+
+**Lessons store more.** `lessons/lessons.db` holds readable lesson sentences, scrubbed commands, the last ten prompts of each session (scrubbed, cut at 600 characters, removed after seven days of inactivity) and a copy of each installed skill's text, up to 64 KiB each. Scrubbing is pattern based and can miss a secret. None of this is sent in analytics.
 
 To clear **all projects**, close active sessions and remove the dedicated data directory using your file manager after checking its contents. Uninstall and disable leave the data intact. If a database is locked, too large or incompatible, the hook stays silent. Use `status` for diagnostics. The CLI never needs repository write permissions to operate on a registered project.
 

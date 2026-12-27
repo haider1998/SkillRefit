@@ -8,9 +8,67 @@
 
 <!-- sync:release -->
 
-**0.4.0-alpha.2** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · No extra learning calls
+**0.5.0-alpha.1** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · Optional end-of-turn reflection
 
 <!-- /sync:release -->
+
+## Teach it once, in any domain
+
+SkillRefit saves **lessons**: preferences, rules, fixes, pitfalls, recipes and facts. They work for code, data, writing, design, finance or anything else your agent does, with any skill. Public skills are never edited.
+
+| When | What happens |
+|---|---|
+| You say “From now on…” or “Remember:” | Your sentence is saved at once. |
+| You correct Claude, or a tool fails and then works | At the end of the turn, Claude decides whether there is a lesson worth keeping. |
+| Claude infers a lesson itself | It stays pending until you approve it. |
+| A new session starts | Standing and tool lessons load, followed by an index of the rest. |
+| A lesson misleads twice | It is put on hold. |
+
+```sh
+claude plugin marketplace add "$PWD"
+claude plugin install skillrefit@skillrefit --scope user
+
+python3 skillrefit.py remember "Slide titles state the takeaway" --when "slide deck"
+python3 skillrefit.py lesson list
+python3 skillrefit.py lesson approve ID --global
+python3 skillrefit.py lesson forget ID
+```
+
+## Your skills update. Your lessons stay.
+
+Public skills keep improving, and a plugin update replaces the old files. Lessons are stored outside every skill, so **no update can overwrite them**.
+
+| When a skill changes | What SkillRefit does |
+|---|---|
+| A new version arrives | Keeps applying your lessons and marks the ones linked to that skill for a recheck. |
+| Claude uses the skill | Asks Claude to compare those lessons with the new text. |
+| The skill now says the same thing | You can retire the lesson with `covered`. `approve` brings it back. |
+| You had edited the skill file by hand | Saves the lines an update dropped as pending lessons. |
+| The skill is renamed or removed | Keeps the lessons and lists the skill as not installed. |
+
+```sh
+python3 skillrefit.py lesson skills               # installed skills, lessons, what needs review
+python3 skillrefit.py lesson review frontend-design
+python3 skillrefit.py lesson review-result ID keep   # or: covered
+python3 skillrefit.py lesson adopt my-skill       # keep lines you typed into a skill file
+```
+
+A hand edit is recoverable only if SkillRefit saw the skill before you edited it. `python3 bench/skill_update_smoke.py` installs and updates a real plugin in Claude Code to check this flow.
+
+## Beyond one tool and one person
+
+**Other agents.** `lesson sync skill` writes your global lessons as a skill in `~/.agents/skills`. `lesson sync agents-md` adds this project's lessons to `AGENTS.md`. Automatic capture works only in Claude Code.
+
+**Teams.** `lesson export .skillrefit/lessons.json` shares this project's lessons. A teammate runs `lesson import` on that file and approves what they want.
+
+**What to know.**
+
+- The end-of-turn reflection costs an extra model turn, at most three per session. Projects that opt into an isolated [workflow profile](docs/usage.md#share-workflows-across-selected-projects) use deterministic profile learning without global lesson hooks. It is skipped in scripted `claude -p` runs. `SKILLREFIT_REFLECT=off` disables it.
+- Lessons are stored locally. Your last ten prompts per session are kept, scrubbed and truncated, for up to seven days to check that a lesson quoted as yours is really yours.
+- Secret scrubbing and unsafe-text checks are pattern based, so review your lessons now and then.
+- Keyword recall misses most paraphrases (2 of 14 in `bench/lessons_recall.py`). The session index covers the gap while your lessons fit in about 3,000 characters.
+- SkillRefit keeps a local copy of each installed skill's text to detect changes.
+- `pause` or `disable` in a project silences its lessons. `SKILLREFIT_OFF=1` silences everything.
 
 ## See it work in 30 seconds
 
@@ -138,8 +196,8 @@ Five repeats gave the same counts. [See the timing, test design and raw results 
 
 ## How does learning stay under control?
 
-- **Local learning.** The learning engine uses Python and SQLite with no model calls. [Analytics](docs/usage.md#analytics) sends a random installation ID, activity, plugin version and diagnostic categories by default. Prompts and project data stay out of reports. Adaptive mode saves readable labels and code identifiers outside the project. Reminders enter normal Claude context and can add tokens.
-- **Scoped to your work.** English prompts and matching results can teach output formats and code identifier preferences. The engine can miss paraphrases. It cannot learn arbitrary procedures, train a model or rewrite a public skill.
+- **Local learning.** The original pattern engine uses Python and SQLite with no model calls; lesson reflection asks your Claude model for one extra turn. [Analytics](docs/usage.md#analytics) sends a random installation ID, activity, plugin version and diagnostic categories by default. Prompts and project data stay out of reports. Saved lessons do contain your instruction sentences and scrubbed commands, stored locally. Adaptive mode saves readable labels and code identifiers outside the project. Reminders enter normal Claude context and can add tokens.
+- **Scoped to your work.** English prompts and matching results can teach output formats and code identifier preferences. The engine can miss paraphrases. Lessons can hold any short instruction. Neither part trains a model or rewrites a public skill.
 - **Reversible as tools change.** Conflicting evidence can suspend a rule. Supply paired scores to skip advice for a model that no longer benefits. [Compare four workflows](https://haider1998.github.io/SkillRefit/examples.html) or run `python3 bench/scenarios.py`.
 
 [Website](https://haider1998.github.io/SkillRefit/) · [Short summaries](https://haider1998.github.io/SkillRefit/short-summaries.html) · [Architecture target](docs/architecture.md) · [Validation plan](docs/validation.md) · [Contribute](CONTRIBUTING.md) · [Apache 2.0](LICENSE)

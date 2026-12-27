@@ -125,3 +125,7 @@ The [latency script](../bench/latency.py) launched four fresh processes per synt
 The local suite passed 40 tests, both offline demos and plugin and marketplace validation. All six jobs in the [CI matrix](https://github.com/haider1998/SkillRefit/actions/runs/51876359410) passed on Python 3.11 and 3.14 on Ubuntu, macOS and Windows. It runs Python and synthetic hooks without a Claude installation. Real CLI integration, including a portable copy with an absolute Python path, was exercised on macOS only. Tests for switching models and changing plugin versions use synthetic events and operator scores. Real longitudinal behavior after upgrades remains open.
 
 [Reproduce the checks](../CONTRIBUTING.md)
+
+## Lessons layer, 0.5.0-alpha.1
+
+Linux, Claude Code 2.1.286, scripted model. A real plugin install and update kept a skill's lesson, asked for a recheck and showed the changed line. Session start took about 55 ms with 300 small skills and a warm cache. These runs show the mechanism works. They say nothing about live model quality or savings.

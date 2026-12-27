@@ -1,4 +1,38 @@
 {
+  "design": [
+    {
+      "prompt": "Build the checkout confirmation screen.",
+      "skill": "frontend-design",
+      "hint": "Project code convention: prefer identifier \"BrandButton\" over \"Button\"."
+    },
+    {
+      "prompt": "Build the checkout confirmation screen using Button.",
+      "skill": "frontend-design",
+      "hint": ""
+    },
+    {
+      "prompt": "Build the checkout confirmation screen.",
+      "skill": "doc-coauthoring",
+      "hint": ""
+    }
+  ],
+  "tests": [
+    {
+      "prompt": "Run the tests",
+      "skill": "Project",
+      "hint": "The project's package manager is pnpm."
+    },
+    {
+      "prompt": "Run npm test",
+      "skill": "Project",
+      "hint": ""
+    },
+    {
+      "prompt": "Draft a release summary",
+      "skill": "Project",
+      "hint": ""
+    }
+  ],
   "checkout": [
     {
       "prompt": "Change Reserve to Continue in checkout.html.",

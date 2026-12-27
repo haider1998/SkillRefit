@@ -40,7 +40,7 @@
     "priceCurrency": "USD"
   },
   "@id": "https://haider1998.github.io/SkillRefit/#plugin",
-  "softwareVersion": "0.4.0-alpha.2",
+  "softwareVersion": "0.5.0-alpha.1",
   "isAccessibleForFree": true,
   "subjectOf": {
     "@type": "TechArticle",
@@ -69,7 +69,7 @@
 <p>SkillRefit learns from your corrections and verified fixes, then reminds Claude what worked in the next chat.</p>
 <div class="actions"><a href="#start" class="btn install" aria-haspopup="dialog">Install SkillRefit <span aria-hidden="true">⌄</span></a><a class="btn secondary" href="#demo">Try the demo ↓</a></div>
 <a class="watch" href="checkout-vertical.mp4" aria-haspopup="dialog"><span aria-hidden="true">▶</span> Watch the checkout fix <span class="runtime">0:20 · Music</span></a>
-<p class="sub">Local learning · Zero extra model calls · Apache 2.0</p>
+<p class="sub">Local learning · Optional reflection · Apache 2.0</p>
 </div>
 <figure class="art">
 <svg role=img aria-label="A checkout file and its project folder" viewBox="0 0 560 465">
@@ -97,6 +97,10 @@
 <div class="steps interactive" role="group" aria-label="File recovery example">
 <button data-step="0" aria-pressed="false">Missed</button><button data-step="1" aria-pressed="false">Fixed</button><button data-step="2" aria-pressed="true">Reused</button>
 </div></figcaption></figure></div>
+<section class="row" id="updates">
+<div><small>New in 0.5 alpha</small><h2>Skills update. Your lessons stay.</h2></div>
+<div><p>Teach a preference or approve a fix once, for any kind of work. SkillRefit keeps it outside your skills, so an update cannot overwrite it. When a skill changes, Claude is asked to recheck the lessons linked to it. <a class="link" href="https://github.com/haider1998/SkillRefit#your-skills-update-your-lessons-stay">How it works ↗</a></p></div>
+</section>
 <section class="row" id="demo">
 <div>
 <span class="label">Interactive demo · No account needed</span>
@@ -274,7 +278,7 @@ python3 bench/scenarios.py</code></pre></div>
 <details><summary>Can a skill learn from a fix Claude made on its own?</summary><p>Yes, for supported recoveries. If one skill looks in the wrong folder and Claude then edits the same filename in the correct folder, SkillRefit can remind that skill to check the project tree in a fresh chat. A failed attempt alone teaches no lasting fix. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#learning-across-chats">See how it works ↗</a></p></details>
 <details><summary>What can it learn?</summary><p>The alpha recognizes specific English corrections for short summaries, npm or pnpm, and admin tables. Quickstart also learns some repeated output formats and naming preferences. It cannot learn arbitrary workflows or rewrite installed skills.</p></details>
 <details><summary>Does SkillRefit change Claude or my installed skills?</summary><p>SkillRefit adds short reminders to Claude Code’s context. The underlying model and skill files stay unchanged. Claude can still ignore a reminder. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md">Read the alpha test results ↗</a></p></details>
-<details><summary>What stays on my machine?</summary><p>The learning engine processes hook events locally. It stores decisions, counters and opaque identifiers outside the repository. Adaptive mode also saves readable labels and code names locally. Optional path memory can save and suggest verified project-relative filenames. By default, analytics sends a random installation ID, activity, plugin version and diagnostic categories. Run <code>python3 skillrefit.py analytics off</code> before setup or at any time to stop reporting across projects. Reports exclude prompts and project data. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics">See what gets sent ↗</a> Reminders enter Claude’s normal model context and can add tokens.</p></details>
+<details><summary>What stays on my machine?</summary><p>The learning engine processes hook events locally. It stores decisions, counters and opaque identifiers outside the repository. Adaptive mode also saves readable labels and code names locally. Optional path memory can save and suggest verified project-relative filenames. By default, analytics sends a random installation ID, activity, plugin version and diagnostic categories. Run <code>python3 skillrefit.py analytics off</code> before setup or at any time to stop reporting across projects. Reports exclude prompts and project data. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics">See what gets sent ↗</a> Reminders enter Claude’s normal model context and can add tokens. Lessons add readable instructions, scrubbed commands, recent prompts for up to seven days and copies of installed skill text, all stored locally.</p></details>
 <details><summary>How do I turn it off?</summary><p>From your project, run the SkillRefit launcher with <code>pause</code> to suspend learning and reminders. Use <code>status</code> to review decisions or <code>undo brief</code> to suspend just the short-summary preference.</p></details>
 </section>
 <dialog id="film" aria-labelledby="filmTitle">

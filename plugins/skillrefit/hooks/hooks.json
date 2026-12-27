@@ -15,6 +15,22 @@
             "onFailure": "continue"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "timeout": 2,
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/lessons.py",
+              "hook"
+            ],
+            "onFailure": "continue"
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [
@@ -28,6 +44,22 @@
               "-I",
               "-S",
               "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
+            ],
+            "onFailure": "continue"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "timeout": 2,
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/lessons.py",
+              "hook"
             ],
             "onFailure": "continue"
           }
@@ -49,7 +81,7 @@
             "onFailure": "continue"
           }
         ],
-        "matcher": "^(Skill|Edit|Write|AskUserQuestion)$"
+        "matcher": "^(Skill|Edit|Write|AskUserQuestion|mcp__.+)$"
       },
       {
         "matcher": "Bash",
@@ -101,13 +133,41 @@
               "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
             ],
             "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "command": "python3",
+            "timeout": 2,
+            "if": "Bash(curl *)",
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
+            ],
+            "onFailure": "continue"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "timeout": 2,
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/lessons.py",
+              "hook"
+            ],
+            "onFailure": "continue"
           }
         ]
       }
     ],
     "PostToolUseFailure": [
       {
-        "matcher": "^(Bash|PowerShell|Skill|Edit|Write|Read)$",
+        "matcher": "^(Bash|PowerShell|Skill|Edit|Write|Read|mcp__.+)$",
         "hooks": [
           {
             "type": "command",
@@ -117,6 +177,22 @@
               "-I",
               "-S",
               "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
+            ],
+            "onFailure": "continue"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "timeout": 2,
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/lessons.py",
+              "hook"
             ],
             "onFailure": "continue"
           }
@@ -138,6 +214,22 @@
             "onFailure": "continue"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "timeout": 2,
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/lessons.py",
+              "hook"
+            ],
+            "onFailure": "continue"
+          }
+        ]
       }
     ],
     "UserPromptExpansion": [
@@ -151,6 +243,22 @@
               "-I",
               "-S",
               "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
+            ],
+            "onFailure": "continue"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "timeout": 2,
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/lessons.py",
+              "hook"
             ],
             "onFailure": "continue"
           }
@@ -185,6 +293,25 @@
               "-I",
               "-S",
               "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"
+            ],
+            "onFailure": "continue"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^Skill$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "timeout": 2,
+            "args": [
+              "-I",
+              "-S",
+              "${CLAUDE_PLUGIN_ROOT}/scripts/lessons.py",
+              "hook"
             ],
             "onFailure": "continue"
           }

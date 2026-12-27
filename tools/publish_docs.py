@@ -153,7 +153,7 @@ def build():
     for r in ROWS:
         table.append(f"| [{r['skill']}]({r['source']}) | [{r['title']}]({PAGE}#{r['skill']}) | {', '.join(r['labels'])} |")
     readme = replace_block((ROOT / "README.md").read_text(encoding="utf-8"), "skills", "\n".join(table))
-    release = f"**{VERSION}** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · No extra learning calls"
+    release = f"**{VERSION}** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · Optional end-of-turn reflection"
     readme = replace_block(readme, "release", release)
     home = replace_block((SITE / "index.html").read_text(encoding="utf-8"), "cards", cards("skills.html"))
     home = replace_block(home, "replays", demo_cards())
@@ -168,7 +168,7 @@ def build():
     sitemap += [f"  <url><loc>{escape(url)}</loc></url>" for url in sorted(locations)]
     llms = f"""# SkillRefit
 
-> Open-source Claude Code plugin {VERSION}. Learns selected project preferences and verified fixes across chats. Reminders enter normal model context. No extra learning calls or edits to installed skills.
+> Open-source Claude Code plugin {VERSION}. Saves preferences, rules and fixes as local lessons that carry across projects and survive skill updates. Reminders enter normal model context. An optional end-of-turn reflection uses one extra model turn. No edits to installed skills.
 
 ## Documentation
 

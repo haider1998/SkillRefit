@@ -25,6 +25,10 @@ The optional integration scripts require Claude Code with python3 on PATH. The c
 
 For a new learning rule include a matching case, an exception and a rollback test. Use synthetic examples. Do not post transcripts, API keys, private project paths or customer data. Keep rules scoped and reversible. Contributions should preserve the default of zero model calls by the learning engine. Report sensitive issues privately to the repository owner.
 
+## Lessons and skill tracking
+
+`scripts/lessons.py` and `scripts/skills.py` hold this layer. Skill files are read only. Anything inferred by an agent must start as pending. Run `python3 bench/lessons_recall.py` after changing matching, and both `bench/*_smoke.py` lesson scripts with Claude Code installed after changing hooks.
+
 ## Keep site examples and documentation in sync
 
 Edit [the shared examples](docs/skills.json) and run the following commands from the repository root.

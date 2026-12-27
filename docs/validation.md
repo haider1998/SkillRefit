@@ -75,3 +75,14 @@ All cases use synthetic projects. Keep the evaluation prompts out of the learnin
 ## 5. Publication format
 
 Publish a versioned UTF-8 results file with one row per run and a concise Markdown summary. Include case, arm, configuration, first-pass result, repeat corrections, active seconds, setup seconds, input and output tokens, cached usage, measured spend or unknown, hook timing, scope error and rollback status. Publish the fixture, scoring rule, reproduction steps and failed cases together. Keep private transcripts out of the repository.
+
+## 6. Lessons: what is checked and what is not
+
+| Checked offline | How |
+|---|---|
+| Capture, approval, scope, retirement, pause | `tests/test_lessons.py` |
+| Survival, recheck and rescue across skill updates | `tests/test_skill_updates.py` |
+| Recall and false alarms | `bench/lessons_recall.py`, 14 authored lessons. Cue reuse 14/14, paraphrase 2/14, unrelated requests 0/10 |
+| Real Claude Code hooks with a scripted model | `bench/lessons_smoke.py`, `bench/skill_update_smoke.py` |
+
+Not yet measured: whether a live model writes useful lessons, follows them, or judges a stale one correctly. Run 20 or more real tasks with SkillRefit on and off. Count repeated instructions, failed tool calls, lessons you would keep and extra tokens. Publish misses along with wins.
