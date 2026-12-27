@@ -2,7 +2,7 @@
 
 # SkillRefit · Self-improving AI skills for Claude Code
 
-**Your AI skills get more useful as you work.** SkillRefit is a self-learning layer for the skills you already use. It automatically picks up supported corrections, workflow preferences and verified recoveries from everyday work, then brings relevant lessons into future sessions. Reuse knowledge across trusted projects so your experience compounds over time. Your installed skills stay untouched.
+**Stop repeating the same corrections to Claude Code.** SkillRefit is a self-learning layer that learns supported preferences, corrections and verified fixes from everyday work and recalls relevant lessons in future sessions. Your installed skills stay untouched, and you can reuse lessons across trusted projects.
 
 [**Try the interactive demo ↗**](https://haider1998.github.io/SkillRefit/#demo)  ·  [Skill examples](docs/skills.md)  ·  [Installation](#use-it-in-one-project)  ·  [Benchmarks](docs/results.md)  ·  [Feedback](https://github.com/haider1998/SkillRefit/issues/new?template=feedback.md)  ·  [Privacy](docs/usage.md#data-and-recovery)
 
@@ -11,6 +11,26 @@
 **0.5.0-alpha.2** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · Optional end-of-turn reflection
 
 <!-- /sync:release -->
+
+[![CI](https://github.com/haider1998/SkillRefit/actions/workflows/ci.yml/badge.svg)](https://github.com/haider1998/SkillRefit/actions/workflows/ci.yml)
+
+## See it work in 30 seconds
+
+[![Two matching replies start a local trial. A meeting recap gets the preferred headings. A plain text request gets no reminder.](site/learning.svg)](https://haider1998.github.io/SkillRefit/#demo)
+
+Run the meeting example using the actual hooks with sample replies. No Claude account, API key or pip packages required (Git and Python 3.11+).
+
+```sh
+git clone https://github.com/haider1998/SkillRefit.git
+cd SkillRefit
+python3 bench/demo.py
+```
+
+On Windows, use `py -3 bench/demo.py`. The demo runs in a disposable project and ends by undoing the preference.
+
+**Ready to use it in Claude Code?** [Start in one project](#use-it-in-one-project) with the two-command quickstart. Or explore the interactive [Figma workflow](https://haider1998.github.io/SkillRefit/#demo?figma=0) and [proxy recovery](https://haider1998.github.io/SkillRefit/#demo?proxy=0) scenarios, which use optional shared workflow profiles. Run `python3 bench/site_demo.py` to verify all eighteen replay cases.
+
+**Measured offline:** 14/14 direct cues recalled, 8/14 paraphrases recalled (up from 2/14), and 0/10 unrelated prompts triggered a reminder in the authored recall suite. A separate follow-up suite recalled 6/11 with 0/11 triggered controls. These are synthetic tests, not live-model performance or cost savings. [Results and reproduction commands](docs/results.md).
 
 ## Skills that improve through everyday work
 
@@ -60,27 +80,9 @@ python3 skillrefit.py lesson adopt my-skill       # keep lines you typed into a 
 - The end-of-turn reflection costs an extra model turn, at most three per session. Projects that opt into an isolated [workflow profile](docs/usage.md#share-workflows-across-selected-projects) use deterministic profile learning without global lesson hooks. It is skipped in scripted `claude -p` runs. `SKILLREFIT_REFLECT=off` disables it.
 - Lessons are stored locally. Your last ten prompts per session are kept, scrubbed and truncated, for up to seven days to check that a lesson quoted as yours is really yours.
 - Secret scrubbing and unsafe-text checks are pattern based, so review your lessons now and then.
-- Local cue matching can still miss paraphrases (8 of 14 in the authored `bench/lessons_recall.py` cases, up from 2 of 14). The session index covers the gap while your lessons fit in about 3,000 characters.
+- Local cue matching can still miss paraphrases (8 of 14 recalled in the authored `bench/lessons_recall.py` cases, up from 2 of 14). The session index provides additional coverage while your lessons fit in about 3,000 characters.
 - SkillRefit keeps a local copy of each installed skill's text to detect changes.
 - `pause` or `disable` in a project silences its lessons. `SKILLREFIT_OFF=1` silences everything.
-
-## See it work in 30 seconds
-
-During ordinary development, you refine a UI component convention or Claude recovers from a failed test command. SkillRefit can pick up those lessons and bring them into a fresh chat at the right moment. The same mechanism also learns repeated meeting formats.
-
-Try [Figma across projects](https://haider1998.github.io/SkillRefit/#demo?figma=0) or [proxy recovery](https://haider1998.github.io/SkillRefit/#demo?proxy=0). Both use an optional shared workflow profile. Explore the [interactive developer scenarios](https://haider1998.github.io/SkillRefit/#demo) or run `python3 bench/site_demo.py` to verify all eighteen replay cases.
-
-![Two matching replies start a local trial. A meeting recap gets the preferred headings. A plain text request gets no reminder.](site/learning.svg)
-
-Run the meeting example using the actual hooks with sample replies. No Claude account, API key or pip packages required.
-
-```sh
-git clone https://github.com/haider1998/SkillRefit.git
-cd SkillRefit
-python3 bench/demo.py
-```
-
-On Windows, use `py -3 bench/demo.py`. The demo runs in a disposable project and ends by undoing the preference.
 
 ## What carries over to a new chat?
 
