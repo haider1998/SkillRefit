@@ -7,7 +7,7 @@
     {
       "name": "skillrefit",
       "source": "./plugins/skillrefit",
-      "description": "Local, reversible project preferences for Claude Code.",
+      "description": "Self-learning AI skills for Claude Code: capture supported preferences and verified fixes, recall them across sessions, and keep lessons through skill updates.",
       "version": "0.5.0-alpha.2"
     }
   ],

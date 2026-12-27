@@ -1,0 +1,60 @@
+# SkillRefit — Self-learning AI skills for Claude Code
+
+Stop repeating the same corrections to Claude Code. SkillRefit learns supported preferences and verified fixes from everyday work and recalls relevant lessons in later sessions. Lessons stay separate from installed skills, so skill updates do not overwrite them. Broader inferred lessons require approval before reuse.
+
+[Interactive demo](https://haider1998.github.io/SkillRefit/#demo) · [Source and full documentation](https://github.com/haider1998/SkillRefit) · [Validation results](https://github.com/haider1998/SkillRefit/blob/main/docs/results.md)
+
+## Installation
+
+Requirements: Git, Python 3.11 or newer, and Claude Code. Start in a disposable or trusted project. For a first run, use the launcher, which activates adaptive learning and preserves existing project settings:
+
+```sh
+git clone https://github.com/haider1998/SkillRefit.git ~/SkillRefit
+python3 ~/SkillRefit/skillrefit.py quickstart
+```
+
+On Windows PowerShell, clone to `"$HOME/SkillRefit"` and use `py -3 "$HOME/SkillRefit/skillrefit.py" quickstart`.
+
+For a persistent installation with Claude Code 2.1.292 or newer, the marketplace can be installed in one step from the project:
+
+```sh
+claude plugin install skillrefit --marketplace haider1998/SkillRefit --scope local
+```
+
+Installing the plugin alone is not the full adaptive setup. Follow the [project-local marketplace setup](https://github.com/haider1998/SkillRefit#load-automatically-in-this-project) to enable the adaptive engine and configure Claude's Python executable. Do not load both the marketplace installation and the launcher in the same session.
+
+## Usage
+
+1. During normal work, ask Claude to use three headings for a meeting recap: Decisions, Next Steps and Owners. Confirm the result uses them.
+2. Start a fresh Claude session in the same project and ask for another meeting recap without repeating the convention. SkillRefit can supply the relevant reminder.
+3. Ask for plain text instead. A direct exception takes priority over a learned format.
+
+SkillRefit can also capture supported corrections and successful recoveries, such as switching from a failed test command to the package manager declared by the project. It does not guarantee that every preference or paraphrase will be captured or recalled.
+
+Use the plugin's `manage` skill to inspect local decisions and its `remember` skill to save or manage reusable lessons. You can also run `python3 ~/SkillRefit/skillrefit.py status`, `lesson list` or `pause` from the project. [Full command reference and removal instructions](https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md).
+
+## Demo and visuals
+
+![Demo illustration: matching replies create a local trial, a fresh recap gets the preference and an unrelated request gets no reminder](https://haider1998.github.io/SkillRefit/learning.svg)
+
+Try a reproducible replay against the actual hooks without a Claude account or API key:
+
+```sh
+git clone https://github.com/haider1998/SkillRefit.git
+cd SkillRefit
+python3 bench/demo.py
+```
+
+The demo uses sample replies in a disposable project and undoes the learned convention at the end. It is not a live-model benchmark. Explore [additional coding and design workflow replays](https://haider1998.github.io/SkillRefit/#demo).
+
+## Local data, hooks and safety
+
+- Usage and diagnostics reporting are off for new installations; existing settings are preserved. To explicitly disable reporting, run `python3 ~/SkillRefit/skillrefit.py analytics off` before setup.
+- Hooks run local Python scripts in response to Claude lifecycle and tool events. They observe supported Bash, file-edit and other events to capture verified workflow experience; inspect the [hook manifest](https://github.com/haider1998/SkillRefit/blob/main/plugins/skillrefit/hooks/hooks.json) before installation.
+- Lessons, installed skill text and scrubbed recent prompts are stored locally. Relevant reminders enter the normal Claude context. Scrubbing is pattern-based; review stored lessons and avoid using sensitive real data in examples.
+- Optional end-of-turn reflection can require extra model turns. `SKILLREFIT_REFLECT=off` disables reflection; `SKILLREFIT_OFF=1` disables SkillRefit hooks. Inferred lessons require approval before reuse.
+- SkillRefit is an alpha project. Offline tests do not establish live-model accuracy, token savings or production security. [Privacy, retention and recovery](https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#data-and-recovery).
+
+## Feedback and license
+
+Apache-2.0. [Report a first-session result](https://github.com/haider1998/SkillRefit/issues/new?template=first-session.md) using fictional examples only. Contributions and independent recall cases are welcome.

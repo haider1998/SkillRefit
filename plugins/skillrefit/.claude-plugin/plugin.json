@@ -1,8 +1,10 @@
 {
   "name": "skillrefit",
   "version": "0.5.0-alpha.2",
-  "description": "Learn scoped project preferences from repeated corrections and preserve them across skill updates.",
+  "description": "Self-learning AI skills for Claude Code. Automatically learns supported preferences, corrections and verified fixes from daily work, recalls relevant lessons across sessions, and preserves them through skill updates.",
   "author": {"name": "haider1998"},
-  "homepage": "https://github.com/haider1998/SkillRefit",
-  "license": "Apache-2.0"
+  "homepage": "https://haider1998.github.io/SkillRefit/",
+  "repository": "https://github.com/haider1998/SkillRefit",
+  "license": "Apache-2.0",
+  "keywords": ["claude-code", "agent-skills", "self-learning", "agent-memory", "developer-tools", "local-first", "workflow-automation"]
 }

@@ -13,6 +13,7 @@
 <!-- /sync:release -->
 
 [![CI](https://github.com/haider1998/SkillRefit/actions/workflows/ci.yml/badge.svg)](https://github.com/haider1998/SkillRefit/actions/workflows/ci.yml)
+[![Listed on ClaudePluginHub](https://www.claudepluginhub.com/badge/haider1998-skillrefit-plugins-skillrefit)](https://www.claudepluginhub.com/plugins/haider1998-skillrefit-plugins-skillrefit)
 
 ## See it work in 30 seconds
 
