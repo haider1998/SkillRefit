@@ -3,6 +3,7 @@
 Half of the positive requests reuse a cue word and half are paraphrases, to show the limit of
 keyword matching. These are authored examples, not user data.
 """
+from contextlib import closing
 from pathlib import Path
 import os
 import sys
@@ -37,21 +38,21 @@ UNRELATED = ["Explain the CAP theorem", "Translate good morning to Japanese", "W
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         os.environ["SKILLREFIT_HOME"] = tmp + "/data"
-        db = lessons.connect()
-        ids = [lessons.add(db, text, context="", source="agent", status="active", cues=cues)
-               for text, cues, *_ in CASES]
-        noise = total = 0
-        for column, label in ((2, "requests reusing a cue"), (3, "paraphrased requests")):
-            hit = 0
-            for ident, case in zip(ids, CASES):
-                got = [r["id"] for r in lessons.relevant(db, "", case[column])]
-                hit += ident in got
-                noise += len([i for i in got if i != ident])
-                total += len(got)
-            print(f"{label}: {hit}/{len(CASES)} recalled")
-        false = sum(bool(lessons.relevant(db, "", text)) for text in UNRELATED)
-        print(f"unrelated requests that got a lesson: {false}/{len(UNRELATED)}")
-        print(f"other lessons delivered alongside: {noise} of {total} deliveries")
+        with closing(lessons.connect()) as db:
+            ids = [lessons.add(db, text, context="", source="agent", status="active", cues=cues)
+                   for text, cues, *_ in CASES]
+            noise = total = 0
+            for column, label in ((2, "requests reusing a cue"), (3, "paraphrased requests")):
+                hit = 0
+                for ident, case in zip(ids, CASES):
+                    got = [r["id"] for r in lessons.relevant(db, "", case[column])]
+                    hit += ident in got
+                    noise += len([i for i in got if i != ident])
+                    total += len(got)
+                print(f"{label}: {hit}/{len(CASES)} recalled")
+            false = sum(bool(lessons.relevant(db, "", text)) for text in UNRELATED)
+            print(f"unrelated requests that got a lesson: {false}/{len(UNRELATED)}")
+            print(f"other lessons delivered alongside: {noise} of {total} deliveries")
 
 
 if __name__ == "__main__":
