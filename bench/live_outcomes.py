@@ -1,7 +1,6 @@
 """Opt-in live paired experiment with identical seeded knowledge in native memory.
 
-Dry run by default. Real inference requires a dedicated ANTHROPIC_API_KEY, a model
-and an explicit aggregate USD budget. No source files, credentials or real user
+Dry run by default. Real inference requires a dedicated API key or explicit local account mode, a model and an aggregate nominal USD budget. No source files, credentials or real user
 data are included in prompts. Output is a private JSONL record of synthetic tasks.
 """
 import argparse
@@ -89,15 +88,15 @@ def score(case, reply):
     return bool(text) and contains_facts() and "\n" not in text and not re.search(r"(?i)^(?:#|[-*]|Decisions:|Next Steps:|Owners:)", text)
 
 
-def sequence(repeats):
+def sequence(repeats, cases=CASES):
     for n in range(repeats):
-        for i, case in enumerate(CASES):
+        for i, case in enumerate(cases):
             # Balance which arm runs first across families and repeats.
             for arm in (("native", "refit") if (n + i) % 2 == 0 else ("refit", "native")):
                 yield n, case, arm
 
 
-def run_case(claude, case, arm, model, per_call):
+def run_case(claude, case, arm, model, per_call, account_config=None):
     with tempfile.TemporaryDirectory(prefix="skillrefit-live-") as tmp:
         base = Path(tmp).resolve()
         project = base / "project"
@@ -111,6 +110,11 @@ def run_case(claude, case, arm, model, per_call):
                "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "DISABLE_AUTOUPDATER": "1",
                "DISABLE_TELEMETRY": "1"}
         env.pop("CLAUDECODE", None)
+        if account_config is not None:
+            # Keep the authenticated config location; do not copy/export credentials.
+            # Use a dedicated CLI config directory to avoid personal settings and plugins.
+            env.update(HOME=str(Path.home()), USERPROFILE=str(Path.home()),
+                       CLAUDE_CONFIG_DIR=str(account_config))
         if arm == "refit":
             subprocess.run([sys.executable, str(ROOT / "skillrefit.py"), "enable", "--adaptive"],
                            cwd=project, env=env, capture_output=True, check=True)
@@ -186,6 +190,10 @@ def main():
     parser.add_argument("--summarize", type=Path, help="read an existing JSONL result without model calls")
     parser.add_argument("--repeats", type=int, default=5)
     parser.add_argument("--model")
+    parser.add_argument("--cases", nargs="+", choices=[case.name for case in CASES],
+                        help="Limit the experiment to named families")
+    parser.add_argument("--account-config", type=Path,
+                        help="Dedicated Claude config directory already logged into a subscription account")
     parser.add_argument("--budget-usd", type=float)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
@@ -198,20 +206,43 @@ def main():
         return
     if args.repeats < 1:
         parser.error("repeats must be positive")
-    plan = list(sequence(args.repeats))
-    print(f"{len(CASES)} synthetic families, {len(plan)//2} pairs, {len(plan)} model calls")
+    cases = tuple(case for case in CASES if not args.cases or case.name in args.cases)
+    plan = list(sequence(args.repeats, cases))
+    print(f"{len(cases)} synthetic families, {len(plan)//2} pairs, {len(plan)} model calls")
     if not args.execute:
-        for case in CASES:
+        for case in cases:
             print(case.name, "-", case.format, "-", case.prompt)
         print("Dry run: no model calls made.")
         return
     if not args.model or not args.output or not args.budget_usd or not math.isfinite(args.budget_usd) or args.budget_usd <= 0:
         parser.error("execution requires --model, --budget-usd and --output")
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        parser.error("Set a dedicated Anthropic API credential in the environment before execution.")
+    if not args.account_config and not os.environ.get("ANTHROPIC_API_KEY"):
+        parser.error("Use a dedicated API credential or --account-config with an already signed-in account.")
     claude = shutil.which("claude")
     if not claude:
         parser.error("Claude Code CLI required")
+    if args.account_config:
+        args.account_config = args.account_config.expanduser().resolve()
+        if args.account_config == (Path.home() / ".claude").resolve():
+            parser.error("Use a dedicated benchmark config directory, not the normal ~/.claude config.")
+        if any(os.environ.get(name) for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN",
+                "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_USE_BEDROCK",
+                "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY")):
+            parser.error("Account mode requires the normal first-party subscription auth, without API/provider environment overrides.")
+        auth_env = dict(os.environ, CLAUDE_CONFIG_DIR=str(args.account_config))
+        auth_env.pop("CLAUDECODE", None)
+        try:
+            auth = subprocess.run([claude, "auth", "status", "--json"], env=auth_env,
+                                  capture_output=True, text=True, timeout=15)
+            status = json.loads(auth.stdout)
+        except (ValueError, subprocess.TimeoutExpired):
+            parser.error("Cannot verify Claude account configuration.")
+        if not status.get("loggedIn") or status.get("apiProvider") != "firstParty":
+            parser.error("Dedicated Claude account config is not logged in to the first-party provider.")
+        # OAuth login can still be for a metered Console account. Restrict this mode
+        # to subscription login; avoid treating a cost estimate as an invoice cap.
+        if status.get("authMethod") != "claude.ai":
+            parser.error("Account mode expects a Claude subscription login.")
     # Equal caps per arm; CLI cap is per invocation, not a guaranteed provider invoice cap.
     per_call = args.budget_usd / len(plan)
     spent = 0.0
@@ -220,7 +251,7 @@ def main():
         for repeat, case, arm in plan:
             if spent + per_call > args.budget_usd + 1e-8:
                 break
-            record = run_case(claude, case, arm, args.model, per_call)
+            record = run_case(claude, case, arm, args.model, per_call, args.account_config)
             row = {"repeat": repeat, "case": case.name, "arm": arm, "model": args.model, **record}
             out.write(json.dumps(row) + "\n")
             out.flush()

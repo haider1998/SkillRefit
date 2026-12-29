@@ -3,32 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Claude Code memory and SkillRefit | When to use both</title>
+<title>SkillRefit vs Claude Code auto memory, claude-mem and claude-smart</title>
 <meta name="description" content="Compare Claude Code auto memory, project instructions and SkillRefit for recurring skill corrections. See measured context delivery, trade-offs and a reproducible test.">
 <link rel="canonical" href="https://haider1998.github.io/SkillRefit/memory-comparison.html">
 <meta property="og:type" content="article">
-<meta property="og:title" content="When should you use SkillRefit with Claude Code memory?">
+<meta property="og:title" content="What does SkillRefit add to Claude Code memory?">
 <meta property="og:description" content="Compare recurring conventions, skill updates, exceptions and published scripted results.">
 <meta property="og:url" content="https://haider1998.github.io/SkillRefit/memory-comparison.html">
 <meta property="og:image" content="https://haider1998.github.io/SkillRefit/skillrefit-social.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=signal">
+<link rel="stylesheet" href="style.css?v=repair">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"When should you use SkillRefit with Claude Code memory?","url":"https://haider1998.github.io/SkillRefit/memory-comparison.html","author":{"@type":"Organization","name":"SkillRefit contributors","url":"https://github.com/haider1998/SkillRefit"},"about":{"@type":"SoftwareApplication","name":"SkillRefit","url":"https://haider1998.github.io/SkillRefit/"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"What does SkillRefit add to Claude Code memory?","url":"https://haider1998.github.io/SkillRefit/memory-comparison.html","author":{"@type":"Organization","name":"SkillRefit contributors","url":"https://github.com/haider1998/SkillRefit"},"about":{"@type":"SoftwareApplication","name":"SkillRefit","url":"https://haider1998.github.io/SkillRefit/"}}
 </script>
 </head>
 <body>
 <header><div class="wrap"><a class="brand" href="./"><img src="logo.svg" alt="" width="34" height="34">SkillRefit</a><a class="btn github" href="./#start">Try SkillRefit ↗</a></div></header>
 <main class="guide wrap">
 <small>Practical guide · Alpha</small>
-<h1>When should you use SkillRefit with Claude Code memory?</h1>
-<p>Keep native memory enabled if it meets your needs. SkillRefit is an optional learning layer for recurring corrections, verified recoveries and skill-specific preferences that need to carry into fresh sessions.</p>
-<h2>Choose the simplest fit</h2>
-<p><strong>Project instructions.</strong> Use CLAUDE.md for a known, stable convention you want available in the project.</p>
-<p><strong>Native auto memory.</strong> Use Claude Code's own memory when it already recalls the context you need. If reusing it solves the recurring problem, you may need nothing else.</p>
-<p><strong>SkillRefit.</strong> Try it when conventions repeatedly need correction, successful retries need to carry forward or local lessons should survive upgrades of installed skills. Supported patterns can be learned automatically. Inferred lessons require approval. Existing skills remain untouched. <a href="skill-updates.html">Review preferences after a skill update.</a></p>
-<h2>What the published comparison measured</h2>
+<h1>What does SkillRefit add to Claude Code memory?</h1>
+<p><strong>SkillRefit checks whether a previous fix still applies.</strong> Claude Code’s auto memory alone doesn’t track a failed command, verify its successful retry against project settings and pause the rule when those settings change.</p>
+<p>For example, <code>npm test</code> fails. Claude retries with <code>pnpm test</code> and it passes. SkillRefit checks that <code>package.json</code> declares pnpm. You never have to say “remember this.”</p>
+<h2>What happens in the next chat?</h2>
+<blockquote>“Run the tests” → Remind Claude to use pnpm.<br>“Run npm test” → Skip this reminder once.<br>Project switches to npm → Put the pnpm rule on hold at the next matching request.</blockquote>
+<p><a href="./#demo?tests=0">Replay the fix</a> · <a href="./#demo?tests=1">Try the override</a> · <a href="https://github.com/haider1998/SkillRefit/blob/main/tests/test_continuity.py">Inspect the hook test ↗</a></p>
+<h2 id="memory-files">Where does the check happen?</h2>
+<p>In adaptive mode, SkillRefit stores the rule in local SQLite. A hook checks the request and project settings before adding context. Claude chooses which command to run.</p>
+<p><a href="https://code.claude.com/docs/en/memory#auto-memory">Claude Code auto memory</a> saves selected feedback and project context in Markdown notes indexed by <code>MEMORY.md</code>. Claude can inspect the project itself. SkillRefit runs this check automatically even if Claude never opens a note.</p>
+<h2>How do other learning tools compare?</h2>
+<p>For searchable history across sessions, <a href="https://github.com/thedotmack/claude-mem">claude-mem</a> captures activity and compresses it into context. For turning corrections into reusable skills across Claude Code, Codex and OpenCode, see <a href="https://github.com/ReflexioAI/claude-smart">claude-smart</a>.</p>
+<p>SkillRefit also keeps lessons outside installed skills. After an update, <a href="skill-updates.html">retire a lesson</a> if the skill now covers it.</p>
+<p>If you maintain the skill itself, <a href="https://claude.com/resources/articles/improving-skill-creator-test-measure-and-refine-agent-skills">Anthropic’s skill-creator</a> helps you run evaluations and compare versions. SkillRefit serves the person using the skill who wants a local convention to survive those releases.</p>
+<h2 id="experiment">What the published comparison measured</h2>
 <p>In the SkillRefit 0.4 scripted comparison, five repeats of four follow-up tasks measured whether the desired context arrived before Claude read a linked memory note.</p>
 <div class="benchmark">
 <div class="bar">Native memory before lookup <strong>0 / 4</strong></div>

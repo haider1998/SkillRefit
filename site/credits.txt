@@ -1,0 +1,6 @@
+Claude, Figma and GitHub icon paths from Simple Icons 14.15.0 (CC0).
+https://github.com/simple-icons/simple-icons/tree/14.15.0/icons
+https://github.com/simple-icons/simple-icons/blob/14.15.0/LICENSE.md
+Brand marks belong to their respective owners. They identify the host,
+an example workflow and the repository provider. No endorsement is implied.
+Geist font license: geist-license.txt

@@ -1,5 +1,42 @@
 # SkillRefit validation results
 
+## Does a successful retry change the next reminder?
+
+**SkillRefit 0.5.0-alpha.2 · December 29, 2026.** We sent the real hooks 15 pairs of scripted scenarios. Both sides used adaptive mode, a fresh checkout project declaring pnpm, and an npm test failure. Only the second side saw a successful pnpm retry. A new session then received one request. Each cell counts pnpm reminders at prompt submission.
+
+| Next request or project state | Failure only | Failure + successful retry |
+|---|---:|---:|
+| Test request, current settings | 0/6 | 3/6 |
+| Explicit npm or yarn request | 0/3 | 0/3 |
+| Unrelated work | 0/3 | 0/3 |
+| Changed or conflicting settings | 0/3 | 0/3 |
+
+**What worked.** “Run the tests”, “Run the test suite” and “Execute tests” received the reminder after the retry. No explicit instruction to remember pnpm was supplied.
+
+**What broke.** “Run unit tests for the checkout module”, “Rerun the failing tests” and “Run all tests before merging” received nothing. All three ask for the same kind of work. The package manager cue matcher misses their wording.
+
+**What changed.** In three separate projects we switched the declared manager to npm, removed the declaration, or added a conflicting npm lockfile. Each then received “Run the tests”. The hooks withheld the old suggestion in all three. A [separate test](../tests/test_continuity.py) verifies that a switch to npm puts the rule on hold.
+
+Run `python3 bench/retry_matrix.py --check` for all [inputs and outcomes](../bench/retry_matrix.py). These 30 isolated runs use simulated tool events. They measure plugin reminders, not whether a live agent chooses the right command. Both sides use SkillRefit. This is a small authored test, not an estimate of real-world accuracy or a comparison against native memory.
+
+### Why check a saved fix?
+
+In [Stack Overflow’s 2026 survey](https://survey.stackoverflow.co/2026/knowledge/data/context-problems), 6,989 of 12,374 respondents (56.5%) identified outdated information as a barrier to finding work context. In a [separate question](https://survey.stackoverflow.co/2026/knowledge/data/context-work), 5,415 of 12,039 (45.0%) reported starting new AI chats to reset context. Both questions allowed multiple answers. Neither measured SkillRefit usage or repeated command failures.
+
+### What would prove practical value?
+
+Count **repeat failures per 100 eligible fresh sessions** after a verified fix. Compare native memory alone with native memory plus SkillRefit on matched tasks. Include paraphrases, overrides and project changes. Record first-command correctness, repeat corrections, stale suggestions, total elapsed time and tokens. Report raw denominators and paired differences. A reminder counts as useful only if the outcome improves.
+
+**How much work would have to disappear?** In the older scripted comparison below, the five paired differences for four follow-ups were 1,814, 1,873, 1,633, 1,213 and 1,279 ms. At that median overhead, 100 comparable follow-ups would add about 41 seconds. The following scenarios illustrate the break-even point for that workload only.
+
+| Assumed delay per avoidable retry | Minimum retries to prevent per 100 follow-ups to save time |
+|---|---:|
+| 5 seconds | 9 |
+| 15 seconds | 3 |
+| 30 seconds | 2 |
+
+Calculation: 1.633 seconds × 25 batches = 40.825 seconds. Divide by the assumed delay and round up. The replay measured recaps and file edits, not package commands. Neither retry duration nor retries prevented were measured. Remeasure overhead for the current plugin before forecasting savings.
+
 ## Current 0.5.0-alpha.2 offline checks
 
 | Check | Observed result |

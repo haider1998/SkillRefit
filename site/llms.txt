@@ -4,6 +4,8 @@
 
 ## Documentation
 
+- [How SkillRefit learns and when it stays silent](https://haider1998.github.io/SkillRefit/#architecture)
+- [Architecture diagram](https://haider1998.github.io/SkillRefit/architecture.svg)
 - [Project and interactive demo](https://haider1998.github.io/SkillRefit/#demo)
 - [Replay the eighteen demo cases with local hooks](https://github.com/haider1998/SkillRefit/blob/main/bench/site_demo.py)
 - [Install SkillRefit in one project](https://haider1998.github.io/SkillRefit/#start)
@@ -17,12 +19,17 @@
 
 ## Claude Code auto memory comparison
 
+SkillRefit can store a verified test recovery as a project rule in local SQLite. An explicit npm request skips the pnpm reminder once. A switch to npm in package.json puts the rule on hold on the next matching request.
+
 - In scripted follow-ups, SkillRefit supplied the right context before a linked note was read in 4 of 4 cases. Native memory supplied it in 0 of 4 before the read and 4 of 4 afterward.
 - The test covers meeting headings and a checkout file path. It measures context delivery.
 
 ## Evidence and limitations
 
-- [When to use SkillRefit with native memory](https://haider1998.github.io/SkillRefit/memory-comparison.html) — practical alternatives and trade-offs.
+- [Retry experiment](https://haider1998.github.io/SkillRefit/#retry-results) — SkillRefit on both sides, simulated tool events. A pnpm reminder appeared on 3/6 test requests after a verified retry versus 0/6 after failure alone. No reminders on 9 controls. Live command success and time savings are unknown.
+- [Reproduce all 15 pairs](https://github.com/haider1998/SkillRefit/blob/main/bench/retry_matrix.py)
+
+- [CLAUDE.md, MEMORY.md, SkillRefit and other memory tools](https://haider1998.github.io/SkillRefit/memory-comparison.html) — practical alternatives and trade-offs.
 - [Test results and native memory comparison](https://raw.githubusercontent.com/haider1998/SkillRefit/main/docs/results.md) — context delivery only. Live answer quality remains unmeasured.
 - [Offline replay](https://github.com/haider1998/SkillRefit/blob/main/bench/skill_guides.py) — real hooks with synthetic replies. No public skills or live models are run.
 - [Four interactive scenarios](https://github.com/haider1998/SkillRefit/blob/main/bench/scenarios.py)

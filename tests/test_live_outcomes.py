@@ -29,6 +29,13 @@ class LiveOutcomes(unittest.TestCase):
         self.assertEqual(len(plan), 60)
         self.assertEqual(sum(arm == "native" for _, _, arm in plan[::2]), 15)
 
+    def test_selected_case_sequence(self):
+        cases = (pilot.CASES[0], pilot.CASES[-1])
+        plan = list(pilot.sequence(2, cases))
+        self.assertEqual(len(plan), 8)
+        self.assertEqual({case.name for _, case, _ in plan}, {"meeting", "exception"})
+        self.assertEqual([arm for _, _, arm in plan[::2]], ["native", "refit", "refit", "native"])
+
     def test_summary_excludes_unpaired_calls_and_keeps_failures(self):
         def row(case, arm, success, error=False, cost=0.01):
             return dict(repeat=0, case=case, arm=arm, success=success, error=error,
