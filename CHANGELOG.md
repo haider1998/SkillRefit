@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Improved
+
+- *Less salt* is retold in 3:04, down from 3:51, with two measured results and their limits on screen. The tall version shows its captions in the picture, and the cut to share is 1:07.
+
 ## 0.5.0-alpha.6
 
 ### Added
