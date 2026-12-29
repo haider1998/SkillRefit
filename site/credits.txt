@@ -4,3 +4,6 @@ https://github.com/simple-icons/simple-icons/blob/14.15.0/LICENSE.md
 Brand marks belong to their respective owners. They identify the host,
 an example workflow and the repository provider. No endorsement is implied.
 Geist font license: geist-license.txt
+Film music: original, played on recordings by Versilian Studios (CC0 1.0).
+https://github.com/sgossner/VSCO-2-CE
+https://github.com/sgossner/VCSL
