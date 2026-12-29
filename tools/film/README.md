@@ -1,4 +1,21 @@
-# The SkillRefit film
+# The SkillRefit films
+
+## The first day (on the homepage)
+
+2:43 at 60 frames a second, wide and tall, plus a 66-second cut. It starts with what Claude and a skill are, so nobody needs to know either before the problem arrives. One page, one skill and three requests carry the whole story. It was drawn, scored and narrated on a Mac with a separate film tool, and its scene source is not in this repository. The music is original and played on public-domain recordings. The narrator is synthetic (Qwen3-TTS VoiceDesign, Apache 2.0) and copies no real person.
+
+Facts, checked in the original papers on December 29, 2026:
+
+- **33.9% and 50.5%.** Average pass rate without and with curated skills, over 87 tasks and 18 model and harness setups ([SkillsBench, arXiv 2602.12670](https://arxiv.org/abs/2602.12670)).
+- **Half of all turns.** Users correct, reject, report a failure or interrupt on 50.2% of prompts in Claude Code sessions ([SWE-chat, arXiv 2604.20779](https://arxiv.org/abs/2604.20779)). Not all of these are repeated requests.
+- **57% and 19%.** Users who had fixed a refused Slurm job and met the same refusal in a later session, with agents and by hand, over 26 days on one Harvard cluster ([arXiv 2612.22614](https://arxiv.org/abs/2612.22614)).
+- **Up to 67%.** The same authors' estimate of repeat failures that per-user lessons would stop, if owners approve every accepted fix and agents follow it. An upper limit, and not a test of SkillRefit.
+- **289 updates.** The replay in [results](../../docs/results.md). It measures upkeep, not better answers.
+- **100 and 5.** Example arithmetic: five rules in twenty projects, if you would repeat each one every time.
+
+SkillRefit's effect on Claude's answers has not been measured. `python3 tools/film/check_examples.py` runs the examples of both films through the real hooks.
+
+## Skills that learn you (the earlier film)
 
 *Skills that learn you*, 103 seconds at 60 frames a second, wide and tall, plus a 34-second cut for social posts. `film.html` draws every frame (the sky, light and water are a shader on the graphics chip), `score.py` composes the sound and `encode.swift` joins them. The music is original and played on public-domain recordings of real instruments. No stock or generated footage is used.
 
@@ -23,9 +40,7 @@ Preview: open `film.html?play` in Chrome. Add `&tall` for the phone cut and `&fr
 
 **The voice.** `voice.wav` is one continuous take by a synthetic narrator, made on a Mac with Qwen3-TTS VoiceDesign (Apache 2.0) from this description: “A mature British man in his late forties narrating a premium cinematic documentary. Warm, low, slightly textured voice recorded close to the microphone, natural breaths. He speaks to one person he cares about. He begins wry and weary with recognition, grows quieter and more serious, asks his questions with real curiosity and leaves silence after them, then turns gently hopeful and ends with calm certainty. Crisp consonants, varied rhythm, unhurried pauses, never like an advert.” No real person was copied. `T` in `film.html` says when each scene starts, and both the picture and the score follow it. `SAID` in `score.py` sets each phrase where the picture says the same thing. The music drops under every phrase by as much as that phrase needs. To use your own voice, record the same words, replace `voice.wav` and update the times in `SAID`.
 
-`python3 tools/film/check_examples.py` runs the film's examples through the real hooks, before and after every skill updates.
-
-Rebuild on macOS with Chrome, Node 22+, NumPy and the Xcode command line tools (about ten minutes):
+Its source is in this folder. Rebuild on macOS with Chrome, Node 22+, NumPy and the Xcode command line tools (about ten minutes):
 
 ```sh
 cp tools/film/encode.swift /tmp/main.swift && swiftc -O /tmp/main.swift -o /tmp/encode
@@ -37,7 +52,6 @@ python3 tools/film/score.py /tmp/wide/cues.json /tmp/samples /tmp/score.wav
 /tmp/encode /tmp/tall /tmp/score.wav /tmp/film-phone.mp4 3.4
 python3 tools/film/short.py /tmp/tall /tmp/score.wav /tmp/short /tmp/short.wav
 /tmp/encode /tmp/short /tmp/short.wav /tmp/film-short.mp4 3.4
-cp /tmp/film.mp4 /tmp/film-phone.mp4 /tmp/film-short.mp4 site/
 ```
 
 Facts, checked December 29, 2026:
