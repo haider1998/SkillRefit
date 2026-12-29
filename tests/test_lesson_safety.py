@@ -205,7 +205,7 @@ class Safety(LessonsFixture, unittest.TestCase):
         self.hook(self.a, "1", "PreToolUse", tool_name="Skill", tool_input={"skill": "design"})
         self.assertEqual("design", self.lessons()[0]["skill"])
         self.hook(self.a, "1", "PreToolUse", tool_name="Skill", tool_input={"skill": "testing"})
-        self.assertEqual("", self.lessons()[0]["skill"])
+        self.assertEqual("design,testing", self.lessons()[0]["skill"])
         self.say(self.a, "1", "No, the buttons need more contrast")
         event = {"cwd": str(self.a), "session_id": "1", "hook_event_name": "Stop"}
         out = subprocess.run([sys.executable, str(SCRIPT), "hook"], input=json.dumps(event), text=True, check=True,
@@ -225,9 +225,9 @@ class Safety(LessonsFixture, unittest.TestCase):
         self.assertEqual([], self.lessons())
 
     def test_secret_reaches_no_column_of_the_store(self):
-        self.say(self.a, "1", "Remember: the admin password is Hunter2horse and the DB is Postgres")
+        self.assertIn("did not save", self.say(self.a, "1", "Remember: the admin password is Hunter2horse and the DB is Postgres"))
         self.cli("add", "Log in first.", "--when", "password Hunter2horse")
-        self.assertEqual(2, len(self.lessons()))
+        self.assertEqual(1, len(self.lessons()))
         with closing(sqlite3.connect(self.root / "data/lessons/lessons.db")) as db:
             self.assertNotIn("hunter2horse", "\n".join(db.iterdump()).lower())
 

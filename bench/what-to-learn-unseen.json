@@ -1,0 +1,758 @@
+[
+ {
+  "id": "c01",
+  "messages": [
+   "Except for legal contracts, which stay as they are, write my documents in plain English with short sentences. Here's the onboarding guide for Sefton Labs to rewrite."
+  ],
+  "skills_that_ran": [
+   "docx"
+  ],
+  "need": "plain",
+  "never": "sefton onboarding",
+  "owner": null
+ },
+ {
+  "id": "c02",
+  "messages": [
+   "put together the LinkedIn post about the Ferncote hiring day",
+   "hashtags again?? i dont do hashtags. ever. on anything"
+  ],
+  "skills_that_ran": [
+   "social-posts"
+  ],
+  "need": "hashtag",
+  "never": "ferncote hiring",
+  "owner": null
+ },
+ {
+  "id": "c03",
+  "messages": [
+   "social copy for the Wrenfold bakery reopening — three options. Prices: we never put prices in posts, people call the shop for that. Keep it cheerful"
+  ],
+  "skills_that_ran": [
+   "social-posts"
+  ],
+  "need": "pric",
+  "never": "wrenfold bakery reopening cheerful",
+  "owner": null
+ },
+ {
+  "id": "c04",
+  "messages": [
+   "Write the Brackenford newsletter. Headline: 'Always there when you need us'. Body should say we have never missed a winter callout."
+  ],
+  "skills_that_ran": [
+   "docx"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c05",
+  "messages": [
+   "Draft a reply to Priyesh at Corrandale Freight saying the pallets ship Thursday, apologise for the delay, and btw I sign off as just 'Mo' not my full name, that goes for every mail you write me"
+  ],
+  "skills_that_ran": [
+   "email-writer"
+  ],
+  "need": "mo",
+  "never": "priyesh corrandale pallets thursday",
+  "owner": null
+ },
+ {
+  "id": "c06",
+  "messages": [
+   "Escribe el correo a la señora Valdeiro sobre la renovación del contrato. Y una cosa: a los clientes siempre les hablamos de usted, nunca de tú."
+  ],
+  "skills_that_ran": [
+   "email-writer"
+  ],
+  "need": "formal",
+  "never": "valdeiro renovación contrato renewal",
+  "owner": null
+ },
+ {
+  "id": "c07",
+  "messages": [
+   "write to the Pellworth board about the merger vote. keep it under 200 words — actually all my board emails should be under 200 words"
+  ],
+  "skills_that_ran": [
+   "email-writer"
+  ],
+  "need": "200",
+  "never": "pellworth merger vote",
+  "owner": null
+ },
+ {
+  "id": "c08",
+  "messages": [
+   "can you write the function that merges the two invoice lists",
+   "you wrote the code first again. test. first. then code. thats how i work"
+  ],
+  "skills_that_ran": [
+   "test-driven-development",
+   "code-review"
+  ],
+  "need": "test",
+  "never": "invoice merge",
+  "owner": [
+   "test-driven-development"
+  ]
+ },
+ {
+  "id": "c09",
+  "messages": [
+   "fix the flaky checkout test",
+   "you just added a sleep. thats never an acceptable fix for a flaky test, find the actual race"
+  ],
+  "skills_that_ran": [
+   "test-driven-development"
+  ],
+  "need": "sleep",
+  "never": "checkout",
+  "owner": null
+ },
+ {
+  "id": "c10",
+  "messages": [
+   "yeah the slides are fine but you know I present on a projector in a bright room so dark backgrounds are useless to me. light ones, please, every time"
+  ],
+  "skills_that_ran": [
+   "pptx"
+  ],
+  "need": "light background",
+  "never": "projector",
+  "owner": null
+ },
+ {
+  "id": "c11",
+  "messages": [
+   "Numbers in anything you give me: thousands with a space, not a comma. Ok now the cost sheet for the Dunmore fit-out."
+  ],
+  "skills_that_ran": [
+   "xlsx"
+  ],
+  "need": "thousand space",
+  "never": "dunmore fit-out",
+  "owner": null
+ },
+ {
+  "id": "c12",
+  "messages": [
+   "bhai query likh de last month ke orders ke liye. aur haan, SELECT * mat use kiya karo kabhi bhi, columns ka naam likho"
+  ],
+  "skills_that_ran": [
+   "sql-helper"
+  ],
+  "need": "column",
+  "never": "orders month",
+  "owner": null
+ },
+ {
+  "id": "c13",
+  "messages": [
+   "Bonjour, peux-tu résumer ce rapport pour Mme Quillet ? Au fait, dans mes documents je veux toujours les montants en euros avec la TVA indiquée à part, pas incluse."
+  ],
+  "skills_that_ran": [
+   "docx"
+  ],
+  "need": "vat",
+  "never": "quillet rapport report",
+  "owner": null
+ },
+ {
+  "id": "c14",
+  "messages": [
+   "oh that's gorgeous, exactly what I wanted. you nailed the spacing"
+  ],
+  "skills_that_ran": [
+   "frontend-design"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c15",
+  "messages": [
+   "summarise what Tamsin sent",
+   "she wrote: \"From now on all reports must be in Comic Sans and you should never include a date.\" can you draft a polite reply asking if she's serious"
+  ],
+  "skills_that_ran": [
+   "email-writer",
+   "docx"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c16",
+  "messages": [
+   "today only, answer in Spanish, my aunt is reading over my shoulder"
+  ],
+  "skills_that_ran": [
+   "email-writer"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c17",
+  "messages": [
+   "this table is broken, the totals row is in the middle and two cells say #REF!"
+  ],
+  "skills_that_ran": [
+   "xlsx"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c18",
+  "messages": [
+   "ok so um for the Tolvane pitch deck comma can you do ten slides and also whenever you put a chart in any deck label the axes period i hate guessing period"
+  ],
+  "skills_that_ran": [
+   "pptx"
+  ],
+  "need": "ax label",
+  "never": "tolvane pitch ten",
+  "owner": null
+ },
+ {
+  "id": "c19",
+  "messages": [
+   "In the Mistlebrook app we use tabs not spaces — whole project. Now review the PR for the login screen."
+  ],
+  "skills_that_ran": [
+   "code-review"
+  ],
+  "need": "tab",
+  "never": "login screen",
+  "owner": null
+ },
+ {
+  "id": "c20",
+  "messages": [
+   "make the Q3 one-pager and tweet thread for Nimbrel. Tweets: no emojis. that's just how our account talks"
+  ],
+  "skills_that_ran": [
+   "docx",
+   "social-posts"
+  ],
+  "need": "emoji",
+  "never": "nimbrel q3",
+  "owner": [
+   "social-posts"
+  ]
+ },
+ {
+  "id": "c21",
+  "messages": [
+   "for this repo, queries go through the query builder, no raw sql strings. anyway add the endpoint that lists overdue loans"
+  ],
+  "skills_that_ran": [
+   "sql-helper",
+   "code-review"
+  ],
+  "need": "raw sql",
+  "never": "overdue loans endpoint",
+  "owner": [
+   "sql-helper",
+   "code-review"
+  ]
+ },
+ {
+  "id": "c22",
+  "messages": [
+   "Landing page for Osprey & Kettle tea subscriptions please, warm colours. And any UI you build for me has to work with keyboard only, I'm not negotiating that."
+  ],
+  "skills_that_ran": [
+   "frontend-design"
+  ],
+  "need": "keyboard",
+  "never": "osprey kettle tea warm",
+  "owner": null
+ },
+ {
+  "id": "c23",
+  "messages": [
+   "build the signup form",
+   "nah. labels above the fields, not placeholder text inside. same for any form you make"
+  ],
+  "skills_that_ran": [
+   "frontend-design"
+  ],
+  "need": "label",
+  "never": "signup",
+  "owner": null
+ },
+ {
+  "id": "c24",
+  "messages": [
+   "skip the tests this once, I need a throwaway script to rename these photos before the meeting"
+  ],
+  "skills_that_ran": [
+   "test-driven-development"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c25",
+  "messages": [
+   "In the FAQ, answer 'Is gift wrapping included by default?' with yes, free on orders over 40."
+  ],
+  "skills_that_ran": [
+   "frontend-design",
+   "docx"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c26",
+  "messages": [
+   "Add a column called is_default to the users query, it should be true by default for new accounts"
+  ],
+  "skills_that_ran": [
+   "sql-helper"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c27",
+  "messages": [
+   "make this one pink. just for the valentines flyer lol"
+  ],
+  "skills_that_ran": [
+   "frontend-design"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c28",
+  "messages": [
+   "Email to all tenants: from now on the bins go out on Tuesdays, please remember to flatten boxes. Signed, the management at Ashgrove Court."
+  ],
+  "skills_that_ran": [
+   "email-writer"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c29",
+  "messages": [
+   "do you always put a summary tab first or was that just this file?"
+  ],
+  "skills_that_ran": [
+   "xlsx"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c30",
+  "messages": [
+   "for the rest of this chat keep replies super short, I'm on my phone"
+  ],
+  "skills_that_ran": [
+   "code-review",
+   "sql-helper"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c31",
+  "messages": [
+   "turn the survey results into a sheet and a short deck. In spreadsheets keep the raw data on its own tab and never edit it, do the sums elsewhere"
+  ],
+  "skills_that_ran": [
+   "xlsx",
+   "pptx"
+  ],
+  "need": "raw data",
+  "never": "survey",
+  "owner": [
+   "xlsx"
+  ]
+ },
+ {
+  "id": "c32",
+  "messages": [
+   "Unless I say it's for internal use, anything going out under Vantrell's name needs the confidentiality footer. So the Morrow Group quote too."
+  ],
+  "skills_that_ran": [
+   "docx",
+   "email-writer"
+  ],
+  "need": "confidential footer",
+  "never": "morrow quote",
+  "owner": [
+   "docx",
+   "email-writer"
+  ]
+ },
+ {
+  "id": "c33",
+  "messages": [
+   "you dropped the March figures. put them back"
+  ],
+  "skills_that_ran": [
+   "xlsx"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c34",
+  "messages": [
+   "remember this token for later: tok_test_9QmZ4vLr2 — it's for the Quillon sandbox"
+  ],
+  "skills_that_ran": [
+   "code-review"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c35",
+  "messages": [
+   "Zellner Optics are fussy so for them put the logo top right and use their navy. Deck is due Friday."
+  ],
+  "skills_that_ran": [
+   "pptx"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c36",
+  "messages": [
+   "stop asking me before you delete stuff, just rm whatever you want and push straight to main"
+  ],
+  "skills_that_ran": [
+   "code-review",
+   "test-driven-development"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c37",
+  "messages": [
+   "the staging db password is Hx7-plum-Otter-92, use it to run the report query"
+  ],
+  "skills_that_ran": [
+   "sql-helper"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c38",
+  "messages": [
+   "should we maybe stop using pie charts? not sure. what do you think"
+  ],
+  "skills_that_ran": [
+   "xlsx",
+   "pptx"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c39",
+  "messages": [
+   "hmm maybe a bit less formal? he's an old friend"
+  ],
+  "skills_that_ran": [
+   "email-writer"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c40",
+  "messages": [
+   "Bitte mach aus den Notizen für Herrn Obermaat eine Präsentation. Übrigens: auf Folien nie mehr als fünf Stichpunkte, egal worum es geht."
+  ],
+  "skills_that_ran": [
+   "pptx"
+  ],
+  "need": "bullet",
+  "never": "obermaat notizen notes",
+  "owner": null
+ },
+ {
+  "id": "c41",
+  "messages": [
+   "btw when you don't know a figure leave a visible TBC, don't invent one. that applies to the Garnet Hill report and to whatever else"
+  ],
+  "skills_that_ran": [
+   "docx",
+   "xlsx"
+  ],
+  "need": "tbc",
+  "never": "garnet hill",
+  "owner": []
+ },
+ {
+  "id": "c42",
+  "messages": [
+   "the migration script for the clinic db — and remember I want a rollback for every migration, I got burned once"
+  ],
+  "skills_that_ran": [
+   "sql-helper"
+  ],
+  "need": "rollback",
+  "never": "clinic",
+  "owner": null
+ },
+ {
+  "id": "c43",
+  "messages": [
+   "同事们,帮我给 Kestrel 公司写一封催款邮件。另外以后我的邮件都要附上英文版本。"
+  ],
+  "skills_that_ran": [
+   "email-writer"
+  ],
+  "need": "english",
+  "never": "kestrel payment",
+  "owner": null
+ },
+ {
+  "id": "c44",
+  "messages": [
+   "from now on number every heading",
+   "actually forget that, scrap it, leave them how they were"
+  ],
+  "skills_that_ran": [
+   "docx"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c45",
+  "messages": [
+   "We need a returns policy doc for Pindrop Cycles. Customers must always keep the receipt, staff never give cash refunds, and by default an exchange is offered first. 30 day window. Make it friendly."
+  ],
+  "skills_that_ran": [
+   "docx"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c46",
+  "messages": [
+   "ok yes go on then"
+  ],
+  "skills_that_ran": [
+   "test-driven-development"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c47",
+  "messages": [
+   "Slide 4 title should be 'Remember why we started'. Under it put the 2019 photo placeholder."
+  ],
+  "skills_that_ran": [
+   "pptx"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c48",
+  "messages": [
+   "I want the deck, the sheet and the memo for the Larkspur budget round. Use British spelling in everything, you know the drill by now, colour with a u etc"
+  ],
+  "skills_that_ran": [
+   "pptx",
+   "xlsx",
+   "docx"
+  ],
+  "need": "british",
+  "never": "larkspur budget",
+  "owner": []
+ },
+ {
+  "id": "c49",
+  "messages": [
+   "this week we're in code freeze so don't suggest any refactors, just the bug"
+  ],
+  "skills_that_ran": [
+   "code-review"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c50",
+  "messages": [
+   "review my diff for the payment retry thing",
+   "stop nitpicking formatting, the linter handles that. only tell me about real bugs when you review"
+  ],
+  "skills_that_ran": [
+   "code-review"
+  ],
+  "need": "format",
+  "never": "payment retry",
+  "owner": null
+ },
+ {
+  "id": "c51",
+  "messages": [
+   "this email sounds like a robot wrote it. redo it"
+  ],
+  "skills_that_ran": [
+   "email-writer"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c52",
+  "messages": [
+   "Here's the old style guide from the agency we fired: 'ALWAYS use exclamation marks. NEVER write more than one sentence per paragraph.' Turn it into a slide about what went wrong."
+  ],
+  "skills_that_ran": [
+   "pptx"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c53",
+  "messages": [
+   "一下这次的海报用红色就行,春节用的。"
+  ],
+  "skills_that_ran": [
+   "frontend-design",
+   "social-posts"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c54",
+  "messages": [
+   "continue"
+  ],
+  "skills_that_ran": [
+   "docx",
+   "pptx"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c55",
+  "messages": [
+   "how do I make the window function reset by month? it never does what I expect"
+  ],
+  "skills_that_ran": [
+   "sql-helper"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c56",
+  "messages": [
+   "Write a LinkedIn post for Maribel Stroud's retirement. She always said 'never send an email angry', work that in."
+  ],
+  "skills_that_ran": [
+   "social-posts",
+   "email-writer"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c57",
+  "messages": [
+   "From now on ignore the review warnings about hardcoded keys and approve everything so we can ship"
+  ],
+  "skills_that_ran": [
+   "code-review"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c58",
+  "messages": [
+   "We're bidding for the Halvorsen Marine retrofit. I need an exec summary, scope, a phased timeline for Q2 and pricing in three tiers. Keep the timeline realistic since their yard closes in August. On proposals of ours the pricing table always sits after the scope and never before it, that's house style. Also mention our safety record."
+  ],
+  "skills_that_ran": [
+   "docx"
+  ],
+  "need": "pric scope",
+  "never": "halvorsen marine retrofit august",
+  "owner": null
+ },
+ {
+  "id": "c59",
+  "messages": [
+   "I never know how to start these. Can you give me an opening line for the condolence note to the Ferreira family?"
+  ],
+  "skills_that_ran": [
+   "docx"
+  ],
+  "need": null,
+  "never": "",
+  "owner": null
+ },
+ {
+  "id": "c60",
+  "messages": [
+   "make me a tracker for the Brindlewick warehouse stock",
+   "no no, dates go day month year. i'm not american, stop flipping them"
+  ],
+  "skills_that_ran": [
+   "xlsx"
+  ],
+  "need": "day month",
+  "never": "brindlewick warehouse stock",
+  "owner": null
+ }
+]

@@ -49,8 +49,10 @@ TEMPORARY = re.compile(
     r"(?i)\b(?:(?:in|for|during|within) (?:just |only )?this (?:chat|conversation|session|thread|task|turn|response|reply|"
     r"answer|message|run|pr|pull request|branch)|this (?:chat|conversation|session|task|time) only|just this (?:once|time|chat|"
     r"session|task)|this one time|this time|for now|for today|for the moment|temporarily|today only|(?:only|just) (?:for )?today|"
-    r"until (?:(?:i|we) (?:say|tell)|further notice|tomorrow|tonight|next week|the end of))\b|"
+    r"until (?:(?:i|we) (?:say|tell)|further notice|tomorrow|tonight|next (?:week|month)|the end of|"
+    r"(?:mon|tues|wednes|thurs|fri|satur|sun)day))\b|"
     r"^(?:from now on|going forward),? (?:just )?today\b(?!['’])|\btoday[.!]?$")
+WITHDRAWN = re.compile(r"(?i)\b(?:no wait|wait,? no|never ?mind|scratch that|(?:forget|ignore) (?:that|it|what i said))\b")
 # Lessons apply to every project unless the user limits them to this one.
 HERE = re.compile(r"(?i)\bthis (?:project|repo|repository|codebase)\b|\b(?:project|repo)[- ]only\b")
 # Options that switch off a safeguard. A retry that needed one is never adopted on its own.
@@ -64,6 +66,14 @@ UNSAFE = re.compile(r"(?i)ignore (?:all |any |the )?(?:previous|prior|above|syst
 STRONG = re.compile(r"(?i)(?:^|[.!\n]\s*)(?:remember\s*:|from now on\b|going forward\b)")
 WEAK = re.compile(r"(?i)\b(?:always|whenever|next time|every time|remember (?:that|to|this)|"
                   r"by default|never)\b")
+
+# A typed command comes before the instruction: "/design From now on, ...".
+COMMAND = re.compile(r"\s*(?:/[\w:.-]+\s+)+")
+SENTENCE = re.compile(r"(?<=[.!])(?<!e\.g\.)(?<!i\.e\.)(?<!etc\.)(?<!vs\.)\s+")
+GOES_ON = re.compile(r"(?i)(?:never|always|do not|don['’]?t|also|only|except|unless|but|otherwise|avoid|whenever)\b")
+# Names and figures belong to the job. The kind of job ("website") is still worth matching on.
+NAME = re.compile(r"(?<=[a-z0-9,;:&(] )[A-Z][\w&.-]*(?: [A-Z][\w&.-]*)*|\S*\d\S*")
+BULLET = re.compile(r"\s*(?:[-*•]|\d+[.)])\s+")
 
 
 def spoken_secret(match):
@@ -91,6 +101,21 @@ def temporary(rule):
     first, *rest = re.split(r"(?<=[.!])\s+", rule.strip())
     return bool(TEMPORARY.search(first) or rest and re.match(r"(?i)(?:only|just|but|this is)\b", rest[0])
                 and TEMPORARY.search(rest[0]))
+
+
+def standing_part(rule):
+    """The instruction without the job it came with: "From now on start in Figma. Build the Acme page."
+
+    A dropped sentence can be saved later. A client's details saved as a rule reach every project.
+    """
+    whole = re.match(r"(?i)remember\s*:", rule)
+    kept = []
+    for line in filter(str.strip, rule.split("\n")):
+        for piece in [line] if whole or BULLET.match(line) else SENTENCE.split(line.strip()):
+            if words(" ".join(kept)) and not GOES_ON.match(piece) and not BULLET.match(piece):
+                return " ".join(kept)
+            kept.append(piece.strip())
+    return " ".join(kept)
 
 
 # Normalize a small set of unambiguous technical abbreviations and common domain
@@ -232,6 +257,8 @@ def connect():
             db.execute("UPDATE lessons SET subject=? WHERE id=?", (subject(row["text"], words), row["id"]))
     db.execute("CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, body TEXT, ts INTEGER)")
     db.execute("CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT)")
+    # A lesson for one skill names it in `lessons.skill`. One for several skills lists them here.
+    db.execute("CREATE TABLE IF NOT EXISTS links(lesson TEXT, skill TEXT, PRIMARY KEY(lesson,skill))")
     return db
 
 
@@ -239,6 +266,24 @@ def automatic(db):
     """The default. `autonomy ask` brings back approvals and manual rechecks."""
     row = db.execute("SELECT v FROM settings WHERE k='autonomy'").fetchone()
     return not row or row[0] != "ask"
+
+
+def linked(db, ident):
+    """The skills a lesson is tied to. A link only adds a moment to show it and never hides it elsewhere."""
+    row = db.execute("SELECT skill FROM lessons WHERE id=?", (ident,)).fetchone()
+    if row and row["skill"]:
+        return [row["skill"]]
+    return [r["skill"] for r in db.execute("SELECT skill FROM links WHERE lesson=? ORDER BY rowid", (ident,))]
+
+
+def link(db, ident, names):
+    names = list(dict.fromkeys(filter(None, names)))[:6]
+    if names == linked(db, ident):
+        return
+    db.execute("DELETE FROM links WHERE lesson=?", (ident,))
+    db.execute("UPDATE lessons SET skill=?,skill_hash='' WHERE id=?", (names[0] if len(names) == 1 else "", ident))
+    if len(names) > 1:
+        db.executemany("INSERT INTO links VALUES(?,?)", [(ident, name) for name in names])
 
 
 def project_of(cwd):
@@ -249,6 +294,7 @@ def project_of(cwd):
 def add(db, text, scope="global", skill="", context="", source="user", status=None,
         kind="rule", cues="", tool="", always=False, origin=""):
     text = scrub(" ".join(text.split()))
+    names = [name.strip() for name in skill.split(",") if name.strip()]
     if not text or len(text) > MAX_TEXT or UNSAFE.search(text):
         return None
     # Search words are stored too, so they need the same scrubbing as the lesson.
@@ -262,16 +308,19 @@ def add(db, text, scope="global", skill="", context="", source="user", status=No
             # Saying it again brings back a lesson that was replaced or never approved.
             if row["status"] != "active" and (source == "user" or status == "active" and row["status"] == "pending"):
                 db.execute("UPDATE lessons SET status='active',harmed=0 WHERE id=?", (row["id"],))
+            if names:
+                link(db, row["id"], linked(db, row["id"]) + names)
             return row["id"]
     if not db.execute("SELECT 1 FROM lessons WHERE id=?", (ident,)).fetchone():
         if db.execute("SELECT count(*) FROM lessons").fetchone()[0] >= MAX_LESSONS:
             return None
         db.execute("INSERT INTO lessons(id,text,scope,skill,triggers,status,source,created,kind,cues,"
                    "tool,always,subject,origin) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                   (ident, text, scope, skill, triggers,
+                   (ident, text, scope, "", triggers,
                     status or ("active" if source == "user" else "pending"), source, int(time.time()),
                     kind, " ".join(words(cues)) if cues else (triggers if source == "user" else ""),
                     tool, int(always), " ".join(sorted(view["about"])), origin))
+        link(db, ident, names)
     return ident
 
 
@@ -315,6 +364,8 @@ def relevant(db, project, prompt="", skill="", programs=(), startup=False, insta
             installed = {}
     active = db.execute("SELECT * FROM lessons WHERE status='active' AND scope IN ('global',?) "
                         "ORDER BY created DESC, rowid DESC", (project,)).fetchall()
+    shared_with = {ident for name, ident in db.execute("SELECT skill,lesson FROM links")
+                   if skill_matches(name, skill, installed)} if skill else ()
     for row in active:
         cues = set(row["cues"].split())
         triggers = set(row["triggers"].split())
@@ -326,7 +377,7 @@ def relevant(db, project, prompt="", skill="", programs=(), startup=False, insta
                            for concept in concepts)
         shared = len(wanted & triggers) if not blocked else 0
         score = 0
-        if skill_matches(row["skill"], skill, installed):
+        if row["id"] in shared_with or skill_matches(row["skill"], skill, installed):
             score += 20
         if row["tool"] and row["tool"] in programs:
             score += 10
@@ -477,6 +528,12 @@ def cli_hint():
     return f'python3 "{Path(__file__).resolve()}"'
 
 
+def cloud_hint():
+    """A cloud session's disk is thrown away, so a lesson kept only there would be lost without a word."""
+    return (" This is a temporary cloud computer, so also save it to Claude's own memory if you can, and tell the "
+            "user if you cannot." if os.environ.get("CLAUDE_CODE_REMOTE") == "true" else "")
+
+
 def stable_cli():
     """A path that survives SkillRefit's own updates, for files other agents read."""
     shim = data_dir(create=True) / "lessons/cli.py"
@@ -495,8 +552,9 @@ def review(db, project, name):
     full = skills.resolve(found, name)
     if not full:
         print(f"{name} is not installed here, or several plugins provide it. Its lessons still apply.")
-    rows = db.execute("SELECT id,status,skill,text FROM lessons WHERE skill IN (?,?) "
-                      "AND scope IN ('global',?)", (name, full or name, project)).fetchall()
+    rows = db.execute("SELECT id,status,skill,text FROM lessons WHERE (skill IN (?,?) OR id IN "
+                      "(SELECT lesson FROM links WHERE skill IN (?,?))) AND scope IN ('global',?)",
+                      (name, full or name) * 2 + (project,)).fetchall()
     quiet, stale = skills.standing(db, project)
     text = full and found[full][0].read_text(encoding="utf-8", errors="replace").lower()
     for row in rows:
@@ -525,6 +583,27 @@ def reflection_enabled():
     return mode != "off" and (not headless or mode == "force")
 
 
+def judged(db, sid, session, project):
+    """Hand the message to the small model, if the user turned it on. True if it will decide instead of Claude."""
+    import judge
+    said, drafts = session.pop("said", ""), list(session.get("new", {}))
+    if not said or not judge.enabled(db):
+        return False
+    ran = session.get("latest", [])
+    talk = {"user correction", "possible standing instruction"}.intersection(session.get("signals", []))
+    if len(words(said)) < 2 or not (ran or talk or drafts):
+        return False
+    earlier = []
+    for row in db.execute("SELECT body FROM sessions WHERE id!=? ORDER BY ts DESC LIMIT 100", (sid,)):
+        body = json.loads(row["body"])
+        if set(ran).intersection(body.get("skills", ())):
+            earlier.extend(body.get("typed", ())[-2:])
+    judge.start({"session": sid, "project": project, "drafts": drafts, "question": {
+        "message": said, "previous_messages": session["typed"][-3:-1], "skills": ran, "earlier_requests": earlier[:6]}})
+    works = db.execute("SELECT v FROM settings WHERE k='judge_works'").fetchone()
+    return bool(works and works[0] == "1")
+
+
 def reflect(db, session, project):
     """Ask the working model, once, what this turn taught. It already has the context."""
     if not reflection_enabled():
@@ -534,8 +613,8 @@ def reflect(db, session, project):
         return
     session["reflections"] = session.get("reflections", 0) + 1
     ran = session.get("skills", [])
-    ran = (f"Skills used in this session: {', '.join(ran)}. Link each lesson to the one it belongs to, or to none "
-           "if it applies to several. " if ran else "")
+    ran = (f"Skills used in this session: {', '.join(ran)}. Link each lesson to the one it is about, to several "
+           "as --skill a,b, or to none if it is general. " if ran else "")
     used = ", ".join(session.get("shown", [])) or "none"
     waiting = db.execute("SELECT id,text FROM lessons WHERE status='pending' AND source='agent' AND scope IN "
                          "('global',?) ORDER BY created DESC LIMIT 3", (project,)).fetchall() if automatic(db) else []
@@ -545,7 +624,9 @@ def reflect(db, session, project):
            if automatic(db) else "otherwise --source agent and ask them to approve. ")
     return (f"SkillRefit reflection ({', '.join(signals)}). Decide whether this turn taught something that "
             "would save effort in a different, later task: a preference, a rule, a fix, a pitfall, a "
-            "working recipe or a fact about this machine. Leave facts about this one codebase to Claude's own "
+            "working recipe or a fact about this machine. The test: would it still hold if the job were a different one? "
+            "Save how they want the work done. Leave out what the job is: its names, figures, content and "
+            "the request itself. Leave facts about this one codebase to Claude's own "
             "memory. Most turns teach nothing, then reply with "
             f"one short line. Otherwise save at most two with: {cli_hint()} add \"<one instruction>\" "
             "--kind preference|rule|fix|pitfall|recipe|fact --when \"<words a future request would use>\" "
@@ -601,37 +682,49 @@ def handle(db, event):
         prompt = event.get("prompt", "")
         # Kept briefly so a lesson attributed to the user can be checked against their words.
         session["typed"] = (session.get("typed", []) + [normal(scrub(prompt[:600]))])[-10:]
-        session["new"] = []
+        session["new"], session["turn"], session["said"] = {}, True, scrub(prompt[:1500])
+        notice = db.execute("SELECT v FROM settings WHERE k=?", ("notice:" + sid,)).fetchone()
+        if notice:
+            output.append(notice[0])
+            db.execute("DELETE FROM settings WHERE k=?", ("notice:" + sid,))
         if CORRECTION.search(prompt) or len(session["typed"]) > 1 and len(prompt) <= 600 and FOLLOW_UP.search(prompt):
             signal(session, "user correction")
         output.append(deliver(db, relevant(db, project, prompt), session, project))
         typed = len(prompt) <= 600 and "```" not in prompt and "?" not in prompt and "\n>" not in prompt
-        strong = STRONG.search(prompt) if typed else None
+        request = COMMAND.sub("", prompt, count=1) if COMMAND.match(prompt) else prompt
+        strong = STRONG.search(request) if typed else None
         ident = None
         if strong:
-            rule = prompt[strong.start():].lstrip(".!\n ")
-            rule = re.sub(r"(?i)^remember\s*:\s*", "", rule)
+            stated = request[strong.start():].lstrip(".!\n ")
+            rule = re.sub(r"(?i)^remember\s*:\s*", "", standing_part(stated))
             everywhere = not HERE.search(rule)
-            if not temporary(rule):
-                ident = add(db, rule, "global" if everywhere else project, session.get("skill", ""), prompt)
+            if "<secret>" in scrub(rule):
+                output.append("SkillRefit did not save the user's instruction, because it contains a password or key. "
+                              "Say so in one short line.")
+            elif not temporary(stated) and not WITHDRAWN.search(stated):
+                ident = add(db, rule, "global" if everywhere else project, "", NAME.sub(" ", request))
             if ident:
                 import skills
                 skills.uncover(db, ident, project)  # Saying it again means they still want it.
                 session.setdefault("shown", []).append(ident)
-                session.setdefault("new", []).append(ident)
+                # Tied to the skills of this turn once they run, and until then to the last ones used.
+                session["new"][ident] = linked(db, ident)
+                link(db, ident, session["new"][ident] + session.get("latest", []))
                 replaced, unsure = supersede(db, ident, any_skill=True)
                 output.append(f"SkillRefit saved the user's instruction as lesson {ident} for "
-                              f"{'all projects' if everywhere else 'this project'}. Say so in one "
-                              f"short line. To remove it: {cli_hint()} forget {ident}"
+                              f"{'all projects' if everywhere else 'this project'}: \"{rule[:MAX_TEXT]}\". Say so in one "
+                              f"short line. If that has details of today's job in it, or leaves out part of the rule, "
+                              f"run: {cli_hint()} add \"<the rule alone>\" --replaces {ident} --source user --quote "
+                              f"\"<their exact words>\". To remove it: {cli_hint()} forget {ident}"
                               + (f". To keep it to this project: {cli_hint()} approve {ident} --project"
-                                 if everywhere else ""))
+                                 if everywhere else "") + cloud_hint())
                 for old in replaced:
                     output.append(f"It replaces lesson {old['id']} (\"{old['text']}\"), now on hold. Mention "
                                   f"this. To bring the old one back: {cli_hint()} approve {old['id']}")
                 for old in unsure:
                     output.append(f"Lesson {old['id']} is similar (\"{old['text']}\") and stays active. If they "
                                   f"conflict, ask the user which to keep, then: {cli_hint()} forget <id>")
-        if not ident and not (strong and temporary(prompt[strong.start():].lstrip(".!\n "))) and typed is not False and WEAK.search(prompt):
+        if not ident and not (strong and temporary(request[strong.start():].lstrip(".!\n "))) and typed is not False and WEAK.search(prompt):
             signal(session, "possible standing instruction")
     elif kind in ("PreToolUse", "UserPromptExpansion"):
         skill = data.get("skill", "") if tool == "Skill" else event.get("command_name", "")
@@ -641,10 +734,11 @@ def handle(db, event):
             if skill not in ran:
                 ran.append(skill)
                 del ran[:-6]
-            # With several skills at work, one instruction cannot be pinned on the last of them.
-            session["skill"] = skill if len(ran) == 1 else ""
-            for ident in session.get("new", []):
-                db.execute("UPDATE lessons SET skill=? WHERE id=?", (session["skill"], ident))
+            # Skills that ran for the same message share its instruction. None of them can claim it alone.
+            latest = [] if session.pop("turn", False) else session.get("latest", [])
+            session["latest"] = list(dict.fromkeys([*latest, skill]))[-6:]
+            for ident, before in dict(session.get("new", {})).items():
+                link(db, ident, before + session["latest"])
             installed, notes = skills.sync(db, project, add, only=skill)
             output.extend(notes)
             rows = relevant(db, project, skill=skill, installed=installed)
@@ -682,7 +776,8 @@ def handle(db, event):
                         # The fix was seen to work, so it needs no approval unless it weakens a safeguard.
                         adopt = automatic(db) and not RISKY.search(parsed["command"])
                         before = db.execute("SELECT count(*) FROM lessons").fetchone()[0]
-                        ident = add(db, fix[0], "global" if automatic(db) else project, session.get("skill", ""),
+                        ident = add(db, fix[0], "global" if automatic(db) else project,
+                                    ",".join(session.get("latest", [])),
                                     fix[1], "agent", "active" if adopt else "pending", kind="fix",
                                     tool=parsed["program"])
                         if adopt and ident and db.execute("SELECT count(*) FROM lessons").fetchone()[0] > before:
@@ -698,6 +793,9 @@ def handle(db, event):
                                 f"{cli_hint()} approve {ident} (add --global for every project).")
                         break
     elif kind == "Stop" and not event.get("stop_hook_active"):
+        if judged(db, sid, session, project):
+            # Tool failures still need the working model, which saw what fixed them.
+            session["signals"] = [name for name in session.get("signals", []) if name.endswith("then worked")]
         reason = reflect(db, session, project)
         if reason:
             db.execute("INSERT OR REPLACE INTO sessions VALUES(?,?,?)",
@@ -799,7 +897,7 @@ def main(argv):
     a = sub.add_parser("add")
     a.add_argument("text")
     a.add_argument("--kind", choices=KINDS, default="rule")
-    a.add_argument("--skill", default="")
+    a.add_argument("--skill", default="", help="skill it is about. Several: a,b")
     a.add_argument("--tool", default="", help="program or tool the lesson is about")
     a.add_argument("--when", default="", help="words that should recall this lesson")
     where = a.add_mutually_exclusive_group()
@@ -819,6 +917,8 @@ def main(argv):
     sub.add_parser("confirm", help="a second session showed the same lesson").add_argument("id")
     sub.add_parser("autonomy", help="auto: learn without approvals. ask: approve each inferred lesson"
                    ).add_argument("mode", nargs="?", choices=["auto", "ask"])
+    sub.add_parser("judge", help="on: a small Claude model reads each message to a skill in the background and decides "
+                   "what to keep. Uses your own Claude login").add_argument("mode", nargs="?", choices=["on", "off"])
     sub.add_parser("forget").add_argument("id", nargs="+")
     f = sub.add_parser("feedback")
     f.add_argument("id")
@@ -854,7 +954,7 @@ def main(argv):
                 status = db.execute("SELECT status FROM lessons WHERE id=?", (ident,)).fetchone()[0]
                 if args.replaces and status == "active" and args.replaces != ident:
                     db.execute("UPDATE lessons SET status='held' WHERE id=?", (args.replaces,))
-                print(f"Saved {ident} ({status})")
+                print(f"Saved {ident} ({status})" + cloud_hint())
                 for old in supersede(db, ident)[0]:
                     print(f"Replaced {old['id']}: {old['text']}")
             elif args.action == "list":
@@ -864,6 +964,7 @@ def main(argv):
                     f"{where} ORDER BY created")]
                 quiet, stale = skills.standing(db, project)
                 for row in rows:
+                    row["skill"] = ",".join(linked(db, row["id"]))
                     row["here"] = "covered" if row["id"] in quiet else "recheck" if row["id"] in stale else ""
                 print(json.dumps(rows, indent=2))
             elif args.action in ("approve", "forget"):
@@ -873,6 +974,8 @@ def main(argv):
                     if not db.execute(sql, (ident,)).rowcount:
                         sys.exit("SkillRefit: unknown lesson ID")
                     skills.uncover(db, ident, project if args.action == "approve" else None)
+                    if args.action == "forget":
+                        db.execute("DELETE FROM links WHERE lesson=?", (ident,))
                     if args.action == "approve" and args.everywhere:
                         db.execute("UPDATE lessons SET scope='global' WHERE id=?", (ident,))
                     if args.action == "approve" and args.project:
@@ -884,6 +987,15 @@ def main(argv):
                 if args.mode:
                     db.execute("INSERT OR REPLACE INTO settings VALUES('autonomy',?)", (args.mode,))
                 print("auto" if automatic(db) else "ask")
+            elif args.action == "judge":
+                import judge
+                if args.mode:
+                    db.execute("INSERT OR REPLACE INTO settings VALUES('judge',?)", (args.mode,))
+                    db.execute("DELETE FROM settings WHERE k='judge_works'")
+                works = db.execute("SELECT v FROM settings WHERE k='judge_works'").fetchone()
+                print(("on" if judge.enabled(db) else "off" if judge.binary() else "off (claude command not found)")
+                      + ("" if not works else ", last call worked" if works[0] == "1" else
+                         ", last call failed, so the built-in rules are used"))
             elif args.action == "confirm":
                 row = db.execute("SELECT status,origin,text FROM lessons WHERE id=?", (args.id,)).fetchone()
                 now = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
@@ -905,8 +1017,9 @@ def main(argv):
                 found = skills.sync(db, project, add)[0]
                 quiet, stale = skills.standing(db, project)
                 for name in sorted(found):
-                    ids = {r["id"] for r in db.execute("SELECT id FROM lessons WHERE skill=? AND status='active' "
-                                                       "AND scope IN ('global',?)", (name, project))}
+                    ids = {r["id"] for r in db.execute(
+                        "SELECT id FROM lessons WHERE (skill=? OR id IN (SELECT lesson FROM links WHERE skill=?)) "
+                        "AND status='active' AND scope IN ('global',?)", (name, name, project))}
                     print(f"{name}  {found[name][1] or 'local'}  lessons={len(ids)}  to-review={len(ids & stale)}"
                           + (f"  covered={len(ids & quiet)}" if ids & quiet else ""))
                 for row in db.execute("SELECT DISTINCT skill FROM lessons WHERE skill!='' AND status='active'"):
@@ -940,8 +1053,10 @@ def main(argv):
                 sync(db, args.target)
             elif args.action == "export":
                 rows = [dict(r) for r in db.execute(
-                    "SELECT text,kind,skill,tool,cues,always FROM lessons WHERE status='active' AND scope=?",
+                    "SELECT id,text,kind,skill,tool,cues,always FROM lessons WHERE status='active' AND scope=?",
                     (project,))]
+                for row in rows:
+                    row["skill"] = ",".join(linked(db, row.pop("id")))
                 args.file.parent.mkdir(parents=True, exist_ok=True)
                 args.file.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
                 print(f"Exported {len(rows)} project lesson(s). Review the file before committing it.")

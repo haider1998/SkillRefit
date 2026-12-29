@@ -149,7 +149,7 @@ Require at least two distinct positive cases, one out-of-scope counterexample an
 
 ## 6. Efficiency and recovery budgets
 
-- No model or network calls initiated by the default learning engine. No scheduled transcript review. Normal Claude inference still incurs usage. Measure additional context and total session cost.
+- No model or network calls initiated by the default learning engine. `lesson judge on` is an optional exception: one background Claude Haiku call after a turn, outside the hook path. No scheduled transcript review. Normal Claude inference still incurs usage. Measure additional context and total session cost.
 - Empty output on unrelated work. Fixed, short, premeasured templates with a target of 120 added tokens or fewer per task. Validate actual token counts for supported models. Use a conservative byte limit if tokenizer support is unavailable.
 - Target p95 below 50 ms per synchronous hook including process startup and below 250 ms total added blocking time per representative task. Restrict matchers, benchmark dense tool use and move optional work off the critical path. A timeout or database failure must never block the user's coding task.
 - Cap event input, row count, file size and work per event. When the size limit is reached, purge expired observations first and pause new capture before risking active rules. Migrate with a backup and rollback. Corrupt or incompatible data produces no advice.

@@ -44,6 +44,31 @@ When a skill runs, SkillRefit looks for a line about the same subject as your ru
 
 **Limits.** We wrote the rules and judged the lines ourselves. This shows upkeep and what Claude is told, not whether its work improves. Only `SKILL.md` is compared, not the files beside it. Skills above 256 KB are ignored. The limit was 64 KB before, which silently skipped `claude-api` (112 KB). Run `python3 bench/skill_history.py --verbose`, and add `--holdout` for the second column.
 
+## What should be learned?
+
+A message to a skill mixes the job with rules that should last. We wrote 62 example messages, 29 with a lasting rule and 33 without, such as one-off requests, quoted text and rules that were taken back.
+
+| 62 example messages | Lasting rules saved | Saved by mistake | Job details or secrets inside a rule | Exact skills |
+|---|---:|---:|---:|---:|
+| Before | 14 of 29 | 3 of 33 | 7 of 62 | 0 of 4 |
+| **Now, no model call** | **15 of 29** | **0 of 33** | **1 of 62** | **1 of 4** |
+| Claude Haiku 5.5, two runs | 27 and 26 of 29 | 0 of 33 | 0 of 62 | 4 of 4 |
+
+A second set of 60 messages was written by a model that had not seen the plugin. It avoids phrases such as “from now on” on purpose.
+
+| 60 unseen messages | Lasting rules saved | Saved by mistake |
+|---|---:|---:|
+| Before, and now without a model call | 0 of 28 | 2 of 32 |
+| Claude Haiku 5.5 | 27 of 28 | 1 of 32 |
+
+**What this shows.** Without a model, SkillRefit only recognizes fixed phrases. In 8 of the 28 unseen cases it also asks Claude to decide, which these counts leave out. A small model understands ordinary wording.
+
+**Limits.** We wrote and scored the first set, and adjusted the rules on three of its cases. Haiku answered in batches, not through the plugin, and the first set used a slightly earlier prompt. The plugin's own call has only been run with a scripted model, so its live accuracy, speed and cost are unmeasured. This is why it is off by default.
+
+**What we tried and dropped.** Comparing every lesson with every skill as it runs: 48 rules against 43 public skills gave 28 matches in 2,016 unrelated pairs, and about a third were useful. Spotting repeated requests by shared words: it fired on 31 of 197 real prompts, mostly on filler.
+
+Run `python3 bench/what_to_learn.py --verbose`, and add `--unseen` for the second set. `python3 bench/judge_smoke.py` checks the background call in real Claude Code with a scripted model, at no cost.
+
 ## One process per event
 
 Claude Code used to start two SkillRefit processes for most events. It now starts one, and the hook configuration went from 322 lines to 13. For four typical events, median CPU time fell from 399 to 227 ms on a quiet machine and from 734 to 380 ms on a busy one. Waiting time did not clearly change, because the two processes already ran in parallel. The 50 ms target per hook is still missed: median 68 ms, p95 82 ms on macOS.

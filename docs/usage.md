@@ -22,6 +22,22 @@ Choose **one** option.
 1. **Per session.** Run `"$refit" enable` and then `"$refit" start`. This loads the plugin using the clone. Supply ordinary Claude flags after `start`. The wrapper snapshots installed versions before startup. No permanent Claude settings change. The Windows launcher copies only the plugin into a temporary directory, binds its hooks to the current Python interpreter and cleans up on normal exit.
 2. **Automatic loading.** Install at local scope once as described below. Start normally using `claude` in that project. The plugin reads the same private project store across fresh sessions. You do not have to resume the previous chat.
 
+## Use it in the Claude apps
+
+You can add SkillRefit to your Claude account, with no terminal:
+
+1. Open [Claude's plugin page](https://claude.ai/customize/plugins).
+2. Choose **Add**, then **Add marketplace**, and enter `haider1998/SkillRefit`.
+3. Install SkillRefit.
+
+[Claude's documentation](https://claude.com/docs/plugins/platform-support) says an account plugin also reaches Cowork, and Claude Code when you sign in with the same account. We have not tested this route yet.
+
+| Where | What works |
+|---|---|
+| Claude Code | Everything in this guide |
+| Cowork and the newer unified Claude experience | Hooks can run there, according to Claude's documentation. Files may not last between cloud tasks, so Claude is asked to use its own memory too |
+| Ordinary Claude chat | Hooks do not run, so nothing is learned by itself. Ask Claude to remember a rule, and the skill saves it in Claude's own memory |
+
 ## Load automatically in one project
 
 Use the [shell instructions](../README.md#load-automatically-in-this-project) or these Windows PowerShell commands from the cloned SkillRefit folder. The installed plugin requires a real `python3` executable on Claude’s PATH. If Windows only provides `py -3`, use the portable per-session launcher instead.
@@ -124,11 +140,17 @@ A lesson is one instruction in any domain: a preference, rule, fix, pitfall, rec
 
 **How one is created**
 
-- A message with a sentence starting “From now on”, “Going forward” or “Remember:” saves that sentence at once, for all projects. Say “in this project” in the same instruction to limit it, or run `approve ID --project` later.
+- A message with a sentence starting “From now on”, “Going forward” or “Remember:” saves the rule at once, for all projects. This also works after a slash command. The job in the same message is left out. Say “in this project” in the same instruction to limit it, or run `approve ID --project` later.
 - An instruction limited to the moment, such as “in this chat only”, “for now” or “until I say otherwise”, is not saved.
 - After a correction in ordinary words (“we don't use…”, “you keep forgetting…”), or a tool that failed and then worked, Claude gets one reflection turn to decide whether anything is worth keeping. At most three per session, none in `claude -p` runs. `SKILLREFIT_REFLECT=off` disables it.
 - A command that fails and then works after a changed option or environment variable is saved as a fix for all projects. A fix that uses an option such as `--force`, `-k`, `--no-verify` or `sudo` stays pending until you approve it.
-- You add one: `python3 skillrefit.py remember "..." --when "words" --skill name`.
+- You add one: `python3 skillrefit.py remember "..." --when "words" --skill name`. For several skills, use `--skill a,b`.
+
+**What is learned.** The test is one question: would this still hold if the job were a different one? “Use our brand font” would. “Make this one blue” would not.
+
+**Which skill it belongs to.** All lessons live in one store, and a skill is a label on a lesson. If two skills ran, the lesson carries both labels and is shown when either runs. A label never hides a lesson: it is still found by its topic when no skill runs.
+
+**Let a small model decide (optional).** `lesson judge on` sends your message to Claude Haiku 5.5 after Claude has answered, when a skill ran or the message looks like a correction. With it go the names of those skills, your two previous messages and up to six earlier requests to the same skills, which can come from other projects. It runs through your own Claude Code sign-in and counts toward your usage. Known passwords and keys are removed first, by pattern, so one can be missed. If the call fails, the normal rules still apply. `lesson judge` shows whether the last call worked, and `lesson judge off` stops it.
 
 Inside a Claude Code session, a lesson counts as yours only if it quotes words you typed. Otherwise it stays pending until Claude sees it again in a different session. Lessons apply to all projects unless saved with `--project`.
 
@@ -147,6 +169,7 @@ Inside a Claude Code session, a lesson counts as yours only if it quotes words y
 | `autonomy [auto\|ask]` | Learn without approvals, or ask first |
 | `forget ID...` | Delete lessons |
 | `feedback ID helped\|harmed` | Two harmed votes, outnumbering helped, put a lesson on hold |
+| `judge [on\|off]` | Let Claude Haiku decide what to learn. Off by default |
 | `skills` | List installed skills, lesson counts and pending rechecks |
 | `review SKILL` | Show a skill's lessons and its latest change |
 | `review-result ID keep\|covered` | Keep a lesson after an update, or silence it in this project while the skill keeps its current text |
