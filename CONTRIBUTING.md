@@ -12,7 +12,25 @@ Match the checks to the change. GitHub runs the full suite on every push.
 | Plugin code | The test files for that part |
 | Hooks | Those tests, and the `bench/*_smoke.py` script for that hook |
 | A new version | The tests for what changed, and an update from the last version |
-| Haiku's instructions, or what is learned | Optional: `bench/what_to_learn.py --live`. It uses your Claude account, so the maintainer decides first. It never runs by itself |
+| Haiku's instructions, or what is learned | The [benchmark on real sessions](#benchmark-on-real-sessions). It uses a Claude account, so a contributor can leave it to the maintainer. It never runs by itself |
+| A new version | The benchmark too, if anything about learning changed |
+
+### Benchmark on real sessions
+
+Every change to what SkillRefit learns is measured on the same real, published sessions, so we can see whether it helped.
+
+```sh
+python3 bench/real_sessions.py dev --score --show
+python3 bench/real_sessions.py held-out --compare
+```
+
+1. **Improve on `dev`.** Read what was missed or wrong there, and fix it.
+2. **Compare on `held-out`, once, when you are done.** It runs twice and prints your result next to the last release: lessons caught, share of good ones, wrong ones. Each line says better, worse, or within normal variation.
+3. **Put that table in the pull request.** A change that makes a line worse needs a good reason. “Within normal variation” means the benchmark shows no difference, so say what else the change is good for.
+
+Do not read the misses of `held-out` to improve the plugin. If they were read, that project moves to `dev` and a new one is needed. The first run downloads the sessions. Both commands call Claude Haiku many times and a larger model a few times, through your own account.
+
+For a release, the maintainer adds `--record VERSION`, which adds a line to `bench/real-sessions-history.json`. To add a project, pin its commit in `bench/real_sessions.py`, and have its answer key written by someone, or a model, that has not seen the plugin's results. Use only sessions that were published under an open licence, and never commit the sessions themselves.
 
 To run everything offline:
 

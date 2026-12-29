@@ -52,19 +52,19 @@ Cases that somebody writes test what they thought of. So we replayed real work: 
 
 ### Projects nobody looked at before scoring
 
-| entire-graph: 15 sessions, 279 messages, two runs each | 0.5.0-alpha.5 | Now |
+| entire-graph: 15 sessions, 279 messages, two runs each | 0.5.0-alpha.5 | 0.5.0-alpha.6 |
 |---|---:|---:|
-| Lessons worth learning that were caught, of 24 | 10 and 11 | 8 and 11 |
-| Saved lessons that are good | 31 of 60 (52%) | **30 of 41 (73%)** |
-| Saved lessons that are wrong | 11 | **4** |
+| Lessons worth learning that were caught, of 24 | 10 and 11 | 8 and 10 |
+| Saved lessons that are good | 31 of 60 (52%) | **28 of 41 (68%)** |
+| Saved lessons that are wrong | 11 | **6** |
 
-**It makes fewer mistakes. It does not learn more.** A second reader, who saw the whole record at once, found 9 of the same 24, so most of the key is a matter of judgement.
+**It makes fewer mistakes. It does not learn more.** A second reader, who saw the whole record at once, found 9 of the same 24, so most of the key is a matter of judgement. We had the same saved lessons graded twice. The first time the new version got 30 good and 4 wrong, the released one the same as above. The table shows the less favourable grading.
 
 An earlier round on three other unseen projects (31 sessions, 208 messages) went the same way. Of 37 lessons the released version caught 6 in both runs and the new one 4 and 5. It saved 9 wrong lessons in two runs, the new one none. The second reader found 14.
 
 ### Projects used to improve it
 
-| Seven projects, 117 sessions, one run each | 0.5.0-alpha.5 | Now |
+| Seven projects, 117 sessions, one run each | 0.5.0-alpha.5 | 0.5.0-alpha.6 |
 |---|---:|---:|
 | Caught, of 137 | 28 | 35 |
 | Good, of all saved | 43 of 86 | 40 of 46 |
@@ -79,9 +79,9 @@ These numbers are flattering, because we read the misses and fixed them. Use the
 - **People do not state rules. They ask again.** “One commit per fix” or “open the PR when done” showed in no single message as a rule. So every few sessions Haiku looks at the recent requests together. A habit is saved only if the requests it rests on exist in at least three sessions, and one that pushes, publishes or deletes waits for you.
 - **Someone typed a real API key.** Its prefix was unknown to SkillRefit, so it was not removed. Keys are now also found by the words before them and by shape. In 2,277 typed messages this changed one: that key.
 
-**Limits.** All sessions come from one company's engineers, who build developer tools. Several people share each project, although SkillRefit is made for one. Models wrote the keys and did the matching, and no person checked them. Only one key was scored with the final version unseen, and later changes to the cleaning of secrets came after it. This measures what is saved, not whether Claude's later answers are better.
+**Limits.** All sessions come from one company's engineers, who build developer tools. Several people share each project, although SkillRefit is made for one. Models wrote the keys and did the matching, and no person checked them. Only one project was scored with the final version unseen. This measures what is saved, not whether Claude's later answers are better.
 
-Reproduce it with `python3 bench/real_sessions.py held-out --score`, through your own Claude account. Every project is pinned to one commit. The keys are in `bench/real-sessions-keys` and every score is in `bench/real-sessions-results.json`. The sessions are downloaded from Entire and are not part of this repository. Related work: [SWE-chat](https://arxiv.org/abs/2604.20779) studies sessions recorded with the same tool. [DyadMem](https://arxiv.org/html/2610.03020), a benchmark with generated conversations, also finds that models save too little rather than too much: 54.0% precision and 15.1% recall on average for open-weight models. Its task differs, so the numbers cannot be compared with ours.
+Compare any change with the last release: `python3 bench/real_sessions.py held-out --compare`, through your own Claude account. It says which differences are larger than chance. `bench/real-sessions-history.json` keeps one line per release. Every project is pinned to one commit. The keys are in `bench/real-sessions-keys` and every score is in `bench/real-sessions-results.json`. The sessions are downloaded from Entire and are not part of this repository. Related work: [SWE-chat](https://arxiv.org/abs/2604.20779) studies sessions recorded with the same tool. [DyadMem](https://arxiv.org/html/2610.03020), a benchmark with generated conversations, also finds that models save too little rather than too much: 54.0% precision and 15.1% recall on average for open-weight models. Its task differs, so the numbers cannot be compared with ours.
 
 ## What should be learned?
 

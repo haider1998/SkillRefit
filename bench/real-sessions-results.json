@@ -471,7 +471,105 @@
      12
     ]
    }
-  ]
+  ],
+  "graded a second time, published": {
+   "released 0.5.0-alpha.5": [
+    {
+     "project": "entire-graph",
+     "matcher": "claude-opus-5-5",
+     "decoys accepted": 0,
+     "decoys": 4,
+     "saved": 30,
+     "good": 14,
+     "harmless": 10,
+     "wrong": 6,
+     "high": [
+      4,
+      8
+     ],
+     "medium": [
+      6,
+      16
+     ],
+     "low": [
+      3,
+      12
+     ],
+     "run": 1
+    },
+    {
+     "project": "entire-graph",
+     "matcher": "claude-opus-5-5",
+     "decoys accepted": 0,
+     "decoys": 4,
+     "saved": 30,
+     "good": 17,
+     "harmless": 8,
+     "wrong": 5,
+     "high": [
+      5,
+      8
+     ],
+     "medium": [
+      6,
+      16
+     ],
+     "low": [
+      3,
+      12
+     ],
+     "run": 2
+    }
+   ],
+   "0.5.0-alpha.6": [
+    {
+     "project": "entire-graph",
+     "matcher": "claude-opus-5-5",
+     "decoys accepted": 0,
+     "decoys": 4,
+     "saved": 19,
+     "good": 13,
+     "harmless": 3,
+     "wrong": 3,
+     "high": [
+      5,
+      8
+     ],
+     "medium": [
+      3,
+      16
+     ],
+     "low": [
+      2,
+      12
+     ],
+     "run": 1
+    },
+    {
+     "project": "entire-graph",
+     "matcher": "claude-opus-5-5",
+     "decoys accepted": 0,
+     "decoys": 4,
+     "saved": 22,
+     "good": 15,
+     "harmless": 4,
+     "wrong": 3,
+     "high": [
+      4,
+      8
+     ],
+     "medium": [
+      6,
+      16
+     ],
+     "low": [
+      3,
+      12
+     ],
+     "run": 2
+    }
+   ]
+  }
  },
  "development": {
   "released 0.5.0-alpha.5": [

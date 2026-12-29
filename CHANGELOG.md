@@ -1,12 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.5.0-alpha.6
 
 ### Added
 
 - A request you keep repeating is noticed. When a short message looks like requests from two earlier sessions, Haiku sees them together and decides whether there is a rule in it. People rarely state a rule. They ask again.
 - Every few sessions Haiku looks at your recent requests together and names what you keep asking for. A habit needs three sessions. One that pushes, publishes or deletes waits for your approval.
-- `bench/real_sessions.py` replays real Claude Code sessions, published by the company Entire, through the plugin and scores what it learned. [Results and limits](docs/results.md#on-real-sessions)
+- `bench/real_sessions.py` replays real Claude Code sessions, published by the company Entire, through the plugin and scores what it learned. `--compare` shows whether a change is better or worse than the last release. [Results and limits](docs/results.md#on-real-sessions)
 
 ### Fixed
 
