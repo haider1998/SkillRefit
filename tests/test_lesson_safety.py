@@ -5,6 +5,7 @@ from pathlib import Path
 import sqlite3
 import subprocess
 import sys
+import time
 import unittest
 
 from test_lessons import CURL, PROXIED, SCRIPT, LessonsFixture
@@ -154,6 +155,12 @@ class Safety(LessonsFixture, unittest.TestCase):
         for fine in ("the key point is in docs/release-notes-2026-december.md", "branch fix-token-refresh-in-the-client",
                      "press the key combination shown in the screenshot"):
             self.assertEqual(fine, scrub(fine))
+
+    def test_odd_input_cannot_stall_the_hook(self):
+        started = time.perf_counter()
+        for piece in ("a-b_c1", "password", "a_", "key 'a", "token-"):
+            scrub(piece * 3000)
+        self.assertLess(time.perf_counter() - started, 5)  # One of these took nine seconds. A hook has two.
 
     def test_a_command_that_discards_work_is_never_adopted(self):
         for bad in ("git reset --hard", "git branch -D x", "git clean -fd", "git stash drop", "rm -r build",

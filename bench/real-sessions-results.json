@@ -1,0 +1,804 @@
+{
+ "date": "2026-12-30",
+ "note": "Totals only. Each line is one project and one live run. high, medium and low are [caught, in the key].",
+ "round 1, unseen": {
+  "released 0.5.0-alpha.5": [
+   {
+    "project": "auth-go",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 4,
+    "good": 2,
+    "harmless": 0,
+    "wrong": 2,
+    "high": [
+     2,
+     3
+    ],
+    "medium": [
+     0,
+     5
+    ],
+    "low": [
+     0,
+     4
+    ],
+    "run": 1
+   },
+   {
+    "project": "go-nuts",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 9,
+    "good": 3,
+    "harmless": 6,
+    "wrong": 0,
+    "high": [
+     0,
+     4
+    ],
+    "medium": [
+     2,
+     14
+    ],
+    "low": [
+     1,
+     12
+    ],
+    "run": 1
+   },
+   {
+    "project": "entire-upgrade",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 3,
+    "good": 2,
+    "harmless": 1,
+    "wrong": 0,
+    "high": [
+     2,
+     3
+    ],
+    "medium": [
+     0,
+     8
+    ],
+    "low": [
+     0,
+     3
+    ],
+    "run": 1
+   },
+   {
+    "project": "auth-go",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 5,
+    "good": 3,
+    "harmless": 0,
+    "wrong": 2,
+    "high": [
+     2,
+     3
+    ],
+    "medium": [
+     0,
+     5
+    ],
+    "low": [
+     0,
+     4
+    ],
+    "run": 2
+   },
+   {
+    "project": "go-nuts",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 9,
+    "good": 4,
+    "harmless": 0,
+    "wrong": 5,
+    "high": [
+     1,
+     4
+    ],
+    "medium": [
+     1,
+     14
+    ],
+    "low": [
+     1,
+     12
+    ],
+    "run": 2
+   },
+   {
+    "project": "entire-upgrade",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 4,
+    "good": 3,
+    "harmless": 1,
+    "wrong": 0,
+    "high": [
+     2,
+     3
+    ],
+    "medium": [
+     0,
+     8
+    ],
+    "low": [
+     0,
+     3
+    ],
+    "run": 2
+   }
+  ],
+  "this version before the look back": [
+   {
+    "project": "auth-go",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 1,
+    "good": 1,
+    "harmless": 0,
+    "wrong": 0,
+    "high": [
+     1,
+     3
+    ],
+    "medium": [
+     0,
+     5
+    ],
+    "low": [
+     0,
+     4
+    ],
+    "run": 1
+   },
+   {
+    "project": "go-nuts",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 1,
+    "good": 1,
+    "harmless": 0,
+    "wrong": 0,
+    "high": [
+     0,
+     4
+    ],
+    "medium": [
+     1,
+     14
+    ],
+    "low": [
+     0,
+     12
+    ],
+    "run": 1
+   },
+   {
+    "project": "entire-upgrade",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 2,
+    "good": 2,
+    "harmless": 0,
+    "wrong": 0,
+    "high": [
+     2,
+     3
+    ],
+    "medium": [
+     0,
+     8
+    ],
+    "low": [
+     0,
+     3
+    ],
+    "run": 1
+   },
+   {
+    "project": "auth-go",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 3,
+    "good": 3,
+    "harmless": 0,
+    "wrong": 0,
+    "high": [
+     2,
+     3
+    ],
+    "medium": [
+     0,
+     5
+    ],
+    "low": [
+     1,
+     4
+    ],
+    "run": 2
+   },
+   {
+    "project": "go-nuts",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 1,
+    "good": 0,
+    "harmless": 1,
+    "wrong": 0,
+    "high": [
+     0,
+     4
+    ],
+    "medium": [
+     0,
+     14
+    ],
+    "low": [
+     0,
+     12
+    ],
+    "run": 2
+   },
+   {
+    "project": "entire-upgrade",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 3,
+    "good": 3,
+    "harmless": 0,
+    "wrong": 0,
+    "high": [
+     2,
+     3
+    ],
+    "medium": [
+     1,
+     8
+    ],
+    "low": [
+     0,
+     3
+    ],
+    "run": 2
+   }
+  ],
+  "second reader": [
+   {
+    "project": "auth-go",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 4,
+    "good": 4,
+    "harmless": 0,
+    "wrong": 0,
+    "high": [
+     3,
+     3
+    ],
+    "medium": [
+     0,
+     5
+    ],
+    "low": [
+     1,
+     4
+    ]
+   },
+   {
+    "project": "go-nuts",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 6,
+    "good": 5,
+    "harmless": 0,
+    "wrong": 1,
+    "high": [
+     2,
+     4
+    ],
+    "medium": [
+     3,
+     14
+    ],
+    "low": [
+     0,
+     12
+    ]
+   },
+   {
+    "project": "entire-upgrade",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 6,
+    "good": 6,
+    "harmless": 0,
+    "wrong": 0,
+    "high": [
+     2,
+     3
+    ],
+    "medium": [
+     4,
+     8
+    ],
+    "low": [
+     0,
+     3
+    ]
+   }
+  ]
+ },
+ "round 2, unseen": {
+  "released 0.5.0-alpha.5": [
+   {
+    "project": "entire-graph",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 30,
+    "good": 14,
+    "harmless": 10,
+    "wrong": 6,
+    "high": [
+     4,
+     8
+    ],
+    "medium": [
+     6,
+     16
+    ],
+    "low": [
+     3,
+     12
+    ],
+    "run": 1
+   },
+   {
+    "project": "entire-graph",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 30,
+    "good": 17,
+    "harmless": 8,
+    "wrong": 5,
+    "high": [
+     5,
+     8
+    ],
+    "medium": [
+     6,
+     16
+    ],
+    "low": [
+     3,
+     12
+    ],
+    "run": 2
+   }
+  ],
+  "this version": [
+   {
+    "project": "entire-graph",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 19,
+    "good": 15,
+    "harmless": 3,
+    "wrong": 1,
+    "high": [
+     5,
+     8
+    ],
+    "medium": [
+     3,
+     16
+    ],
+    "low": [
+     3,
+     12
+    ],
+    "run": 1
+   },
+   {
+    "project": "entire-graph",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 22,
+    "good": 15,
+    "harmless": 4,
+    "wrong": 3,
+    "high": [
+     4,
+     8
+    ],
+    "medium": [
+     7,
+     16
+    ],
+    "low": [
+     3,
+     12
+    ],
+    "run": 2
+   }
+  ],
+  "second reader": [
+   {
+    "project": "entire-graph",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 10,
+    "good": 10,
+    "harmless": 0,
+    "wrong": 0,
+    "high": [
+     6,
+     8
+    ],
+    "medium": [
+     3,
+     16
+    ],
+    "low": [
+     1,
+     12
+    ]
+   }
+  ]
+ },
+ "development": {
+  "released 0.5.0-alpha.5": [
+   {
+    "project": "auth-go",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 4,
+    "good": 2,
+    "harmless": 0,
+    "wrong": 2,
+    "high": [
+     2,
+     3
+    ],
+    "medium": [
+     0,
+     5
+    ],
+    "low": [
+     0,
+     4
+    ],
+    "run": 1
+   },
+   {
+    "project": "go-nuts",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 9,
+    "good": 3,
+    "harmless": 6,
+    "wrong": 0,
+    "high": [
+     0,
+     4
+    ],
+    "medium": [
+     2,
+     14
+    ],
+    "low": [
+     1,
+     12
+    ],
+    "run": 1
+   },
+   {
+    "project": "entire-upgrade",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 3,
+    "good": 2,
+    "harmless": 1,
+    "wrong": 0,
+    "high": [
+     2,
+     3
+    ],
+    "medium": [
+     0,
+     8
+    ],
+    "low": [
+     0,
+     3
+    ],
+    "run": 1
+   },
+   {
+    "project": "git-sync",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 14,
+    "good": 5,
+    "harmless": 6,
+    "wrong": 3,
+    "high": [
+     4,
+     10
+    ],
+    "medium": [
+     0,
+     12
+    ],
+    "low": [
+     2,
+     16
+    ],
+    "run": 1
+   },
+   {
+    "project": "forgemark",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 25,
+    "good": 15,
+    "harmless": 8,
+    "wrong": 2,
+    "high": [
+     7,
+     15
+    ],
+    "medium": [
+     1,
+     15
+    ],
+    "low": [
+     3,
+     13
+    ],
+    "run": 1
+   },
+   {
+    "project": "skills",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 9,
+    "good": 3,
+    "harmless": 1,
+    "wrong": 5,
+    "high": [
+     0,
+     4
+    ],
+    "medium": [
+     1,
+     7
+    ],
+    "low": [
+     1,
+     6
+    ],
+    "run": 1
+   },
+   {
+    "project": "entire-brain",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 22,
+    "good": 13,
+    "harmless": 3,
+    "wrong": 6,
+    "high": [
+     5,
+     12
+    ],
+    "medium": [
+     4,
+     25
+    ],
+    "low": [
+     0,
+     12
+    ],
+    "run": 1
+   }
+  ],
+  "this version": [
+   {
+    "project": "git-sync",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 11,
+    "good": 10,
+    "harmless": 0,
+    "wrong": 1,
+    "high": [
+     7,
+     10
+    ],
+    "medium": [
+     2,
+     12
+    ],
+    "low": [
+     0,
+     16
+    ],
+    "run": 1
+   },
+   {
+    "project": "forgemark",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 12,
+    "good": 11,
+    "harmless": 0,
+    "wrong": 1,
+    "high": [
+     7,
+     15
+    ],
+    "medium": [
+     2,
+     15
+    ],
+    "low": [
+     1,
+     13
+    ],
+    "run": 1
+   },
+   {
+    "project": "skills",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 2,
+    "good": 1,
+    "harmless": 0,
+    "wrong": 1,
+    "high": [
+     0,
+     4
+    ],
+    "medium": [
+     0,
+     7
+    ],
+    "low": [
+     1,
+     6
+    ],
+    "run": 1
+   },
+   {
+    "project": "entire-brain",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 17,
+    "good": 14,
+    "harmless": 0,
+    "wrong": 3,
+    "high": [
+     6,
+     12
+    ],
+    "medium": [
+     7,
+     25
+    ],
+    "low": [
+     0,
+     12
+    ],
+    "run": 1
+   },
+   {
+    "project": "auth-go",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 1,
+    "good": 1,
+    "harmless": 0,
+    "wrong": 0,
+    "high": [
+     1,
+     3
+    ],
+    "medium": [
+     0,
+     5
+    ],
+    "low": [
+     0,
+     4
+    ],
+    "run": 1
+   },
+   {
+    "project": "go-nuts",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 1,
+    "good": 1,
+    "harmless": 0,
+    "wrong": 0,
+    "high": [
+     0,
+     4
+    ],
+    "medium": [
+     1,
+     14
+    ],
+    "low": [
+     0,
+     12
+    ],
+    "run": 1
+   },
+   {
+    "project": "entire-upgrade",
+    "matcher": "claude-opus-5-5",
+    "decoys accepted": 0,
+    "decoys": 4,
+    "saved": 2,
+    "good": 2,
+    "harmless": 0,
+    "wrong": 0,
+    "high": [
+     2,
+     3
+    ],
+    "medium": [
+     0,
+     8
+    ],
+    "low": [
+     0,
+     3
+    ],
+    "run": 1
+   }
+  ]
+ }
+}

@@ -83,6 +83,8 @@ On Windows, use `py -3 bench/demo.py`. The demo runs in a disposable project and
 
 **Ready to use it in Claude Code?** [Start in one project](#use-it-in-one-project) with the two-command quickstart. Or explore the interactive [Figma workflow](https://haider1998.github.io/SkillRefit/#demo?figma=0) and [proxy recovery](https://haider1998.github.io/SkillRefit/#demo?proxy=0) scenarios, which use optional shared workflow profiles. Run `python3 bench/site_demo.py` to verify all eighteen replay cases.
 
+**Measured on real work:** we replayed published sessions of a software company, on a project we had not looked at. 30 of 41 saved lessons were good and 4 were wrong. The version before saved 31 good and 11 wrong of 60. It caught 8 and 11 of 24 lessons worth learning in two runs. A second careful reader found 9. [Method and limits](docs/results.md#on-real-sessions)
+
 **Measured offline:** 14/14 direct cues recalled, 8/14 paraphrases recalled (up from 2/14), and 0/10 unrelated prompts triggered a reminder in the authored recall suite. A separate follow-up suite recalled 6/11 with 0/11 triggered controls. These are synthetic tests, not live-model performance or cost savings. [Results and reproduction commands](docs/results.md).
 
 ## What is stored

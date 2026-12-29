@@ -32,7 +32,7 @@ NETWORK = {"curl", "wget", "pip", "pip3", "npm", "pnpm", "yarn", "git", "docker"
 SECRET = [
     (re.compile(r"(?<=://)[^/\s:@]+(:[^/\s@]*)?@"), "<user>:<secret>@"),
     (re.compile(r"(?i)(authorization\s*:\s*)(bearer\s+|basic\s+)?[^\s'\"]+"), r"\1<secret>"),
-    (re.compile(r"(?i)\b([\w-]*(?:token|secret|passw(?:or)?d|api[_-]?key)[\w-]*\s*[=:]\s*)[^\s'\"&]+"), r"\1<secret>"),
+    (re.compile(r"(?i)\b([\w-]{0,40}(?:token|secret|passw(?:or)?d|api[_-]?key)[\w-]{0,40}\s{0,9}[=:]\s*)[^\s'\"&]+"), r"\1<secret>"),
     (re.compile(r"(?i)(\s(?:-u|--user|--proxy-user)\s+)\S+"), r"\1<secret>"),
     (re.compile(r"\b(?:sk[-_]|gh[opusr]_|github_pat_|glpat-|hf_|xox[abp]|AKIA|AIza|eyJ)[A-Za-z0-9_.-]{12,}"), "<secret>"),
     # A key from a service we do not know: named just before it, or shaped like prefix_Ab3... with mixed letters.
