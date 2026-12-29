@@ -4,7 +4,7 @@ Use Python 3.11 or later for the development tools. The plugin itself must keep 
 
 ## How much to test
 
-Match the checks to the change. GitHub runs the full suite on every push.
+Match the checks to the change. GitHub runs the full suite once per pull request: on Linux, on Windows, and the plugin's tests on Python 3.9. A new job or step there must catch something the others cannot.
 
 | What changed | Run on your computer |
 |---|---|
@@ -75,8 +75,8 @@ python3 bench/scenarios.py
 
 The publisher regenerates the marked README and homepage sections, Markdown and HTML skill guides, sitemap and llms.txt. It reads the plugin version from the manifest. Edit the rest of the README and website directly. Keep public examples synthetic. Link to the upstream skill and describe the part of the workflow that SkillRefit can verify. Keep diagrams readable without motion. The generator checks local page links, anchors, canonical URLs and the syntax of SVG, JSON-LD and sitemap files.
 
-Commit the source and generated files together. CI checks for drift. Site changes on main deploy through GitHub Pages after Python regression tests, installer tests, recall checks, documentation checks and offline examples pass. Manual deployment remains available.
+Commit the source and generated files together. CI checks for drift. Site changes on main deploy through GitHub Pages after the documentation and demo checks pass. The pull request has already run the tests. Manual deployment remains available.
 
-Before publishing a new version, update both plugin and marketplace manifests, regenerate documentation and wait for GitHub's checks. For a large release, also run `python3 tools/release_check.py --marketplace --loopback --latency` from an environment that permits loopback listeners. This gate does not push, deploy or make paid calls. Only publish after checking failed or unverified integration tests and reviewing the versioned changes.
+Before publishing a new version, update both plugin and marketplace manifests, regenerate documentation and wait for GitHub's checks. For a release, also run `python3 tools/release_check.py --marketplace --loopback --latency` on a Mac, which GitHub does not test, from an environment that permits loopback listeners. This gate does not push, deploy or make paid calls. Only publish after checking failed or unverified integration tests and reviewing the versioned changes.
 
 For search maintenance, check the [public sitemap](https://haider1998.github.io/SkillRefit/sitemap.xml) after deployment. Only a verified property owner or authorized user can manage submission in [Google Search Console](https://search.google.com/search-console). This project lives under a subpath, so [host-level robots rules](https://developers.google.com/crawling/docs/robots-txt/create-robots-txt) are outside the project site. The optional llms.txt is a reading index. Follow [Google’s search guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) for visible content and discovery.
