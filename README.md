@@ -8,7 +8,7 @@ SkillRefit is a free Claude Code plugin that learns how you work while you work.
 claude plugin install skillrefit --marketplace haider1998/SkillRefit
 ```
 
-Then use Claude as usual. You need Claude Code 2.1.292 or newer and Python 3.11+. Add `--scope local` for one project only.
+Open a new Claude Code session and work as usual. There is nothing to configure. You need Claude Code 2.1.292+ and Python 3.9+. Add `--scope local` for one project only. [Check, update or remove](#install-check-update-remove)
 
 > **Monday, your shop project.** You say “From now on, start in Figma.” Later `pip install` fails, then works through the company proxy.
 >
@@ -34,18 +34,37 @@ Then use Claude as usual. You need Claude Code 2.1.292 or newer and Python 3.11+
 
 <!-- sync:release -->
 
-**0.5.0-alpha.4** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · Learns with rules first, then Claude Haiku
+**0.5.0-alpha.5** · Windows, macOS and Linux · Python 3.9+ · Apache 2.0 · Learns with rules first, then Claude Haiku
 
 <!-- /sync:release -->
 
 [![CI](https://github.com/haider1998/SkillRefit/actions/workflows/ci.yml/badge.svg)](https://github.com/haider1998/SkillRefit/actions/workflows/ci.yml)
 [![Listed on ClaudePluginHub](https://www.claudepluginhub.com/badge/haider1998-skillrefit-plugins-skillrefit)](https://www.claudepluginhub.com/plugins/haider1998-skillrefit-plugins-skillrefit)
 
+## Install, check, update, remove
+
+| | In your terminal |
+|---|---|
+| **Before** | `python3 --version` should print 3.9 or newer |
+| **Install** | `claude plugin install skillrefit --marketplace haider1998/SkillRefit` |
+| **Update** | `claude plugin update skillrefit@skillrefit` |
+| **Remove** | `claude plugin uninstall skillrefit@skillrefit` (your lessons stay on disk) |
+
+Open a new Claude Code session after installing or updating. The first one says “SkillRefit is on” and that it learns with Claude Haiku. Type `/skillrefit:manage` at any time to check that it runs and see what it learned. For automatic updates, open `/plugin`, choose **Marketplaces**, then **skillrefit**, and turn on auto-update.
+
+**What Claude Code tells you at install.** “A hook reads every prompt you send” is correct: that is how SkillRefit notices “From now on…”. Fixed rules read them on your computer. When those cannot decide, Claude Haiku reads the message through your own Claude account. To turn Haiku off, ask Claude to “turn off Haiku in SkillRefit”. The hooks never approve, block or rewrite a tool call. [What is stored](docs/usage.md#data-and-recovery).
+
+**If nothing happens**
+
+- *`python3` is missing.* Claude Code reports a hook error such as `Executable not found in $PATH: "python3"`. On a Mac, run `xcode-select --install`. On Linux, use your package manager. On Windows, `python3 --version` must work in the terminal that starts Claude. If you only have `py`, use the [Windows launcher](#or-load-for-individual-sessions).
+- *It was installed in an open session.* Start a new one, or run `/reload-plugins`.
+- *`/skillrefit:manage` says lessons are off here.* The project was paused or disabled, or it uses a workflow profile.
+
 ## See it work in 30 seconds
 
 [![Two matching replies start a local trial. A meeting recap gets the preferred headings. A plain text request gets no reminder.](site/learning.svg)](https://haider1998.github.io/SkillRefit/#demo)
 
-Run the meeting example using the actual hooks with sample replies. No Claude account, API key or pip packages required (Git and Python 3.11+).
+Run the meeting example using the actual hooks with sample replies. No Claude account, API key or pip packages required (Git and Python 3.9+).
 
 ```sh
 git clone https://github.com/haider1998/SkillRefit.git
@@ -77,7 +96,7 @@ Think about the knowledge developers accumulate during normal work: component co
 | You state a rule in everyday words | Claude Haiku decides in the background whether it should last, and for which skill. |
 | A failed command works with another option or program | The fix is saved. If it weakens a safeguard (`--force`, `-k`, `sudo`), you are asked first. |
 | Claude finds another way round after a failure | Haiku decides whether it is worth keeping. It is used in this project, and everywhere once a second session shows it again. |
-| You prefer to approve | Run `python3 skillrefit.py lesson autonomy ask`. |
+| You prefer to approve | Run `python3 ~/.local/share/skillrefit/lessons/cli.py autonomy ask`. |
 | A new session starts | Standing and tool lessons load, followed by an index of the rest. |
 | A lesson misleads twice | It is put on hold. |
 
@@ -107,7 +126,7 @@ Public skills keep improving, and a plugin update replaces the old files. Lesson
 | You had edited the skill file by hand | Keeps the lines an update dropped as lessons. |
 | The skill is renamed or removed | Keeps the lessons and lists the skill as not installed. |
 
-None of this needs you. To look inside:
+None of this needs you. To look inside, type `/skillrefit:manage` in Claude Code. From a [clone](#start-in-one-project) you can also run:
 
 ```sh
 python3 skillrefit.py lesson skills               # installed skills, lessons, what needs review
@@ -166,7 +185,7 @@ The [prompt guide](docs/skills.md) pairs real Anthropic skills with sample tasks
 
 ## Use it in one project
 
-Use Git, Python 3.11+ and Claude Code on your computer. Open a disposable or trusted project in your terminal. No third-party skill is required for the first example.
+Use Git, Python 3.9+ and Claude Code on your computer. Open a disposable or trusted project in your terminal. No third-party skill is required for the first example.
 
 **Before setup:** usage and diagnostics are off for new installations. Existing reporting settings are preserved. When enabled, reports include a random installation ID and activity. Optional diagnostics add version and diagnostic categories. The collector sees your connection IP. Prompts and project data are excluded from reports. Lessons, skill text and scrubbed recent prompt excerpts are stored locally. Relevant reminders enter Claude’s context. [Data controls and retention](docs/usage.md#analytics)
 

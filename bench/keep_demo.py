@@ -23,12 +23,12 @@ def main():
             out = subprocess.run([sys.executable, "-I", "-S", str(HOOK), "hook"], text=True, check=True, env=env,
                                  capture_output=True, input=json.dumps(dict(
                                      cwd=str(root / project), session_id=session, hook_event_name=kind, **data))).stdout
-            return json.loads(out)["hookSpecificOutput"]["additionalContext"] if out else ""
+            return json.loads(out).get("hookSpecificOutput", {}).get("additionalContext", "") if out else ""
 
         def run_skill(project, session):
             start = event(project, session, "SessionStart", source="startup")
             event(project, session, "UserPromptSubmit", prompt="Build a pricing page with buttons.")
-            return start, event(project, session, "PreToolUse", tool_name="Skill", tool_input={"skill": "frontend-design"})
+            return start, event(project, session, "PostToolUse", tool_name="Skill", tool_input={"skill": "frontend-design"})
 
         skill.write_text("Build clean pages.\n", encoding="utf-8")
         run_skill("shop", "1")

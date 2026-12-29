@@ -4,14 +4,14 @@
 
 ## Setup
 
-Use Python 3.11+ with SQLite and the Claude Code CLI on PATH. The integration target is Claude Code 2.1.352. Follow the [quickstart](../README.md) from the clone. Run controls in the project you want to personalize. Register only projects you trust.
+Use Python 3.9+ with SQLite and the Claude Code CLI on PATH. The integration target is Claude Code 2.1.352. Follow the [quickstart](../README.md) from the clone. Run controls in the project you want to personalize. Register only projects you trust.
 
 | Environment | Command used in this guide | Example |
 |---|---|---|
 | Windows PowerShell | Replace `"$refit"` with `py -3 $refit` after setting `$refit` to the full path of skillrefit.py | `py -3 $refit enable --adaptive` |
 | macOS, Linux or WSL | Set `refit="/absolute/path/to/SkillRefit/skillrefit"` | `"$refit" enable --adaptive` |
 
-Use `python` instead of `py -3` if that starts Python 3.11+ on your computer. Keep Python, Claude and your files in the same OS environment. WSL and native Windows have separate settings and stores. Other systems need a compatible Claude CLI and Python runtime and are unverified.
+Use `python` instead of `py -3` if that starts Python 3.9+ on your computer. Keep Python, Claude and your files in the same OS environment. WSL and native Windows have separate settings and stores. Other systems need a compatible Claude CLI and Python runtime and are unverified.
 
 **Before enabling a project**, use `"$refit" analytics off` to make sure usage and diagnostic reporting are disabled across projects. [Reporting details](#analytics)
 
@@ -172,10 +172,11 @@ Inside a Claude Code session, a lesson counts as yours only if it quotes words y
 
 **Lessons from earlier versions** keep their scope, so previously saved global lessons still apply everywhere. Check them with `list`. They are also not scrubbed again: use `forget ID` on any that contain a credential. Linked worktrees are separate projects, so a lesson limited to one does not reach the others.
 
-**Commands** (`python3 skillrefit.py lesson <command>`)
+**Commands** (`python3 skillrefit.py lesson <command>` from a clone, or `python3 ~/.local/share/skillrefit/lessons/cli.py <command>` after a plugin install. On Windows the script is `%LOCALAPPDATA%\SkillRefit\lessons\cli.py`)
 
 | Command | Effect |
 | --- | --- |
+| `status` | Show whether SkillRefit runs here, the lesson count and where data is kept |
 | `list [--pending]` | Show lessons and their status |
 | `approve ID... [--global\|--project]` | Activate pending, held or retired lessons, and set where they apply |
 | `autonomy [auto\|ask]` | Learn without approvals, or ask first |

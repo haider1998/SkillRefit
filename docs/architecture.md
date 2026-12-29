@@ -64,7 +64,7 @@ short-lived Python hook ── unsupported, unselected or busy ──▶ exit wi
     local CLI and /skillrefit:manage
 ```
 
-**Choice.** Python 3.11+ with the standard library and SQLite, macOS and Linux first. No pip step, resident worker, embeddings, vector search, network service or account. Confirm the interpreter during setup. Use isolated mode and controlled imports from the installed plugin only. Never import code from the project. Validate the runtime choice with full hook timings before locking it in.
+**Choice.** Python 3.9+ with the standard library and SQLite, macOS and Linux first. No pip step, resident worker, embeddings, vector search, network service or account. Confirm the interpreter during setup. Use isolated mode and controlled imports from the installed plugin only. Never import code from the project. Validate the runtime choice with full hook timings before locking it in.
 
 The hot path does indexed lookups and bounded parsing. No shelling out to Claude, package scanning or model calls per prompt. Commit small transactions with a short lock timeout. Skip work rather than delaying the host on database contention. Limit maintenance to a small batch on Stop or the next safe event. Idempotent pending work survives interruption. Expensive inventory checks run separately with a timeout. No background timer.
 

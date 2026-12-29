@@ -161,7 +161,7 @@ def build():
     for r in ROWS:
         table.append(f"| [{r['skill']}]({r['source']}) | [{r['title']}]({PAGE}#{r['skill']}) | {', '.join(r['labels'])} |")
     readme = replace_block((ROOT / "README.md").read_text(encoding="utf-8"), "skills", "\n".join(table))
-    release = f"**{VERSION}** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · Learns with rules first, then Claude Haiku"
+    release = f"**{VERSION}** · Windows, macOS and Linux · Python 3.9+ · Apache 2.0 · Learns with rules first, then Claude Haiku"
     readme = replace_block(readme, "release", release)
     home = replace_block((SITE / "index.html").read_text(encoding="utf-8"), "cards", cards("skills.html"))
     home = replace_block(home, "replays", demo_cards())

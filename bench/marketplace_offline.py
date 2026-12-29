@@ -62,7 +62,7 @@ def main():
 
         def activate(sid):
             return run(sys.executable, "-I", "-S", str(LESSONS), "hook", payload={
-                "cwd": str(project), "session_id": sid, "hook_event_name": "PreToolUse",
+                "cwd": str(project), "session_id": sid, "hook_event_name": "PostToolUse",
                 "tool_name": "Skill", "tool_input": {"skill": "reporter:report"}})
 
         publish("1.0.0", "Write a short report.\n")

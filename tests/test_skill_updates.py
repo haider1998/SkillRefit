@@ -25,7 +25,7 @@ class SkillUpdates(LessonsFixture, unittest.TestCase):
         self.env["HOME"] = self.env["USERPROFILE"] = str(self.root / "home")
 
     def use(self, session):
-        return self.hook(self.a, session, "PreToolUse", tool_name="Skill", tool_input={"skill": "p:report"})
+        return self.hook(self.a, session, "PostToolUse", tool_name="Skill", tool_input={"skill": "p:report"})
 
     def test_update_keeps_lesson_flags_it_and_review_resolves_it(self):
         self.cli("autonomy", "ask")
@@ -148,7 +148,7 @@ class ScopedReviews(LessonsFixture, unittest.TestCase):
         return self.hook(project, f"s{self.count}", kind, **data)
 
     def use(self, project):
-        return self.event(project, "PreToolUse", tool_name="Skill", tool_input={"skill": "report"})
+        return self.event(project, "PostToolUse", tool_name="Skill", tool_input={"skill": "report"})
 
     def cover(self, project):
         self.write(project, COVERS)

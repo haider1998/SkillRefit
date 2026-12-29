@@ -1,6 +1,6 @@
 {
   "name": "skillrefit",
-  "version": "0.5.0-alpha.4",
+  "version": "0.5.0-alpha.5",
   "description": "Claude remembers your project. SkillRefit personalizes your skills: say a rule once and it stays with the skill, in every project and after every update.",
   "author": {"name": "haider1998"},
   "homepage": "https://haider1998.github.io/SkillRefit/",
