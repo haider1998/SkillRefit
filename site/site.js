@@ -164,7 +164,8 @@ for (const id of ['before','after']) {
 }
 
 const setup = el('setup')
-let windows = /Win/.test(navigator.platform)
+const device = detectDevice(navigator)
+let windows = device === 'windows'
 let task = 'notes'
 const firstPrompts = {
   figma: 'Use frontend-design to build a checkout page.',
@@ -198,8 +199,34 @@ function install() {
   el('shared').textContent = ''
   el('nextSession').textContent = 'Next time, run '+next+' from the same project.'
 }
+const opensApp = device === 'mac' || device === 'windows'
+const lead = {
+  phone: 'SkillRefit runs on your computer. Send yourself the link and set it up there.',
+  linux: 'Paste this once in your terminal. It works in all your projects.'
+}[device] || 'Claude opens with the setup request filled in. Press Enter, then approve the command.'
+el('openClaude').href = claudeLink
+el('openClaude').hidden = !opensApp
+el('share').hidden = device !== 'phone'
+let launchCheck
+function launched() {
+  // Browsers never say whether an app opened. Losing focus is the best available hint.
+  clearTimeout(launchCheck)
+  el('setupLead').textContent = 'Opening Claude. Press Enter there, then approve the command.'
+  launchCheck = setTimeout(() => {
+    if (document.hasFocus()) el('setupLead').textContent = 'Claude didn’t open? Paste the command below in your terminal instead.'
+  }, 2500)
+}
+el('openClaude').onclick = launched
+el('claudeSite').onclick = () => {
+  // The link itself opens the page, so a blocked clipboard never stops the visitor.
+  navigator.clipboard?.writeText('haider1998/SkillRefit').then(
+    () => { el('siteStatus').textContent = 'Copied haider1998/SkillRefit. On Claude’s page choose Add, then Add marketplace, and paste.' },
+    () => { el('siteStatus').textContent = 'On Claude’s page choose Add, then Add marketplace, and enter haider1998/SkillRefit.' })
+}
 function openSetup() {
   install()
+  clearTimeout(launchCheck)
+  el('setupLead').textContent = lead
   if (!setup.open) setup.showModal()
 }
 for (const link of document.querySelectorAll('.install')) {
@@ -208,7 +235,9 @@ for (const link of document.querySelectorAll('.install')) {
     event.preventDefault()
     task = link.id === 'tryExample' ? example : 'notes'
     setup.querySelector('.first-task').open = true
+    el('oneProject').open = link.id === 'tryExample'
     openSetup()
+    if (link.classList.contains('launch') && opensApp) el('openClaude').click()
   }
 }
 function followInstallLink() {
@@ -221,6 +250,7 @@ function followInstallLink() {
   for (const id of ['privateMode', 'paths', 'auto']) {
     if (options.has(id)) el(id).checked = options.get(id) === '1'
   }
+  el('oneProject').open = options.has('os') || options.has('example')
   openSetup()
 }
 window.addEventListener('hashchange', followInstallLink)
@@ -255,6 +285,7 @@ el('copyPrompt').onclick = async () => {
   }
 }
 el('share').onclick = () => {
+  if (!el('oneProject').open) return shareLink(siteUrl+'#install', 'Install SkillRefit', 'shared')
   const options = new URLSearchParams({os: windows ? 'windows' : 'unix'})
   if (setup.querySelector('.first-task').open) options.set('example', task)
   for (const id of ['privateMode', 'paths', 'auto']) options.set(id, el(id).checked ? '1' : '0')

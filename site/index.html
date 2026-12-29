@@ -55,9 +55,9 @@
 }
 </script>
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=learn">
-<script src="setup.js?v=1" defer></script>
-<script src="site.js?v=learn" defer></script>
+<link rel="stylesheet" href="style.css?v=setup">
+<script src="setup.js?v=2" defer></script>
+<script src="site.js?v=setup" defer></script>
 <noscript><style>.interactive,.copy-command,#clipboard,.controls{display:none!important}.replay+.replay{margin-top:32px}</style></noscript>
 </head>
 <body id="top">
@@ -74,7 +74,7 @@
 <h1>Correct Claude once.<br><em>Your skills remember.</em></h1>
 <p>SkillRefit learns how you work while you work. Your next chat, your next project and the next skill update start with what it has learned.</p>
 <div class="oneline"><div class="bar"><small>Paste in your terminal, then use Claude as usual</small><button class="copy-command"><span aria-live="polite">Copy</span></button></div><pre><code>claude plugin install skillrefit <span class="keep-together">--marketplace</span> haider1998/SkillRefit</code></pre></div>
-<div class="actions"><a href="#start" class="btn install" aria-haspopup="dialog">Setup options <span aria-hidden="true">⌄</span></a><a class="btn secondary" href="#demo">Try it here ↓</a>
+<div class="actions"><a href="#start" class="btn install launch" aria-haspopup="dialog">Set up in Claude</a><a class="btn secondary" href="#demo">Try it here ↓</a>
 <a class="watch" href="film.mp4" data-phone="film-phone.mp4" aria-haspopup="dialog"><span aria-hidden="true">▶</span> Watch the film <span class="runtime">1:01</span></a></div>
 <p class="sub">Free · Claude Code 2.1.292+ · Python 3.11+ · macOS, Windows &amp; Linux</p>
 </div>
@@ -472,8 +472,13 @@ python3 bench/scenarios.py</code></pre></div>
 <div class="bar film-actions"><a href="#demo?figma=0" class="btn">Try Figma</a><a href="#demo?proxy=0" class="btn">Try proxy</a><a class="link" href="film.mp4" download>Download wide</a><a class="link" href="film-phone.mp4" download>Download tall</a><a class="link" href="film-short.mp4" download>Download 25-second cut</a></div>
 </dialog>
 <dialog id=setup aria-labelledby=title><div class=bar><h2 id=title>Install SkillRefit</h2><button class=close aria-label=Close>×</button></div>
-<p><strong>For all projects,</strong> run this once (Python 3.11+, Claude Code 2.1.292+):</p><pre>claude plugin install skillrefit --marketplace haider1998/SkillRefit</pre><p><strong>For one project,</strong> run the setup below. It also turns on pattern learning.</p>
-<div class="handoff"><button id="share" class="btn secondary">Send to my computer ↗</button><span id="shared" role="status"></span></div>
+<p id="setupLead" role="status"></p>
+<div class="bar setup-main"><a id="openClaude" class="btn" href="#start">Set up in Claude</a><button id="share" class="btn">Send to my computer ↗</button><span id="shared" role="status"></span></div>
+<div class="oneline"><div class="bar"><small>Or paste in your terminal</small><button class="copy-command"><span aria-live="polite">Copy</span></button></div><pre><code>claude plugin install skillrefit --marketplace haider1998/SkillRefit</code></pre></div>
+<p><a id="claudeSite" class="link" href="https://claude.ai/customize/plugins" target="_blank" rel="noopener">Set up on Claude’s website ↗</a><br><span id="siteStatus" role="status">Copies the name. There, choose Add, then Add marketplace, and paste. It syncs to Claude Code in the terminal and to Cowork.</span></p>
+<p class="note">Needs Claude Code 2.1.292+ and Python 3.11+. Ordinary Claude chats don’t learn automatically.</p>
+<details id="oneProject"><summary>Set up one project instead</summary>
+<p>This also turns on pattern learning.</p>
 <div class="switch" role="group" aria-label="Computer platform"><button id="unix">macOS / Linux</button><button id="win">Windows</button></div>
 <p>Usage and diagnostics are off for new installations. Existing reporting settings are preserved. When enabled, reports contain a random ID and activity. Optional diagnostics include version and diagnostic categories. The collector sees your IP. Prompts and project data are excluded. <a class=link href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics" target=_blank rel=noopener>Details ↗</a></p>
 <label><input type=checkbox id=privateMode> Turn off reporting across projects before setup</label>
@@ -484,6 +489,7 @@ python3 bench/scenarios.py</code></pre></div>
 <details class="first-task"><summary>Try a meeting recap</summary>
 <p id="firstTask">Try a meeting recap.</p>
 <button class="link" id="copyPrompt">Copy sample prompt</button><span id="promptStatus" role="status"></span>
+</details>
 </details>
 </dialog>
 </main>

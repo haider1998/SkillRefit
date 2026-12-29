@@ -574,3 +574,11 @@ header{background:#fafbf7f5}
 .table th,.table td{border-bottom:1px solid var(--line);padding:14px 16px 14px 0;text-align:left;vertical-align:top}.table th{font-weight:600}.table thead{color:var(--muted);font-size:15px}
 .table tbody tr>:last-child{color:var(--ink)}.table a{color:var(--accent)}
 .keep-together{white-space:nowrap}
+#setup .setup-main{justify-content:flex-start;margin:14px 0 0}
+#setup .setup-main .btn{min-height:52px}
+#setup [hidden]{display:none}
+#setup .oneline{margin:16px 0;max-width:none}
+#setup .oneline pre{max-height:none}
+#oneProject{margin-top:8px;border-top:1px solid var(--line)}
+#oneProject>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+@media(max-width:820px){#setup .setup-main .btn{width:100%}}

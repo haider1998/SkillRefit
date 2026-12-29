@@ -24,4 +24,22 @@ function buildSetupCommands({windows = false, auto = false, paths = false, priva
     : lines.join(' &&\n')
   return {commands, next}
 }
-if (typeof module !== 'undefined' && module.exports) module.exports = {buildSetupCommands}
+
+function detectDevice({userAgent = '', platform = '', maxTouchPoints = 0} = {}) {
+  // iPadOS reports itself as a Mac, but no Mac has a touchscreen.
+  if (/Android|iPhone|iPad|iPod/.test(userAgent) || (/Mac/.test(platform) && maxTouchPoints > 1)) return 'phone'
+  if (/Win/.test(platform)) return 'windows'
+  return /Mac/.test(platform) ? 'mac' : 'linux'
+}
+
+// Claude fills this in and waits. Nothing runs until the person sends it.
+const setupRequest = `Install the SkillRefit plugin for me (https://github.com/haider1998/SkillRefit).
+
+1. Run: claude plugin install skillrefit --marketplace haider1998/SkillRefit
+   If the claude command is missing, use the program in the CLAUDE_CODE_EXECPATH environment variable.
+2. Run: python3 --version
+   SkillRefit needs a python3 command, version 3.11 or newer. If it is missing or older, tell me the simplest fix.
+3. Tell me in one or two lines whether it is ready, and to start a new session to use it.`
+const claudeLink = 'claude://code/new?q=' + encodeURIComponent(setupRequest)
+
+if (typeof module !== 'undefined' && module.exports) module.exports = {buildSetupCommands, detectDevice, setupRequest, claudeLink}
