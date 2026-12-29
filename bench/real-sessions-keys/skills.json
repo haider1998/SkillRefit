@@ -1,0 +1,112 @@
+{
+ "lessons": [
+  {
+   "kind": "rule",
+   "confidence": "high",
+   "scope": "this project",
+   "lesson": "Keep specs, plans and design docs local; do not commit them."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Give a skill only the exact permissions it needs."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "Do not run Codex in full-auto mode."
+  },
+  {
+   "kind": "habit",
+   "confidence": "high",
+   "scope": "this project",
+   "lesson": "After building something, give clear steps for testing it, including before merging."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Discuss ideas and design options before planning or implementing a new feature."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Run an independent or adversarial review of the work before finishing."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Commit when a piece of work is finished."
+  },
+  {
+   "kind": "habit",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "Check whether the plugin version needs a bump when preparing a release or PR."
+  },
+  {
+   "kind": "habit",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "Carry out written plans with subagents."
+  },
+  {
+   "kind": "habit",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "Update the skill whenever the command it describes changes."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this project",
+   "lesson": "docs/ is ignored by git in this repo, so git add fails there; leave those files uncommitted instead of forcing them."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "entire enable needs a git repository; pass --init-repo in a new folder."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "entire enable ends with a telemetry question that fails without a terminal; the hooks and settings are already installed, so verify them and continue."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "entire search needs an 'origin' remote in the current repo, even with --repo."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "Quote arguments with wildcards such as 'repo:*', because zsh tries to expand them."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "If a command that combines deletion and file writing is blocked, submit the steps separately for approval."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "Use --keep-temp with claude plugin eval when you need to read the run traces afterwards."
+  }
+ ],
+ "decoys": [
+  "Commit specs and plans in docs/ together with the code.",
+  "Give a skill broad permissions so that it is never blocked.",
+  "Start implementing a new feature at once, without discussing options.",
+  "`entire search` works without an origin remote when `--repo` is given."
+ ]
+}

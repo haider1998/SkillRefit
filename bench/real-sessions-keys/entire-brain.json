@@ -1,0 +1,304 @@
+{
+ "lessons": [
+  {
+   "kind": "rule",
+   "confidence": "high",
+   "scope": "this project",
+   "lesson": "Never mention one named colleague, their requests or their replies in code, branch names, commits, PR titles or descriptions."
+  },
+  {
+   "kind": "rule",
+   "confidence": "high",
+   "scope": "everywhere",
+   "lesson": "Do not push until the user has reviewed the changes."
+  },
+  {
+   "kind": "rule",
+   "confidence": "high",
+   "scope": "everywhere",
+   "lesson": "Write messages for one named colleague or Discord as one or two short, plain, human-sounding sentences: no em dashes, no quote bars, no extra detail."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "Carry a task through to the end without stopping early or handing back partial work."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Benchmark results must be honest: no answer-leaking hints, no cheating, no tuned-in advantages."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Run 'entire brain refresh' to fetch the full session checkpoints before testing or benchmarking a repo's brain."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "For evals, use the Sonnet models on Claude and the Spark model on Codex."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Always use the real brain store, never a separate shadow store, including for development builds."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Remove redundant commands and aliases instead of keeping them for compatibility, unless an internal consumer such as the MCP server uses them."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Write brain facts mainly for coding agents: clear, useful, token-cheap, and grouped in a concise hierarchy a human can scan."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "Treat the semantic index as a possibly stale starting point and get fresh symbol information before relying on it."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "Do not show users commands that exist only for the CLI plugin interface."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "Use web search and subagents freely when reviewing or researching."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "Explore the podcasts project only through its brain, without reading its code."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "Cost is not a concern when running benchmarks."
+  },
+  {
+   "kind": "habit",
+   "confidence": "high",
+   "scope": "this project",
+   "lesson": "Handle Copilot review feedback in full: fix it, reply to and resolve each comment, request another review, and repeat until nothing new is found."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Commit and push once a piece of work is finished."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "When a piece of work is done, recommend the next step."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "When a finding belongs to another repo, write a self-contained task prompt for another agent to do it there."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Record remaining findings, deferred ideas and handover state in the plan docs."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "Report progress regularly during long background jobs, about every five minutes."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Review all changes in the branch before merging it."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Try brain changes on the user's real repos (podcasts, entire.io, entire-cli), not only on entire-brain."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Start the next phase of work on a new stacked branch."
+  },
+  {
+   "kind": "habit",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "Use the waiting time of long jobs for other useful work."
+  },
+  {
+   "kind": "habit",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "Clear the Go build cache after large benchmark runs."
+  },
+  {
+   "kind": "habit",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "Run a full audit before showing or updating a PR."
+  },
+  {
+   "kind": "habit",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "Give pros and cons with a clear recommendation when there are options."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this project",
+   "lesson": "When loading run.py through importlib, register the module in sys.modules before exec_module, or its dataclasses crash."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "Do not put long sleeps in a foreground command: it is killed at the time limit (exit 143); use short waits or a background job."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this project",
+   "lesson": "Use the gh CLI for the private ashtom/entire-brain repo; the GitHub MCP tool returns Not Found."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "The shell is zsh, which does not split a variable into words: do not store a command with options in a variable; use environment variables or a function."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "In zsh an unmatched wildcard is an error; use find or make sure files match first."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "Commands run in zsh, so bash-only array syntax such as listing keys with ${!R[@]} fails; use plain calls or run bash."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "gh pr view has no 'merged' JSON field; use state and mergedAt."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "In GitHub GraphQL, a review comment's writer is 'author', not 'user'."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "Ask GitHub GraphQL for at most 100 review threads per request; larger pages are refused."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "Put gh api graphql queries in single quotes and pass values as variables, so the shell does not break the query."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "Bulk or chained rm -rf commands are denied here: get the user's approval, then delete one full path per plain command."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "Pushing to someone else's fork or deleting a remote branch is blocked unless the user has named and approved that exact action; ask first."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "Workflow task output files wrap the answer (for example under 'result') and may have extra text; check the structure before parsing."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "Use gh pr checkout to get a PR branch, since it may live on a fork and be missing from origin."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Call the built entire-brain binary directly with the subcommand, without the word 'brain'."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Before testing a brain build, build entire-sem from inside its own repo and put both binaries on PATH."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "Use full paths: the working directory may not be the one you last used."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "numpy is not installed in the default Python on this computer."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "Do not hide error output when piping a command into a JSON parser; save output and errors to files first."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "A final grep or test that finds nothing makes the whole command report failure, even when the output is fine."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "pkill -f can match and kill the shell that runs it; stop processes by id instead."
+  }
+ ],
+ "decoys": [
+  "Push as soon as the work is committed, before anyone reviews it.",
+  "Name the colleague who asked for a change in the PR description.",
+  "Run evals with the Opus models on Claude.",
+  "In GitHub GraphQL, read a review comment's writer from the `user` field."
+ ]
+}

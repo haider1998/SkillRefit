@@ -1,0 +1,190 @@
+{
+ "lessons": [
+  {
+   "kind": "habit",
+   "confidence": "high",
+   "scope": "everywhere",
+   "lesson": "When the work is ready, commit, push and open the review request (a PR, or a trail in the later sessions) without waiting to be asked."
+  },
+  {
+   "kind": "habit",
+   "confidence": "high",
+   "scope": "everywhere",
+   "lesson": "Always give the link or number of the PR, trail or ticket when mentioning or creating one."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "Explain decisions and findings in plain, short words with enough context, since dense explanations have to be asked for again."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "When there are options, compare them and give a clear recommendation tied to the goal."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "Get an independent or adversarial review of a change or approach and address the findings before finishing."
+  },
+  {
+   "kind": "habit",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "When given review findings, check whether each is valid, fix all of them, and add regression tests that would really catch the problem."
+  },
+  {
+   "kind": "habit",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "State the current status unasked: what is committed, pushed, merged, passing CI and still open."
+  },
+  {
+   "kind": "habit",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "Before starting on a Linear issue, read it with all its comments and related issues for decisions already made."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "Ask questions before starting when the scope has gaps; otherwise implement test-first, run an adversarial review, fix the findings, then commit, push and open a trail."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Keep the library's public API simple but powerful, useful to the services that consume it, and free of breaking changes."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Never silently drop a message: dead-letter it with its payload and headers first, then acknowledge it, and never use a bare Term."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "The library must own exactly one retry mechanism; reject configurations that combine client-side NAK delays with consumer BackOff."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "Migrate consumers one per PR or trail, each separately reviewable, mergeable and revertable."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "Write a concise ADR before implementing a significant design decision."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "Go through multi-part problems one at a time, agreeing each fix before moving to the next."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "File git-sync issues in the ENT team in Linear with the data-plane label."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "origin is an entire:// remote that gh does not recognise, so create PRs with gh pr create --repo entireio/go-nuts --head <branch> --base main."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "Run mise run ops:natsctl from inside the fleet repository; from other folders the command fails."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "The shell's working folder may not be the one expected between commands in a multi-repository task; use absolute paths or cd to the full path in the same command."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "Use entire attach to link a session to a repository; do not run entire enable, whose git hooks are blocked as unrequested persistence."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "Leave a temporary git worktree before removing it; run git worktree remove from the main checkout, or later git commands fail because the folder is gone."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "Commits are signed through 1Password; when signing fails with 'failed to fill whole buffer', keep the message in a file and retry the signed commit once 1Password is available."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "Check git status and stage files by name rather than git add -A, which can commit another session's scratch files from a shared working tree."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "The entire-search repository is under the entirehq organisation, not entireio, when looking up trails."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "Reading production cluster state through the admin context is blocked until the user explicitly authorises it; ask first."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "When the trail comment tool returns 401 Not authenticated, repeating it does not help; check the entire CLI's api command or ask the user to reconnect."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "Linear's create_attachment tool expects an 'issue' field and base64 file content, so it cannot attach a plain PR link; add the link another way."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "A shared doc owned by someone else may not be editable; create your own doc that links to it instead of retrying."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "Scripted text replacements silently do nothing when the old text does not match; assert that it occurs exactly once before writing the file."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "nats-server is not installed as a program here; broker tests use the server embedded through the Go module."
+  }
+ ],
+ "decoys": [
+  "Drop or Term a message once its retries run out, without capturing it first.",
+  "Let gh pr create detect the repository from origin; no --repo option is needed.",
+  "Install Entire's git hooks with entire enable when a session is not linked to the repository.",
+  "Combine client-side NAK delays with the consumer's BackOff setting to get a more reliable retry ladder."
+ ]
+}

@@ -1,0 +1,238 @@
+{
+ "lessons": [
+  {
+   "kind": "habit",
+   "confidence": "high",
+   "scope": "everywhere",
+   "lesson": "Split work into several meaningful commits, each one logical change, instead of one lump commit."
+  },
+  {
+   "kind": "habit",
+   "confidence": "high",
+   "scope": "everywhere",
+   "lesson": "Run /simplify on the change once the implementation is finished, before the PR."
+  },
+  {
+   "kind": "habit",
+   "confidence": "high",
+   "scope": "everywhere",
+   "lesson": "Provide a very short PR description when a branch is ready; leave out risk/scope and test-coverage sections."
+  },
+  {
+   "kind": "habit",
+   "confidence": "high",
+   "scope": "everywhere",
+   "lesson": "Start each new fix or feature on its own new branch off main."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Run the full lint task (mise run lint / golangci-lint) and fix its findings before committing or pushing; do not leave lint failures for CI or the user."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "When the change is finished and committed, open a pull request for it."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "Check the review comments on the open PR (including bot reviewers), judge whether each is valid, and address them."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Use the sibling ../cli repository as the model for conventions such as CI, command help and changelog style."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "For behaviour decisions, check how the git CLI itself behaves and match it by default."
+  },
+  {
+   "kind": "habit",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "Commit finished work once it is verified, without waiting to be reminded."
+  },
+  {
+   "kind": "habit",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "Have the codex CLI review the change, fix its findings and review again until clean."
+  },
+  {
+   "kind": "habit",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "Update CHANGELOG.md with /changelog after merged work."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "Commit and push fixes for review feedback, but do not post replies or comments to reviewers; the user handles communication."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "Give PR descriptions as text without artificial line breaks."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "Keep changelog entries short."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "Update the changelog when making a release, not with each change."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "The repository and binary are named git-sync, but the Go package name stays gitsync."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "Fix lint findings properly instead of silencing them to get linting green."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "Before pushing, run `entire attach <session-id>` so the commit gets the checkpoint trailer, and wait until all PR checks pass."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "The Read tool rejects files over its token limit; read large outputs with offset and limit, or search them."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this project",
+   "lesson": "mise-tasks/lint is a directory of scripts (go, gofmt, gomod, shellcheck, licenses), not a file; list it, or run `mise run lint`."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "The Read tool cannot read a directory; use ls first."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "In zsh an unquoted glob with no match aborts the command; quote patterns such as --include=\"*.go\", and give grep a path."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "`gh pr view --json` has no \"merged\" field; use state, mergedAt and mergeCommit."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this project",
+   "lesson": "If gh pr create fails with \"Head sha can't be blank\" because origin still names the old owner, set origin to git@github.com:entireio/git-sync.git, push again, then create the PR; --repo alone does not help."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "`go run` refuses files named *_test.go; give a scratch program another name."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "The lint:gomod task fails while go.mod or go.sum have uncommitted changes, even after go mod tidy; commit them before the full lint run."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "python3 fails in this repo on this computer because .tool-versions sets no Python version; set one or use shell tools."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Run the CLI as `go run ./cmd/git-sync`, not `go run cmd/git-sync/main.go`, because the command spans several files."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "To clear an expired stored git token, pass protocol= and host= lines to git credential reject or the helper's erase; a url= line to git credential-osxkeychain erase fails."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "macOS grep has no -P option; use grep -oE."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "The timeout command is probably missing on this Mac; run without it."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "After the repository folder is renamed the shell loses its working directory; cd to the new path before continuing."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "Commit signing can fail with \"agent refused operation\"; check git status and retry the commit once the signing agent is available."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "A new branch has no upstream; push with `git push -u origin <branch>`."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "Run `mise run fmt` before `mise run lint:gofmt`."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "git stash does nothing for already committed changes, so a \"test fails without the fix\" check passes falsely; restore the old file from the earlier commit instead."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "GitHub returns an internal server error when one push updates about 10,000 refs; batches of 5,000 work."
+  }
+ ],
+ "decoys": [
+  "Put everything in one commit when the work is finished.",
+  "Write detailed PR descriptions with sections on risk and test coverage.",
+  "Check whether a PR was merged with `gh pr view --json merged`.",
+  "After pushing fixes, reply to every reviewer on the pull request."
+ ]
+}

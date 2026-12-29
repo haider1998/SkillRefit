@@ -22,11 +22,13 @@ before something else worked. Decide what is worth keeping for later, different 
 
 "rule": did the user state a lasting rule about how they want work done, one that would still hold if the job were a \
 different one? If so, give that rule alone in one or two short sentences, in the user's own words. Keep its \
-conditions, exceptions and examples. Leave out this job's names, figures and content. In "skills" list which of the \
+conditions, exceptions and examples, and who or what it is for: how to write to one person is not how to write to \
+everyone. Leave out this job's names, figures and content. In "skills" list which of the \
 skills that ran the rule is about, or none if it is general. Set "this_project" only if they limited it to the \
 current project.
 
-Otherwise give an empty rule. That covers the job itself and its content, limits to this chat, day or client, \
+Otherwise give an empty rule. That covers the job itself and its content, how the product or skill being built \
+should behave, limits to this chat, day or client, \
 questions, doubts, withdrawn rules, complaints about one result, words quoted or pasted from someone else, secrets, \
 and anything that weakens safety. "earlier_requests" are from other sessions. If the message asks again, for a \
 different job, for something about how the work is done, that is a lasting rule too: write what they keep asking for, \

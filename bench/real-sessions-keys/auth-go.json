@@ -1,0 +1,82 @@
+{
+ "lessons": [
+  {
+   "kind": "habit",
+   "confidence": "high",
+   "scope": "everywhere",
+   "lesson": "Split work into small, separate commits, one per fix or finding (and a fix apart from its test), instead of one combined commit."
+  },
+  {
+   "kind": "rule",
+   "confidence": "high",
+   "scope": "everywhere",
+   "lesson": "Do not leave a commit and its revert in a PR; squash them so the history shows only the net change."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "Keep PR descriptions to backed-up reasons; do not present opinions or unsupported claims as justification."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "Run an adversarial review of the change and go through its findings before calling the work finished."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "Back changes with tests: add regression tests for fixes and benchmarks for performance claims."
+  },
+  {
+   "kind": "habit",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "Prefer the smallest, simplest fix that solves the problem, and say how big a change would be."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "Build the HTTP client on each call so the caller's current Transport is always used; do not cache a client that snapshots it."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "In a worktree-isolated session, compound commands that involve git or are too complex are refused; use plain, separate commands and read other repositories without git."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "Pushing directly to main is blocked by the permission check unless the user asked for it; put the change on a branch and PR, or ask first."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "In a shallow or single-branch clone, fetching a branch by name only sets FETCH_HEAD; fetch with an explicit branch:branch refspec before comparing branches."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "git stash does nothing for a fix that is already committed; to prove a test fails without it, restore the file from the earlier commit, run the test, then check the file out again."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "The Read tool cannot open a directory; list the directory and read individual files."
+  }
+ ],
+ "decoys": [
+  "Combine all review fixes into one commit so the history stays short.",
+  "Keep revert commits in the PR so reviewers can see what was tried.",
+  "Cache the HTTP client on first use so later calls reuse the same Transport.",
+  "In worktree-isolated sessions, chain git and file reads from other repositories into one long command to save time."
+ ]
+}
