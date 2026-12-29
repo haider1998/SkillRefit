@@ -20,7 +20,7 @@ class WhatToLearnTest(LessonsFixture, unittest.TestCase):
         out = ""
         for name in names:
             out = (self.hook(self.a, session, "UserPromptExpansion", command_name=name) if typed else
-                   self.hook(self.a, session, "PreToolUse", tool_name="Skill", tool_input={"skill": name}))
+                   self.hook(self.a, session, "PostToolUse", tool_name="Skill", tool_input={"skill": name}))
         return out
 
     def end(self, session):

@@ -35,7 +35,7 @@
       "image": "https://haider1998.github.io/SkillRefit/skillrefit-social.png",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "macOS, Linux, Windows",
-      "softwareRequirements": "Claude Code CLI and Python 3.11 or later",
+      "softwareRequirements": "Claude Code CLI and Python 3.9 or later",
       "description": "Free Claude Code plugin that learns your preferences and working fixes, and gives them back when a skill runs, in every project and after skill updates.",
       "license": "https://www.apache.org/licenses/LICENSE-2.0",
       "downloadUrl": "https://github.com/haider1998/SkillRefit",
@@ -45,7 +45,7 @@
         "priceCurrency": "USD"
       },
       "@id": "https://haider1998.github.io/SkillRefit/#plugin",
-      "softwareVersion": "0.5.0-alpha.4",
+      "softwareVersion": "0.5.0-alpha.5",
       "isAccessibleForFree": true,
       "subjectOf": {
         "@type": "TechArticle",
@@ -144,7 +144,7 @@
           "name": "Which AI model does SkillRefit use to learn?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The newest Claude Haiku, through your own Claude account. No extra key or account is needed. It reads your message, a few earlier ones and what failed before something worked. Turn it off with python3 skillrefit.py lesson judge off. What is sent"
+            "text": "The newest Claude Haiku, through your own Claude account. No extra key or account is needed. It reads your message, a few earlier ones and what failed before something worked. To turn it off, ask Claude to “turn off Haiku in SkillRefit”. What is sent"
           }
         },
         {
@@ -198,7 +198,7 @@
 <div class="oneline"><div class="bar"><small>Paste in your terminal, then use Claude as usual</small><button class="copy-command"><span aria-live="polite">Copy</span></button></div><pre><code>claude plugin install skillrefit <span class="keep-together">--marketplace</span> haider1998/SkillRefit</code></pre></div>
 <div class="actions"><a href="#start" class="btn install" aria-haspopup="dialog">Setup options <span aria-hidden="true">⌄</span></a><a class="btn secondary" href="#demo">Try it here ↓</a>
 <a class="watch" href="film.mp4" data-phone="film-phone.mp4" aria-haspopup="dialog"><span aria-hidden="true">▶</span> Watch the film <span class="runtime">2:43</span></a></div>
-<p class="sub">Free · Claude Code 2.1.292+ · Python 3.11+ · macOS, Windows &amp; Linux</p>
+<p class="sub">Free · Claude Code 2.1.292+ · Python 3.9+ · macOS, Windows &amp; Linux</p>
 </div>
 <figure class="fix keep" aria-labelledby="fix-title">
 <figcaption id="fix-title"><b>Monday</b> in your shop project</figcaption>
@@ -500,7 +500,7 @@
 <a class="link" href="skills.html">Open the prompt guide →</a>
 </section>
 <section class="row" id="start">
-<div><small>Installation</small><h2>One line. Then work as usual.</h2><p>You need Claude Code 2.1.292 or newer and Python 3.11+.</p><pre>claude plugin install skillrefit --marketplace haider1998/SkillRefit</pre>
+<div><small>Installation</small><h2>One line. Then work as usual.</h2><p>You need Claude Code 2.1.292 or newer and Python 3.9+. Then open a new session. Type <code>/skillrefit:manage</code> to check that it runs.</p><pre>claude plugin install skillrefit --marketplace haider1998/SkillRefit</pre>
 <a class="btn install" href="#start" aria-haspopup="dialog">Setup for one project ⌄</a>
 <details><summary>Manual setup commands</summary><p>From a trusted project, clone once (skip if already cloned to this location).</p><pre>git clone https://github.com/haider1998/SkillRefit.git ~/SkillRefit</pre><p>To disable reporting across projects before activation, run:</p><pre>python3 ~/SkillRefit/skillrefit.py analytics off</pre><p>Start a session:</p><pre>python3 ~/SkillRefit/skillrefit.py quickstart</pre><a class="link" href="https://github.com/haider1998/SkillRefit#use-it-in-one-project">Windows setup and first task ↗</a></details>
 <p class="note">Usage and diagnostics are off for new installations. Existing reporting settings are preserved. You can turn them off before setup. <a class="link" href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics">Data and reporting ↗</a></p></div>
@@ -523,7 +523,7 @@
 <details><summary>What happens when Claude fixes a mistake?</summary><p>If a command fails and then works with another option, such as a proxy, SkillRefit saves the version that worked, for every project. If Claude found another way round, such as starting a service first, Haiku decides whether that is worth keeping. It is used in this project, and everywhere once a second session shows it again. Fixes that weaken a safeguard wait for your OK.</p></details>
 <details><summary>Can lessons follow me across projects?</summary><p>Yes, by default. Say “in this project” to keep one local.</p></details>
 <details><summary>Does learning cost extra tokens?</summary><p>A little. Rules cost nothing. When they cannot decide, one small Claude Haiku call runs in the background. It cost about $0.0004 at list prices in our test. If Haiku cannot run, Claude takes an extra turn, at most three per session. Reminders add context. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#lessons">See the controls ↗</a></p></details>
-<details><summary>Which AI model does SkillRefit use to learn?</summary><p>The newest Claude Haiku, through your own Claude account. No extra key or account is needed. It reads your message, a few earlier ones and what failed before something worked. Turn it off with <code>python3 skillrefit.py lesson judge off</code>. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#lessons">What is sent ↗</a></p></details>
+<details><summary>Which AI model does SkillRefit use to learn?</summary><p>The newest Claude Haiku, through your own Claude account. No extra key or account is needed. It reads your message, a few earlier ones and what failed before something worked. To turn it off, ask Claude to “turn off Haiku in SkillRefit”. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#lessons">What is sent ↗</a></p></details>
 <details><summary>Does SkillRefit work in the Claude app?</summary><p>You can add it on Claude’s <a href="https://claude.ai/customize/plugins">plugin page</a> with <code>haider1998/SkillRefit</code>. Automatic learning needs hooks, which Claude Code and Cowork run and ordinary chat does not. There, ask Claude to remember a rule. We have not tested this route yet. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#use-it-in-the-claude-apps">Steps and limits ↗</a></p></details>
 <details><summary>What does SkillRefit store?</summary><p>SkillRefit can store lessons, skill text and up to seven days of prompts locally. Relevant reminders enter Claude’s context. Messages that may hold a rule go to Claude Haiku through your own Claude account. When enabled, usage reporting sends a random ID and activity. Optional diagnostics add version and diagnostic categories. The collector sees the connection IP. Prompt and project data are excluded from reports. Local secret scrubbing is pattern-based. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics">Reporting and opt-out ↗</a></p></details>
 <details><summary>How do I pause learning?</summary><p>Run <code>python3 ~/SkillRefit/skillrefit.py pause</code> from your project. Use <code>resume</code> to restart.</p></details>
@@ -534,7 +534,7 @@
 <a class="link" href="https://github.com/haider1998/SkillRefit/issues/new?template=feedback.md">Report a missing or unwanted reminder ↗</a>
 </section>
 <details id="offline"><summary>Run four examples offline</summary>
-<p>Use Git and Python 3.11+. On Windows, replace python3 with py -3.</p>
+<p>Use Git and Python 3.9+. On Windows, replace python3 with py -3.</p>
 <div class="terminal"><div class="bar">Terminal<button id="clipboard"><span aria-live="polite">Copy</span></button></div><pre><code>git clone https://github.com/haider1998/SkillRefit.git
 cd SkillRefit
 python3 bench/scenarios.py</code></pre></div>
@@ -606,7 +606,7 @@ python3 bench/scenarios.py</code></pre></div>
 <div class="bar film-actions"><a href="#demo?figma=0" class="btn">Try Figma</a><a href="#demo?proxy=0" class="btn">Try proxy</a><a class="link" href="film.mp4" download>Download wide</a><a class="link" href="film-phone.mp4" download>Download tall</a><a class="link" href="film-short.mp4" download>Download 66-second cut</a></div>
 </dialog>
 <dialog id=setup aria-labelledby=title><div class=bar><h2 id=title>Install SkillRefit</h2><button class=close aria-label=Close>×</button></div>
-<p><strong>For all projects,</strong> run this once (Python 3.11+, Claude Code 2.1.292+):</p><pre>claude plugin install skillrefit --marketplace haider1998/SkillRefit</pre><p><strong>For one project,</strong> run the setup below. It also turns on pattern learning.</p>
+<p><strong>For all projects,</strong> run this once, then open a new session (Python 3.9+, Claude Code 2.1.292+. On Windows, <code>python3 --version</code> must work):</p><pre>claude plugin install skillrefit --marketplace haider1998/SkillRefit</pre><p><strong>For one project,</strong> run the setup below. It also turns on pattern learning.</p>
 <div class="handoff"><button id="share" class="btn secondary">Send to my computer ↗</button><span id="shared" role="status"></span></div>
 <div class="switch" role="group" aria-label="Computer platform"><button id="unix">macOS / Linux</button><button id="win">Windows</button></div>
 <p>Usage and diagnostics are off for new installations. Existing reporting settings are preserved. When enabled, reports contain a random ID and activity. Optional diagnostics include version and diagnostic categories. The collector sees your IP. Prompts and project data are excluded. <a class=link href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics" target=_blank rel=noopener>Details ↗</a></p>

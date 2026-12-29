@@ -34,13 +34,15 @@ def main():
     for script in ('demo', 'brief_demo', 'continuity', 'skill_guides', 'workflow_transfer',
                    'scenarios', 'site_demo', 'lessons_recall', 'live_outcomes'):
         checks.append((script, [python, f'bench/{script}.py']))
+    checks.append(('What to learn from messages', [python, 'bench/what_to_learn.py', '--check']))
+    checks.append(('What to learn from failures', [python, 'bench/what_to_learn.py', '--fixes', '--check']))
     checks.append(('Contextual recall regression', [python, 'bench/recall_challenge.py', '--check']))
     checks.append(('Additional recall probes', [python, 'bench/recall_followups.py', '--check']))
     checks.append(('Frontend testing recall', [python, 'bench/recall_frontend_testing.py', '--check']))
     if args.marketplace:
         checks.append(('Local marketplace', [python, 'bench/marketplace_offline.py']))
     if args.loopback:
-        for script in ('claude_smoke', 'autoload_smoke', 'lessons_smoke', 'skill_update_smoke', 'retry_smoke'):
+        for script in ('claude_smoke', 'autoload_smoke', 'lessons_smoke', 'skill_update_smoke', 'retry_smoke', 'judge_smoke'):
             checks.append((script, [python, f'bench/{script}.py']))
     if args.latency:
         for script in ('latency', 'lesson_latency'):

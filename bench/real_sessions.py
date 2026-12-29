@@ -144,9 +144,7 @@ def events(path, seen):
         elif kind == "assistant":
             for part in entry["message"].get("content") or ():
                 if isinstance(part, dict) and part.get("type") == "tool_use":
-                    call = calls[part["id"]] = {"tool_name": part["name"], "tool_input": part["input"]}
-                    if part["name"] == "Skill":
-                        yield {"hook_event_name": "PreToolUse", **call}, "", env
+                    calls[part["id"]] = {"tool_name": part["name"], "tool_input": part["input"]}
             if entry["message"].get("stop_reason") == "end_turn":
                 yield {"hook_event_name": "Stop"}, "", env
 

@@ -254,9 +254,9 @@ class Safety(LessonsFixture, unittest.TestCase):
 
     def test_lesson_is_not_pinned_on_one_of_several_skills(self):
         self.say(self.a, "1", "From now on, use rounded buttons")
-        self.hook(self.a, "1", "PreToolUse", tool_name="Skill", tool_input={"skill": "design"})
+        self.hook(self.a, "1", "PostToolUse", tool_name="Skill", tool_input={"skill": "design"})
         self.assertEqual("design", self.lessons()[0]["skill"])
-        self.hook(self.a, "1", "PreToolUse", tool_name="Skill", tool_input={"skill": "testing"})
+        self.hook(self.a, "1", "PostToolUse", tool_name="Skill", tool_input={"skill": "testing"})
         self.assertEqual("design,testing", self.lessons()[0]["skill"])
         self.say(self.a, "1", "No, the buttons need more contrast")
         event = {"cwd": str(self.a), "session_id": "1", "hook_event_name": "Stop"}

@@ -107,7 +107,7 @@ def ask(case):
         for number, text in enumerate([said] if isinstance(said, str) else said):
             hook("UserPromptSubmit", prompt=text)
             for name in () if number else ran:
-                hook("PreToolUse", tool_name="Skill", tool_input={"skill": name})
+                hook("PostToolUse", tool_name="Skill", tool_input={"skill": name})
             asked = "reason" in hook("Stop")
         with closing(lessons.connect()) as db:
             rows = [(row["text"], lessons.linked(db, row["id"]) if hasattr(lessons, "linked") else [row["skill"]])

@@ -26,7 +26,7 @@ def run():
 
         def observe(name, step):
             out = fixture.hook(fixture.a if name == "A" else fixture.b, step,
-                               "PreToolUse", tool_name="Skill", tool_input={"skill": "report"})
+                               "PostToolUse", tool_name="Skill", tool_input={"skill": "report"})
             print(f"{name} {step:22} reminder={RULE in out} review={'was updated' in out}")
             return out
 

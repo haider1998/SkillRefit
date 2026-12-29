@@ -38,7 +38,7 @@ class JudgeTest(LessonsFixture, unittest.TestCase):
         (self.root / "asked.json").unlink(missing_ok=True)
         before = self.say(self.a, session, said)
         for name in skills:
-            self.hook(self.a, session, "PreToolUse", tool_name="Skill", tool_input={"skill": name})
+            self.hook(self.a, session, "PostToolUse", tool_name="Skill", tool_input={"skill": name})
         return before, self.end(session)
 
     def end(self, session):
@@ -72,7 +72,7 @@ class JudgeTest(LessonsFixture, unittest.TestCase):
     def test_on_by_default_told_once_and_easy_to_turn_off(self):
         self.assertIn("on", self.cli("judge"))
         first, second = (self.raw(self.a, name, "SessionStart", source="startup") for name in "ab")
-        self.assertIn("judge off", first["systemMessage"])
+        self.assertIn("/skillrefit:manage turn off Haiku", first["systemMessage"])
         self.assertNotIn("systemMessage", second)
         self.cli("judge", "off")
         self.turn("we don't use stock photos in decks", {"rule": "No stock photos in decks."})
