@@ -1,6 +1,6 @@
 """Build static guides and discoverability files. Run with --check to detect drift."""
 import argparse
-from html import escape
+from html import escape, unescape
 from html.parser import HTMLParser
 import json
 import re
@@ -161,16 +161,25 @@ def build():
     for r in ROWS:
         table.append(f"| [{r['skill']}]({r['source']}) | [{r['title']}]({PAGE}#{r['skill']}) | {', '.join(r['labels'])} |")
     readme = replace_block((ROOT / "README.md").read_text(encoding="utf-8"), "skills", "\n".join(table))
-    release = f"**{VERSION}** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · Optional end-of-turn reflection"
+    release = f"**{VERSION}** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · Learns with rules first, then Claude Haiku"
     readme = replace_block(readme, "release", release)
     home = replace_block((SITE / "index.html").read_text(encoding="utf-8"), "cards", cards("skills.html"))
     home = replace_block(home, "replays", demo_cards())
     pattern = r'(<script type="application/ld\+json">)(.*?)(</script>)'
     data = json.loads(re.search(pattern, home, re.S)[2])
+    if "@graph" in data:
+        data = {"@context": data["@context"], **data["@graph"][0]}
     data.update({"codeRepository": REPO, "@type": ["SoftwareApplication", "SoftwareSourceCode"],
                  "programmingLanguage": "Python", "description": "Free Claude Code plugin that learns your preferences and working fixes, and gives them back when a skill runs, in every project and after skill updates.",
                  "@id": URL + "#plugin", "softwareVersion": VERSION, "isAccessibleForFree": True,
                  "subjectOf": {"@type": "TechArticle", "url": PAGE, "name": TITLE}})
+    # The same questions and answers a visitor reads, for search and answer engines.
+    faq = home[home.index('id="questions"'):home.index('id="feedback"')]
+    plain = lambda part: " ".join(unescape(re.sub(r"<[^>]+>", "", part)).replace("↗", "").split())
+    data = {"@context": data.pop("@context"), "@graph": [{k: v for k, v in data.items() if k != "@graph"}, {
+        "@type": "FAQPage", "@id": URL + "#questions", "mainEntity": [
+            {"@type": "Question", "name": plain(q), "acceptedAnswer": {"@type": "Answer", "text": plain(a)}}
+            for q, a in re.findall(r"<summary>(.*?)</summary>(.*?)</details>", faq, re.S)]}]}
     home = re.sub(pattern, lambda m: m[1] + "\n" + json.dumps(data, ensure_ascii=False, indent=2) + "\n" + m[3], home, flags=re.S)
     pages = sorted({p.name for p in SITE.glob("*.html")} | {"skills.html"})
     locations = [URL + ("" if name == "index.html" else name) for name in pages]
@@ -178,7 +187,7 @@ def build():
     sitemap += [f"  <url><loc>{escape(url)}</loc></url>" for url in sorted(locations)]
     llms = f"""# SkillRefit
 
-> Open-source Claude Code plugin {VERSION}. Claude Code memory keeps notes per repository. SkillRefit keeps a person's rules per skill, uses them in every project where it is installed and compares them with the skill when it updates. Inferred lessons wait for a second session. Reminders enter normal model context. An optional end-of-turn reflection uses one extra model turn. No edits to installed skills.
+> Open-source Claude Code plugin {VERSION}. Claude Code memory keeps notes per repository. SkillRefit keeps a person's rules per skill, uses them in every project where it is installed and compares them with the skill when it updates. It learns in three steps: fixed rules, then Claude Haiku in the background through the user's own Claude account, then Claude itself if Haiku cannot run. Reminders enter normal model context. No edits to installed skills.
 
 ## Documentation
 
@@ -204,6 +213,7 @@ SkillRefit can store a verified test recovery as a project rule in local SQLite.
 
 ## Evidence and limitations
 
+- [What should be learned]({RAW}docs/results.md) — on 60 unseen messages, Claude Haiku 5.5 found 27 of 28 lasting rules and fixed phrases found 0. On 48 unseen failures, rules and Haiku found all 24 useful fixes and used 17 or 18 at once. Three of 24 others were kept for that project by mistake. Answered in batches. The plugin's live call is untested.
 - [Replay of 289 published updates of 27 popular skills]({RAW}docs/results.md) — editing the installed file means 289 edits to redo, a fork 289 merges, SkillRefit no user action. On 10 held-out skills, 72 of 90 quoted skill lines were about the same subject as the rule and 18 were no use. Upkeep only. Effect on answer quality is unmeasured.
 - [Retry experiment]({URL}#retry-results) — SkillRefit on both sides, simulated tool events. A pnpm reminder appeared on 3/6 test requests after a verified retry versus 0/6 after failure alone. No reminders on 9 controls. Live command success and time savings are unknown.
 - [Reproduce all 15 pairs]({REPO}/blob/main/bench/retry_matrix.py)

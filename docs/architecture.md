@@ -149,7 +149,7 @@ Require at least two distinct positive cases, one out-of-scope counterexample an
 
 ## 6. Efficiency and recovery budgets
 
-- No model or network calls initiated by the default learning engine. `lesson judge on` is an optional exception: one background Claude Haiku call after a turn, outside the hook path. No scheduled transcript review. Normal Claude inference still incurs usage. Measure additional context and total session cost.
+- No model or network calls initiated by the default learning engine. The lessons layer in section 7 may make one Claude Haiku call after a turn, in a background hook. No scheduled transcript review. Normal Claude inference still incurs usage. Measure additional context and total session cost.
 - Empty output on unrelated work. Fixed, short, premeasured templates with a target of 120 added tokens or fewer per task. Validate actual token counts for supported models. Use a conservative byte limit if tokenizer support is unavailable.
 - Target p95 below 50 ms per synchronous hook including process startup and below 250 ms total added blocking time per representative task. Restrict matchers, benchmark dense tool use and move optional work off the critical path. A timeout or database failure must never block the user's coding task.
 - Cap event input, row count, file size and work per event. When the size limit is reached, purge expired observations first and pause new capture before risking active rules. Migrate with a backup and rollback. Corrupt or incompatible data produces no advice.
@@ -161,9 +161,9 @@ Sections 1 to 6 describe the pattern engine, which stores only typed facts. Less
 
 ```text
 capture                      store                         deliver
-user phrase ─────────▶  lessons.db (outside skills) ──▶ session start: standing, tool and index
-end-of-turn reflection ─▶  active / pending / held      prompt and skill match
-failed→worked command ─▶  / retired                     after a failed tool
+1 fixed rules ───────▶  lessons.db (outside skills) ──▶ session start: standing, tool and index
+2 Claude Haiku ──────▶  active / pending / held       prompt and skill match
+3 Claude itself ─────▶  / retired                     after a failed tool
                                ▲
 installed skills ── read only ─┘ content hash, previous text, review answers
 ```
@@ -173,7 +173,11 @@ installed skills ── read only ─┘ content hash, previous text, review ans
 | Lessons never live in skill files | Updates replace skill files. A separate overlay needs no merge. |
 | Compare content, not version strings | Skills can change without a new version. |
 | Store review answers per lesson, project and skill text | One project's upgrade must not silence another, and a rollback must undo itself. |
-| The host model words lessons and judges staleness | Keyword code cannot do either across domains. |
+| Rules first, then Haiku, then Claude itself | The cheapest step that can decide does. Fixed phrases alone found 0 of 28 rules in everyday wording. |
+| One store, with skills as labels | A rule can belong to several skills. Separate stores would copy it or lose it. |
+| Use what Claude Code provides | A background hook runs the model, `haiku` names the newest one, and the user's own sign-in pays. No server, key or model code here. |
+| A queue holds the message until it is answered | Closing Claude early must not lose a lesson. |
+| Haiku's fixes must quote commands that were really run | Error text can carry planted instructions. |
 | Agent-inferred lessons wait for a second session | Tool output can carry planted instructions. |
 | One item per lesson with its own ID | Updates stay local and reversible, with no rewriting of a whole playbook. |
 

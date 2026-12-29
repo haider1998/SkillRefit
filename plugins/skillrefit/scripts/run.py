@@ -9,13 +9,15 @@ PATTERN_TOOLS = {"PostToolUse": r"Skill|Edit|Write|AskUserQuestion|Bash|mcp__.+"
                  "PostToolUseFailure": r"Bash|PowerShell|Skill|Edit|Write|Read|mcp__.+", "PreToolUse": r"(?!)"}
 
 
-def main(raw):
+def main(raw, background=False):
     event = json.loads(raw)
     kind, merged, said = event.get("hook_event_name"), {}, []
     engines = []
     if re.fullmatch(PATTERN_TOOLS.get(kind, ".*"), event.get("tool_name") or ""):
         engines.append(("hook", "main"))
-    if kind not in ("PostModelSwitch", "StopFailure"):
+    if kind == "Stop":  # Learning may ask a model, so it has a background hook of its own.
+        engines = [("lessons", "hook")] if background else engines
+    elif kind not in ("PostModelSwitch", "StopFailure"):
         engines.append(("lessons", "hook"))
     for module, name in engines:
         try:
@@ -31,8 +33,12 @@ def main(raw):
 
 if __name__ == "__main__":
     try:
-        result = main(sys.stdin.buffer.read(262145))
-        if result:
+        background = sys.argv[1:] == ["learn"]
+        result = main(sys.stdin.buffer.read(262145), background)
+        if result and not background:
             print(json.dumps(result))
     except Exception:
-        pass
+        result = None
+    if result and background:
+        sys.stderr.write(result["reason"])
+        sys.exit(2)  # Claude Code wakes Claude with this text.

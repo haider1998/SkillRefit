@@ -20,7 +20,8 @@ class LessonsFixture:
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name).resolve()
-        self.env = {**os.environ, "SKILLREFIT_HOME": str(self.root / "data")}
+        self.env = {**os.environ, "SKILLREFIT_HOME": str(self.root / "data"),
+                    "SKILLREFIT_JUDGE": "off"}  # No test may call a real model.
         self.a, self.b = self.project("a"), self.project("b")
 
     def project(self, name):
@@ -29,10 +30,13 @@ class LessonsFixture:
         return path
 
     def hook(self, project, session, kind, **data):
+        return self.raw(project, session, kind, **data).get("hookSpecificOutput", {}).get("additionalContext", "")
+
+    def raw(self, project, session, kind, **data):
         event = dict(cwd=str(project), session_id=session, hook_event_name=kind, **data)
         out = subprocess.run([sys.executable, "-I", "-S", str(SCRIPT), "hook"], input=json.dumps(event),
                              env=self.env, capture_output=True, text=True, check=True).stdout
-        return json.loads(out)["hookSpecificOutput"]["additionalContext"] if out else ""
+        return json.loads(out) if out else {}
 
     def say(self, project, session, prompt):
         return self.hook(project, session, "UserPromptSubmit", prompt=prompt)

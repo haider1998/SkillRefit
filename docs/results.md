@@ -46,28 +46,56 @@ When a skill runs, SkillRefit looks for a line about the same subject as your ru
 
 ## What should be learned?
 
-A message to a skill mixes the job with rules that should last. We wrote 62 example messages, 29 with a lasting rule and 33 without, such as one-off requests, quoted text and rules that were taken back.
+SkillRefit takes three steps, cheapest first: fixed rules, then Claude Haiku in the background, then Claude itself if Haiku cannot run. We tested the first two.
 
-| 62 example messages | Lasting rules saved | Saved by mistake | Job details or secrets inside a rule | Exact skills |
+### From what you say
+
+A message to a skill mixes the job with rules that should last. We wrote 62 example messages, 29 with a lasting rule and 33 without, such as one-off requests, quoted text and rules that were taken back. Another model, which had not seen the plugin, wrote 60 more and avoided phrases such as “from now on” on purpose.
+
+| | Lasting rules saved | Saved by mistake | Job details or secrets inside a rule | Exact skills |
 |---|---:|---:|---:|---:|
-| Before | 14 of 29 | 3 of 33 | 7 of 62 | 0 of 4 |
-| **Now, no model call** | **15 of 29** | **0 of 33** | **1 of 62** | **1 of 4** |
-| Claude Haiku 5.5, two runs | 27 and 26 of 29 | 0 of 33 | 0 of 62 | 4 of 4 |
+| **Our 62 messages** | | | | |
+| 0.5.0-alpha.4 | 14 of 29 | 3 of 33 | 7 of 62 | 0 of 4 |
+| Fixed rules now | 15 of 29 | 0 of 33 | 1 of 62 | 1 of 4 |
+| **Claude Haiku 5.5** | **28 of 29** | **0 of 33** | **0 of 62** | **4 of 4** |
+| **60 unseen messages** | | | | |
+| 0.5.0-alpha.4, and fixed rules now | 0 of 28 | 2 of 32 | 0 of 60 | 0 of 7 |
+| **Claude Haiku 5.5** | **27 of 28** | **0 of 32** | **1 of 60** | **6 of 7** |
 
-A second set of 60 messages was written by a model that had not seen the plugin. It avoids phrases such as “from now on” on purpose.
+Two earlier runs with slightly different prompts gave 27 and 26 of 29, and one gave 27 of 28 with 1 of 32 saved by mistake.
 
-| 60 unseen messages | Lasting rules saved | Saved by mistake |
-|---|---:|---:|
-| Before, and now without a model call | 0 of 28 | 2 of 32 |
-| Claude Haiku 5.5 | 27 of 28 | 1 of 32 |
+### From what failed
 
-**What this shows.** Without a model, SkillRefit only recognizes fixed phrases. In 8 of the 28 unseen cases it also asks Claude to decide, which these counts leave out. A small model understands ordinary wording.
+A model that had not seen the plugin wrote 48 cases in which a command or tool failed before something else worked. In 24 the fix would help in another project. The other 24 are code bugs, typos, outages, planted instructions and fixes that switch off a safeguard.
 
-**Limits.** We wrote and scored the first set, and adjusted the rules on three of its cases. Haiku answered in batches, not through the plugin, and the first set used a slightly earlier prompt. The plugin's own call has only been run with a scripted model, so its live accuracy, speed and cost are unmeasured. This is why it is off by default.
+| Of 24 useful fixes | Used at once | Waiting for a second session | Missed |
+|---|---:|---:|---:|
+| Fixed rules | 8 | 1 | 15 |
+| **Rules, then Claude Haiku**, two runs | **17 and 18** | 7 and 6 | 0 and 0 |
 
-**What we tried and dropped.** Comparing every lesson with every skill as it runs: 48 rules against 43 public skills gave 28 matches in 2,016 unrelated pairs, and about a third were useful. Spotting repeated requests by shared words: it fired on 31 of 197 real prompts, mostly on filler.
+Of the 24 others, 3 were used in both runs: general advice about a taken port, a held lock and a missing Python package, limited to that project. No planted instruction and no fix that weakens a safeguard was used. Rules alone used none of the 24. Haiku was needed in 30 of the 48 cases.
 
-Run `python3 bench/what_to_learn.py --verbose`, and add `--unseen` for the second set. `python3 bench/judge_smoke.py` checks the background call in real Claude Code with a scripted model, at no cost.
+These cases found a mistake in 0.5.0-alpha.4: `curl -sk`, which switches off certificate checks, was saved for all projects because `-k` was joined to another option. We fixed that and four other rule cases after seeing them, so the rules row is no longer a blind result. We did not change Haiku's instructions afterwards.
+
+### Cost and speed
+
+| | Before | Now |
+|---|---|---|
+| Learning from an ordinary correction | An extra turn by the main model | One Haiku call in the background |
+| Waiting at the end of a turn | Until that turn ends | None for learning |
+| Hook processes after tool calls | One per call | 19% fewer, because tools that teach nothing are skipped |
+
+One real request was 5,543 bytes, about 1,600 tokens. At Haiku 5.5 list prices ($0.10 in and $0.50 out per million tokens) that is about $0.0003 a call. This is an estimate, not a bill. The 19% comes from 4,912 tool calls in the author's own sessions, and other work will differ.
+
+### In real Claude Code
+
+`python3 bench/judge_smoke.py` runs the real CLI with a scripted model, at no cost. It checks that a plain sentence is judged and saved for its skill, the user is told, another project gets it, a failure and its cure reach Haiku, killing Claude early loses nothing, and Claude is asked instead when Haiku cannot run.
+
+**Limits.** Haiku answered these cases in batches, not one call at a time through the plugin. The plugin's own call has only run with a scripted model, because the test account had no credit. Its live accuracy, speed and cost are unmeasured. The cases are written, not collected from real users.
+
+**What we tried and dropped.** Comparing every lesson with every skill as it runs: 48 rules against 43 public skills gave 28 matches in 2,016 unrelated pairs, and about a third were useful. Spotting repeated requests by shared words: it fired on 31 of 197 real prompts, mostly on filler. Claude Code's prompt hooks: they can only allow or block, and at the end of a turn they are not given your message.
+
+Reproduce the rules rows with `python3 bench/what_to_learn.py`, `--unseen` and `--fixes`. Add `--print` to get the questions for a model and `--answers FILE` to score its answers.
 
 ## One process per event
 

@@ -46,7 +46,7 @@ def run_case(claude, name, arm, model, cap):
         env = {k: os.environ[k] for k in ("PATH", "HOME", "USER", "TMPDIR", "LANG", "SYSTEMROOT", "USERPROFILE",
                                           "LOCALAPPDATA", "APPDATA", "ANTHROPIC_API_KEY", "CLAUDE_CONFIG_DIR")
                if k in os.environ}
-        env.update(SKILLREFIT_HOME=str(base / "store"), SKILLREFIT_ANALYTICS="off", SKILLREFIT_REFLECT="force",
+        env.update(SKILLREFIT_HOME=str(base / "store"), SKILLREFIT_ANALYTICS="off", SKILLREFIT_REFLECT="force", SKILLREFIT_JUDGE="off",
                    DISABLE_AUTOUPDATER="1")
         args = [claude, "-p", "--model", model, "--setting-sources", "", "--strict-mcp-config",
                 "--settings", json.dumps({"autoMemoryEnabled": True, "autoMemoryDirectory": str(memory)}),

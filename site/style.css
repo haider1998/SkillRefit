@@ -574,3 +574,4 @@ header{background:#fafbf7f5}
 .table th,.table td{border-bottom:1px solid var(--line);padding:14px 16px 14px 0;text-align:left;vertical-align:top}.table th{font-weight:600}.table thead{color:var(--muted);font-size:15px}
 .table tbody tr>:last-child{color:var(--ink)}.table a{color:var(--accent)}
 .keep-together{white-space:nowrap}
+@media(max-width:700px){#steps table{min-width:0;font-size:15px}#steps th,#steps td{padding-right:10px}#steps td{overflow-wrap:anywhere}}

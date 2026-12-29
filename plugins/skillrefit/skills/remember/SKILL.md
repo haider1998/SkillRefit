@@ -16,7 +16,7 @@ Save: `add "<one instruction>" --kind preference|rule|fix|pitfall|recipe|fact --
 
 After a skill update: `skills`, `review <skill>`, `review-result <id> keep|covered`. Never edit a skill file to store a lesson. `adopt <skill>` saves lines the user added to one by hand.
 
-`judge on|off` lets a small Claude model decide this in the background. Turn it on only if the user asks, because it uses their Claude account.
+`judge off` stops Claude Haiku deciding in the background what to learn. `judge on` brings it back. Change it only if the user asks.
 
 Manage: `list [--pending]`, `approve <id> [--global]`, `forget <id>`, `feedback <id> helped|harmed`, `sync agents-md|skill`, `export <file>`, `import <file>`.
 

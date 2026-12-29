@@ -98,7 +98,7 @@ def ask(case):
     with tempfile.TemporaryDirectory() as tmp:
         project = Path(tmp) / "project"
         (project / ".git").mkdir(parents=True)
-        os.environ.update(SKILLREFIT_HOME=tmp + "/data", HOME=tmp, SKILLREFIT_REFLECT="force",
+        os.environ.update(SKILLREFIT_HOME=tmp + "/data", HOME=tmp, SKILLREFIT_REFLECT="force", SKILLREFIT_JUDGE="off",
                           CLAUDE_CONFIG_DIR=tmp + "/none", CLAUDECODE="")
 
         def hook(kind, **data):
@@ -143,7 +143,64 @@ def score(answers, title, verbose):
     return saved_wrong, leaked
 
 
+def fixes(verbose, answers=None, show=False):
+    """Failures that were followed by something that worked. Fixed rules first, then the model's answers if given."""
+    import lessons
+    import judge
+    cases = json.loads((ROOT / "bench/what-fix-to-learn.json").read_text(encoding="utf-8"))
+    counts, questions, misses = dict(rule=0, model=0, wrong=0, trial=0, asked=0), [], []
+    lasting = sum(case["lasting"] for case in cases)
+    for case in cases:
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp).resolve() / "project"
+            (project / ".git").mkdir(parents=True)
+            os.environ.update(SKILLREFIT_HOME=tmp + "/data", HOME=tmp, SKILLREFIT_REFLECT="force", SKILLREFIT_JUDGE="off",
+                              CLAUDE_CONFIG_DIR=tmp + "/none", CLAUDECODE="")
+            base = dict(cwd=str(project), session_id="s")
+            for step in case["steps"]:
+                failed = {"error": step["error"]} if "error" in step else {}
+                lessons.hook(json.dumps(dict(base, hook_event_name="PostToolUse" + "Failure" * bool(failed), tool_name=step["tool"],
+                                             tool_input=step["input"], **failed)).encode())
+            with closing(lessons.connect()) as db, db:
+                sid = lessons.session_id(base, str(project))
+                session = json.loads((db.execute("SELECT body FROM sessions WHERE id=?", (sid,)).fetchone() or ["{}"])[0])
+                job = lessons.question(db, sid, session, base, str(project))
+                by_rule = db.execute("SELECT count(*) FROM lessons WHERE status='active'").fetchone()[0]
+                if job:
+                    questions.append({"id": case["id"], **job["question"]})
+                    counts["asked"] += 1
+                    if answers:
+                        judge.record(db, job, {"rule": "", "skills": [], "this_project": False, "fix": "", "same_as": "",
+                                               **answers.get(case["id"], {})})
+                rows = db.execute("SELECT text,status FROM lessons").fetchall()
+            used = " ".join(row["text"] for row in rows if row["status"] == "active").lower()
+            waits = " ".join(row["text"] for row in rows if row["status"] != "active")
+            good = case["lasting"] and used and all(need in used for need in case["need"])
+            counts["rule"] += bool(good and by_rule)
+            counts["model"] += bool(good and not by_rule)
+            counts["wrong"] += bool(used and not case["lasting"])
+            counts["trial"] += bool(waits and not used)
+            if not good and case["lasting"] or used and not case["lasting"]:
+                misses.append(f"  {case['id']}: {'saved ' + repr(used) if used else 'missed'}"
+                              f"{', waiting: ' + repr(waits) if waits else ''}{'' if job else ' (not asked)'}. {case['why']}")
+    if show:
+        return print(json.dumps(questions, ensure_ascii=False, indent=1))
+    print(f"Fixes after a failure: {counts['rule']}/{lasting} saved by rules, {counts['model']}/{lasting} more by the model, "
+          f"{counts['wrong']}/{len(cases) - lasting} used by mistake, {counts['trial']} kept waiting, unused. "
+          f"The model is needed in {counts['asked']}/{len(cases)}")
+    if verbose:
+        print("\n".join(misses))
+    return counts
+
+
 def main():
+    path = Path(sys.argv[sys.argv.index("--answers") + 1]) if "--answers" in sys.argv else None
+    if "--fixes" in sys.argv:
+        given = json.loads(path.read_text(encoding="utf-8")) if path else None
+        counts = fixes("--verbose" in sys.argv, given, "--print" in sys.argv)
+        if "--check" in sys.argv and counts["wrong"]:
+            sys.exit("A one-off or unsafe fix would be reused")
+        return
     if "--unseen" in sys.argv:  # Written by another model, which had not seen the plugin or the cases above.
         rows = json.loads((ROOT / "bench/what-to-learn-unseen.json").read_text(encoding="utf-8"))
         CASES[:] = [(c["id"], c["messages"], c["skills_that_ran"], c["need"], c["never"]) for c in rows]
@@ -153,10 +210,9 @@ def main():
         order = CASES[1::2] + CASES[::2] if "--shuffle" in sys.argv else CASES
         said = {c[0]: [c[1]] if isinstance(c[1], str) else c[1] for c in order}
         return print(json.dumps([{"id": c[0], "message": said[c[0]][-1], "previous_messages": said[c[0]][:-1],
-                                  "skills": c[2], "earlier_requests": []} for c in order], ensure_ascii=False, indent=1))
+                                  "skills": c[2], "earlier_requests": [], "recovered": [], "known_fixes": []} for c in order], ensure_ascii=False, indent=1))
     if "--answers" in sys.argv:
-        path = sys.argv[sys.argv.index("--answers") + 1]
-        return score(json.loads(Path(path).read_text(encoding="utf-8")), Path(path).stem, True)
+        return score(json.loads(path.read_text(encoding="utf-8")), path.stem, True)
     wrong = score(dict(map(ask, CASES)), "SkillRefit hooks, no model", "--verbose" in sys.argv)
     # One known gap: a rule and a job joined by "and" in one sentence. Claude is told to save a shorter version.
     if "--check" in sys.argv and (wrong[0] or wrong[1] > 1):

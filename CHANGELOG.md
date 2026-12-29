@@ -4,12 +4,14 @@
 
 ### Added
 
-- `lesson judge on` lets Claude Haiku 5.5 decide in the background what is worth learning. Off by default. It uses your own Claude account and is not yet tested with a live call. [Results](docs/results.md#what-should-be-learned)
+- Claude Haiku decides in the background what fixed rules cannot: rules in everyday words, and another way round after a failure. It is on by default, uses your own Claude account, and you are told once. `lesson judge off` stops it. The live call is not tested yet. [Results and limits](docs/results.md#what-should-be-learned)
+- A missing program with a replacement, such as `python3` for `python`, is learned at once.
 - One lesson can belong to several skills: `--skill pptx,brand`. When several skills ran, a rule you state is linked to each of them.
 - A rule typed after a slash command, such as `/design From now on…`, is saved.
 
 ### Improved
 
+- Learning no longer holds up the end of a turn, and usually takes no extra turn by the main model. Tools that teach nothing no longer start a hook.
 - Only the rule is saved, not the job in the same message. “From now on start every page in Figma. Build a pricing page for Acme” used to be saved whole, for every project.
 - A rule you take back in the same message, or that contains a password or key, is not saved. For a password or key, Claude tells you.
 - In a cloud session, whose disk may be temporary, Claude is asked to keep the lesson in its own memory too.
@@ -21,6 +23,8 @@
 
 ### Fixed
 
+- A retry such as `curl -sk`, which switches off certificate checks, is no longer saved without your approval. The option was missed when joined to another one.
+- The end-of-turn question to Claude contained an unfilled `{ask}`.
 - A retry that worked through a company proxy is now learned from `pip`, `npm`, `docker`, `uv` and similar tools. Before, only `curl`, `wget` and `git` worked, because the proxy address was mistaken for the destination.
 - Skills between 64 KB and 256 KB, such as `claude-api`, are now tracked. They were silently ignored.
 - Marking a lesson `covered` now silences it only in the current project, and only while the skill keeps that text. Before, it turned the lesson off in every project, and rolling the skill back did not bring it back.

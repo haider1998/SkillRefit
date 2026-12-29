@@ -10,7 +10,7 @@ import tempfile
 import threading
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from claude_smoke import Messages, PLUGIN
+from claude_smoke import Messages, PLUGIN, talk
 
 URL = "http://orders.internal.invalid/orders"
 
@@ -31,17 +31,19 @@ def main():
         env = dict(PATH=os.environ["PATH"], HOME=tmp, CLAUDE_CONFIG_DIR=tmp + "/config",
                    SKILLREFIT_HOME=tmp + "/store", ANTHROPIC_API_KEY="test-only",
                    ANTHROPIC_BASE_URL=proxy, CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1",
-                   DISABLE_AUTOUPDATER="1", SKILLREFIT_REFLECT="force", DISABLE_TELEMETRY="1", NO_PROXY="127.0.0.1")
+                   DISABLE_AUTOUPDATER="1", SKILLREFIT_REFLECT="force", SKILLREFIT_JUDGE="off", DISABLE_TELEMETRY="1", NO_PROXY="127.0.0.1")
 
-        def run(name, prompt, actions=()):
+        def run(name, prompt, actions=(), settled=None):
             cwd = Path(tmp) / name
             (cwd / ".git").mkdir(parents=True)
             server.requests.clear()
             server.actions = list(actions)
-            result = subprocess.run(
-                [claude, "--plugin-dir", PLUGIN, "--tools", "Bash", "--allowedTools", "Bash(curl *),Bash(python3 *)", "--permission-mode", "default",
-                 "--setting-sources", "", "--no-session-persistence", "-p", prompt],
-                cwd=cwd, env=env, capture_output=True, text=True, timeout=90)
+            command = [claude, "--plugin-dir", PLUGIN, "--tools", "Bash", "--allowedTools", "Bash(curl *),Bash(python3 *)", "--permission-mode", "default",
+                 "--setting-sources", "", "--no-session-persistence"]
+            if settled:  # Learning runs in a background hook, so the session has to stay open.
+                talk(command, cwd, env, [prompt], lambda n: settled(json.dumps(server.requests)))
+                return json.dumps(server.requests)
+            result = subprocess.run([*command, "-p", prompt], cwd=cwd, env=env, capture_output=True, text=True, timeout=90)
             if result.returncode or not server.requests:
                 raise RuntimeError((result.returncode, result.stdout[:500], result.stderr[:500]))
             return json.dumps(server.requests)
@@ -54,7 +56,7 @@ def main():
         seen = run("orders", "Fetch the orders", [
             ("Bash", {"command": f"curl -sS --max-time 5 {URL}"}),
             ("Bash", {"command": f"curl -sS --max-time 5 -x {proxy} {URL}"})])
-        check("failure then proxy fix is learned", "learned lesson" in seen)
+        check("failure then proxy fix is learned", "saved lesson" in seen)
         cli = [sys.executable, str(PLUGIN / "scripts/lessons.py")]
         rows = json.loads(subprocess.check_output([*cli, "list"], env=env))
         check("no approval needed", [(r["status"], r["scope"]) for r in rows] == [("active", "global")])
@@ -62,7 +64,7 @@ def main():
               "need the proxy " + proxy in run("invoices", "Fetch the invoices"))
 
         script = PLUGIN / "scripts/lessons.py"
-        seen = run("billing", "No, invoices must show GST as a separate line")
+        seen = run("billing", "No, invoices must show GST as a separate line", settled=lambda seen: "SkillRefit reflection" in seen)
         check("a correction triggers one reflection", "SkillRefit reflection" in seen)
 
         seen = run("tax", "Actually, round GST to two decimals on each invoice line", [

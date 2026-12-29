@@ -136,21 +136,33 @@ To skip some duplicate reminders, optionally enable with `--adaptive --native-in
 
 A lesson is one instruction in any domain: a preference, rule, fix, pitfall, recipe or fact. Lessons work without `enable` in projects where the plugin is installed. Use `--scope user` at install to cover all projects.
 
-**Choose your trust boundary.** Ordinary projects use the 0.5 lesson engine, including global lessons and host-model reflection. Projects explicitly joined to a workflow profile use the isolated deterministic profile engine instead. The general lesson hooks neither collect prompts nor recall global lessons in those projects. Leaving the profile restores general lesson hooks. Explicit lesson CLI commands still manage the separate 0.5 store.
+**Choose your trust boundary.** Ordinary projects use the 0.5 lesson engine, including global lessons and Claude Haiku. Projects explicitly joined to a workflow profile use the isolated deterministic profile engine instead. The general lesson hooks neither collect prompts nor recall global lessons in those projects. Leaving the profile restores general lesson hooks. Explicit lesson CLI commands still manage the separate 0.5 store.
 
 **How one is created**
 
 - A message with a sentence starting “From now on”, “Going forward” or “Remember:” saves the rule at once, for all projects. This also works after a slash command. The job in the same message is left out. Say “in this project” in the same instruction to limit it, or run `approve ID --project` later.
 - An instruction limited to the moment, such as “in this chat only”, “for now” or “until I say otherwise”, is not saved.
-- After a correction in ordinary words (“we don't use…”, “you keep forgetting…”), or a tool that failed and then worked, Claude gets one reflection turn to decide whether anything is worth keeping. At most three per session, none in `claude -p` runs. `SKILLREFIT_REFLECT=off` disables it.
-- A command that fails and then works after a changed option or environment variable is saved as a fix for all projects. A fix that uses an option such as `--force`, `-k`, `--no-verify` or `sudo` stays pending until you approve it.
+- A command that fails and then works after a changed option or environment variable is saved as a fix for all projects. So is a missing program with a replacement, such as `python3` for `python`. A fix that uses an option such as `--force`, `-k`, `--no-verify` or `sudo` stays pending until you approve it.
+- Anything else that may be worth keeping goes to Claude Haiku, described below.
 - You add one: `python3 skillrefit.py remember "..." --when "words" --skill name`. For several skills, use `--skill a,b`.
 
 **What is learned.** The test is one question: would this still hold if the job were a different one? “Use our brand font” would. “Make this one blue” would not.
 
 **Which skill it belongs to.** All lessons live in one store, and a skill is a label on a lesson. If two skills ran, the lesson carries both labels and is shown when either runs. A label never hides a lesson: it is still found by its topic when no skill runs.
 
-**Let a small model decide (optional).** `lesson judge on` sends your message to Claude Haiku 5.5 after Claude has answered, when a skill ran or the message looks like a correction. With it go the names of those skills, your two previous messages and up to six earlier requests to the same skills, which can come from other projects. It runs through your own Claude Code sign-in and counts toward your usage. Known passwords and keys are removed first, by pattern, so one can be missed. If the call fails, the normal rules still apply. `lesson judge` shows whether the last call worked, and `lesson judge off` stops it.
+**Three steps, cheapest first.**
+
+1. **Fixed rules** decide at once, for free. If they settle the message, nothing else runs.
+2. **Claude Haiku** decides the rest in the background, after Claude has answered. It is on by default.
+3. **Claude itself** gets one extra turn if Haiku cannot run, at most three per session. Haiku is then left alone for a day.
+
+**When Haiku is asked.** After a message when a skill has run in the session or the message looks like a correction, and after a command or tool failed before something else worked. One call per turn at most. None in `claude -p` runs.
+
+**What Haiku gets.** Your message, the names of the skills, your two previous messages and up to six earlier requests to the same skills, which can come from other projects. After a failure: what was tried, the start of the error, up to three commands that worked, and up to five earlier fixes. Known passwords and keys are removed first, by pattern, so one can be missed. The call runs through your own Claude Code sign-in and counts toward your usage. SkillRefit names the model only as `haiku`, so Claude Code picks the newest one.
+
+**What its answer can do.** A rule you stated is used at once. A fix is used at once in this project only if every command it quotes was really run and one of them worked. It applies everywhere when a second session shows it again. Anything else waits.
+
+**Turn it off.** `lesson judge off`, or ask Claude to do it. `lesson judge` shows whether the last call worked. `SKILLREFIT_REFLECT=off` stops steps 2 and 3. A message that was not answered yet is kept locally for up to seven days and then removed.
 
 Inside a Claude Code session, a lesson counts as yours only if it quotes words you typed. Otherwise it stays pending until Claude sees it again in a different session. Lessons apply to all projects unless saved with `--project`.
 
@@ -169,7 +181,7 @@ Inside a Claude Code session, a lesson counts as yours only if it quotes words y
 | `autonomy [auto\|ask]` | Learn without approvals, or ask first |
 | `forget ID...` | Delete lessons |
 | `feedback ID helped\|harmed` | Two harmed votes, outnumbering helped, put a lesson on hold |
-| `judge [on\|off]` | Let Claude Haiku decide what to learn. Off by default |
+| `judge [on\|off]` | Let Claude Haiku decide what fixed rules cannot. On by default |
 | `skills` | List installed skills, lesson counts and pending rechecks |
 | `review SKILL` | Show a skill's lessons and its latest change |
 | `review-result ID keep\|covered` | Keep a lesson after an update, or silence it in this project while the skill keeps its current text |
