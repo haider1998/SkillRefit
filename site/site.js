@@ -276,7 +276,7 @@ watch.onclick = event => {
   if (!film.showModal || event.metaKey || event.ctrlKey || event.shiftKey) return
   event.preventDefault()
   film.showModal()
-  if (!video.src) video.src = watch.href
+  if (!video.src) video.src = matchMedia('(max-width: 700px)').matches ? watch.dataset.phone : watch.href
   video.play().catch(() => video.focus())
 }
 film.querySelector('.close').onclick = () => film.close()
