@@ -1,6 +1,6 @@
 # SkillRefit
 
-> Open-source Claude Code plugin 0.5.0-alpha.4. Claude Code memory keeps notes per repository. SkillRefit keeps a person's rules per skill, uses them in every project where it is installed and compares them with the skill when it updates. Inferred lessons wait for a second session. Reminders enter normal model context. An optional end-of-turn reflection uses one extra model turn. No edits to installed skills.
+> Open-source Claude Code plugin 0.5.0-alpha.5. Claude Code memory keeps notes per repository. SkillRefit keeps a person's rules per skill, uses them in every project where it is installed and compares them with the skill when it updates. Inferred lessons wait for a second session. Reminders enter normal model context. An optional end-of-turn reflection uses one extra model turn. No edits to installed skills.
 
 ## Documentation
 

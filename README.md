@@ -14,7 +14,7 @@ Open a new Claude Code session and work as usual. There is nothing to configure.
 >
 > **Friday, your blog project, new chat.** You say “Build a pricing page.” Claude already has both: start in Figma, use the company proxy.
 
-`python3 bench/keep_demo.py` runs this example without an account. [Watch the one-minute film](https://haider1998.github.io/SkillRefit/film.mp4).
+`python3 bench/keep_demo.py` runs this example without an account. [Watch the 71-second film](https://haider1998.github.io/SkillRefit/film.mp4).
 
 [![You work as usual. SkillRefit keeps your rules in a local SQLite file. When the skill runs again, Claude gets your rule and the skill line that differs. The installed skill is only read.](site/architecture.svg)](docs/architecture.md)
 
@@ -34,7 +34,7 @@ Open a new Claude Code session and work as usual. There is nothing to configure.
 
 <!-- sync:release -->
 
-**0.5.0-alpha.4** · Windows, macOS and Linux · Python 3.9+ · Apache 2.0 · Optional end-of-turn reflection
+**0.5.0-alpha.5** · Windows, macOS and Linux · Python 3.9+ · Apache 2.0 · Optional end-of-turn reflection
 
 <!-- /sync:release -->
 
