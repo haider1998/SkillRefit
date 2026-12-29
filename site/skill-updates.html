@@ -2,33 +2,55 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Keep Claude Code skill preferences across updates | SkillRefit</title>
-<meta name="description" content="Keep local Claude Code skill preferences when plugins and SKILL.md files update. Learn how to review changes, retire obsolete lessons and recover previously observed edits.">
+<title>How to customize a Claude skill and keep it when it updates</title>
+<meta name="description" content="Edits to an installed Claude Code skill are replaced when its plugin updates. Compare five ways to customize a skill, with real numbers from 289 skill updates.">
 <link rel="canonical" href="https://haider1998.github.io/SkillRefit/skill-updates.html">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Keep Claude Code skill preferences across updates">
-<meta property="og:description" content="Preserve local learning without forking or editing installed skills.">
+<meta property="og:title" content="How to customize a Claude skill and keep it when it updates">
+<meta property="og:description" content="Edits to an installed Claude Code skill are replaced when its plugin updates. Compare five ways to customize a skill, with real numbers from 289 skill updates.">
 <meta property="og:url" content="https://haider1998.github.io/SkillRefit/skill-updates.html">
 <meta property="og:image" content="https://haider1998.github.io/SkillRefit/skillrefit-social.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=keep">
+<link rel="stylesheet" href="style.css?v=learn">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Keep Claude Code skill preferences across updates","url":"https://haider1998.github.io/SkillRefit/skill-updates.html","description":"Review local lessons after an installed skill changes, without editing the installed skill.","author":{"@type":"Organization","name":"SkillRefit contributors","url":"https://github.com/haider1998/SkillRefit"},"about":{"@type":"SoftwareApplication","@id":"https://haider1998.github.io/SkillRefit/#plugin","name":"SkillRefit"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"How to customize a Claude skill and keep it when it updates","url":"https://haider1998.github.io/SkillRefit/skill-updates.html","description":"Edits to an installed Claude Code skill are replaced when its plugin updates. Compare five ways to customize a skill, with real numbers from 289 skill updates.","author":{"@type":"Organization","name":"SkillRefit contributors","url":"https://github.com/haider1998/SkillRefit"},"about":{"@type":"SoftwareApplication","@id":"https://haider1998.github.io/SkillRefit/#plugin","name":"SkillRefit"}}
 </script>
 </head><body>
 <header><div class="wrap"><a class="brand" href="./"><img src="logo.svg" alt="" width="34" height="34">SkillRefit</a><a class="btn github" href="./#start">Try SkillRefit ↗</a></div></header>
 <main class="guide wrap">
-<small>Practical guide · Alpha</small>
-<h1>Keep Claude Code skill preferences across updates.</h1>
-<p>When a skill changes, a local convention may still matter. SkillRefit keeps your lessons separate from installed skill files and compares them with the new text by itself.</p>
-<h2>How do I customize a Claude Code skill without editing SKILL.md?</h2>
-<p>Suppose your team wants every recap to include owners. Say it once. When a skill update states the same rule, SkillRefit stops repeating it. If a later release drops the line, your rule comes back. <a href="./#demo?notes=0">Try the recap example.</a></p>
-<h2>Which approach should you use?</h2>
-<p><strong>CLAUDE.md:</strong> a good fit for stable project rules you already know. <strong>A fork:</strong> appropriate when you deliberately maintain a different version of a skill. <strong>SkillRefit:</strong> useful when your local preferences evolve through work and you want to keep them without modifying upstream files.</p>
-<h2>Example: a frontend design skill updates</h2>
-<p>Suppose a project uses BrandButton instead of a generic Button. A supported correction or explicit ongoing preference can create a lesson. When the skill changes, SkillRefit keeps the lesson. If a line in the new text clearly disagrees, Claude is told to follow your lesson.</p>
-<p>The comparison is pattern based. It recognizes a rule stated in the same words and clear opposites such as tabs or spaces. It can miss subtler changes, and then your lesson simply keeps applying.</p>
+<small>Practical guide · December 2026</small>
+<h1>How do I customize a Claude skill and keep it when it updates?</h1>
+<p><strong>Keep your rule outside the skill file.</strong> When a plugin updates, Claude Code installs a new copy of its skills, and anything you typed into the old copy is gone. Put the rule in <code>CLAUDE.md</code> if it applies to everything you do. If it belongs to one skill, SkillRefit stores it separately and gives it to Claude when that skill runs.</p>
+<h2>Five ways to do it</h2>
+<div class="table"><table>
+<thead><tr><th scope="col">Way</th><th scope="col">When the skill updates</th><th scope="col">Choose it when</th></tr></thead>
+<tbody>
+<tr><th scope="row">Edit the installed <code>SKILL.md</code></th><td>Your edit is replaced</td><td>You are trying something for an hour</td></tr>
+<tr><th scope="row">Copy it to <code>~/.claude/skills</code></th><td>Your copy stays as it was and misses the improvements. The plugin’s skill <a href="https://code.claude.com/docs/en/skills">still loads beside it</a></td><td>You want to own the skill from now on</td></tr>
+<tr><th scope="row">Fork the plugin</th><td>You merge every update</td><td>Your team maintains its own version</td></tr>
+<tr><th scope="row">Write it in <code>CLAUDE.md</code></th><td>Your rule stays. It <a href="https://code.claude.com/docs/en/memory">loads in every session</a>, whichever skill runs</td><td>You have a few rules for all your work</td></tr>
+<tr><th scope="row">SkillRefit</th><td>Your rule stays. Claude sees it next to the skill’s line on the same subject</td><td>You want to say it once and keep the updates</td></tr>
+</tbody></table></div>
+<h2>A real example: Superpowers</h2>
+<p>Your rule for the <code>brainstorming</code> skill is “Save design specs in docs/decisions.” The skill has its own folder, and one update even moved it. With one published version, this is what Claude gets when the skill runs:</p>
+<pre class="terminal"><code>- Save design specs in docs/decisions. (closest line in the skill:
+  "save to `docs/superpowers/specs/YYYY-MM-DD-&lt;topic&gt;-design.md`
+  and commit"; where they differ, follow this lesson)</code></pre>
+<p>You did nothing after stating the rule. If the skill ever adopts your rule word for word, SkillRefit stops repeating it. If a later version drops it, your rule comes back.</p>
+<h2 id="numbers">How often does this happen?</h2>
+<p><strong>47% of reused skills get changed locally.</strong> That is 1,167 of 2,462 in a <a href="https://arxiv.org/abs/2607.00911">2026 study of GitHub skills</a>. When the original changed too, 429 of 689 changed copies (62%) drifted apart instead of taking the update.</p>
+<p>We replayed 289 published updates of 27 popular skills from Anthropic, Superpowers and Vercel, with 48 example rules:</p>
+<div class="benchmark">
+<div class="bar">Edit the installed skill <strong>289 edits to redo</strong></div>
+<div class="track native"><div style="width:100%"></div></div>
+<div class="bar">Fork it <strong>289 merges</strong></div>
+<div class="track native"><div style="width:100%"></div></div>
+<div class="bar">SkillRefit <strong>0</strong></div>
+<div class="track"><div style="width:0%"></div></div>
+<p>One added line in a fork conflicts in about one merge out of ten (13% and 8% in our two groups).</p>
+</div>
+<p>SkillRefit is not perfect at spotting the matching line. On ten skills it was not developed on, 72 of the 90 lines it quoted were about the same subject, and 18 were no use. It counts shared words, so it can miss a clash in other words. Your rule still reaches Claude. None of this shows that Claude’s work gets better, which we have not measured. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md#what-does-each-way-of-customizing-a-skill-cost-you">Method and limits ↗</a></p>
 <h2>Want to check it yourself?</h2>
 <p>You don’t have to. These commands show what changed.</p>
 <p>After <a href="./#start">setting up SkillRefit</a> in a trusted project, run the commands from that project. Adjust the path to your SkillRefit checkout and the skill name reported by the first command.</p>
@@ -36,9 +58,9 @@
 python3 ~/SkillRefit/skillrefit.py lesson review frontend-design</code></pre>
 <p>You can also keep or retire a lesson by hand, replacing LESSON_ID with the actual ID from the review:</p>
 <pre class="terminal"><code>python3 ~/SkillRefit/skillrefit.py lesson review-result LESSON_ID keep
-# OR retire a redundant lesson:
+# OR silence it in this project while the skill covers it:
 python3 ~/SkillRefit/skillrefit.py lesson review-result LESSON_ID covered</code></pre>
-<p>Use <code>lesson approve LESSON_ID</code> to reactivate a retired lesson. On Windows PowerShell use <code>py -3 "$HOME/SkillRefit/skillrefit.py"</code> in place of the Python command and path.</p>
+<p>Use <code>lesson approve LESSON_ID</code> to use a covered lesson again. On Windows PowerShell use <code>py -3 "$HOME/SkillRefit/skillrefit.py"</code> in place of the Python command and path.</p>
 <h2>Can SkillRefit recover hand edits?</h2>
 <p>Only when it observed the relevant skill before the edit was lost. It keeps the lines an update dropped as lessons, so they go on working. It is not a backup system and does not reconstruct arbitrary missing text. If a skill is removed or renamed, stored lessons remain but may need reassignment or review.</p>
 <h2>Check the behavior yourself</h2>

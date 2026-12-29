@@ -113,7 +113,7 @@ def html():
 <meta property="og:image" content="{URL}skillrefit-social.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=keep">
+<link rel="stylesheet" href="style.css?v=learn">
 <script src="guide.js" defer></script>
 <script type="application/ld+json">{data}</script>
 </head><body>
@@ -168,7 +168,7 @@ def build():
     pattern = r'(<script type="application/ld\+json">)(.*?)(</script>)'
     data = json.loads(re.search(pattern, home, re.S)[2])
     data.update({"codeRepository": REPO, "@type": ["SoftwareApplication", "SoftwareSourceCode"],
-                 "programmingLanguage": "Python", "description": "Open-source Claude Code plugin that learns from supported corrections and verified fixes, keeping local lessons separate from installed skills.",
+                 "programmingLanguage": "Python", "description": "Free Claude Code plugin that learns your preferences and working fixes, and gives them back when a skill runs, in every project and after skill updates.",
                  "@id": URL + "#plugin", "softwareVersion": VERSION, "isAccessibleForFree": True,
                  "subjectOf": {"@type": "TechArticle", "url": PAGE, "name": TITLE}})
     home = re.sub(pattern, lambda m: m[1] + "\n" + json.dumps(data, ensure_ascii=False, indent=2) + "\n" + m[3], home, flags=re.S)
@@ -186,13 +186,13 @@ def build():
 - [Architecture diagram]({URL}architecture.svg)
 - [Project and interactive demo]({URL}#demo)
 - [Replay the eighteen demo cases with local hooks]({REPO}/blob/main/bench/site_demo.py)
-- [Install SkillRefit in one project]({URL}#start)
+- Install: `claude plugin install skillrefit --marketplace haider1998/SkillRefit` ([setup options]({URL}#start))
 - [Setup, controls, data storage and removal]({RAW}docs/usage.md)
 - [Claude Code skills and prompt examples]({PAGE}) — {', '.join(r['skill'] for r in ROWS)}.
 - [Markdown prompt guide]({RAW}docs/skills.md)
 - [Meeting recaps, expenses, model changes and pnpm]({URL}examples.html)
 - [Short summaries]({URL}short-summaries.html)
-- [Keep Claude Code skill preferences across updates]({URL}skill-updates.html)
+- [How to customize a Claude skill and keep it when it updates]({URL}skill-updates.html)
 - [Project README]({RAW}README.md)
 
 ## Claude Code auto memory comparison
@@ -204,10 +204,11 @@ SkillRefit can store a verified test recovery as a project rule in local SQLite.
 
 ## Evidence and limitations
 
+- [Replay of 289 published updates of 27 popular skills]({RAW}docs/results.md) — editing the installed file means 289 edits to redo, a fork 289 merges, SkillRefit no user action. On 10 held-out skills, 72 of 90 quoted skill lines were about the same subject as the rule and 18 were no use. Upkeep only. Effect on answer quality is unmeasured.
 - [Retry experiment]({URL}#retry-results) — SkillRefit on both sides, simulated tool events. A pnpm reminder appeared on 3/6 test requests after a verified retry versus 0/6 after failure alone. No reminders on 9 controls. Live command success and time savings are unknown.
 - [Reproduce all 15 pairs]({REPO}/blob/main/bench/retry_matrix.py)
 
-- [CLAUDE.md, MEMORY.md, SkillRefit and other memory tools]({URL}memory-comparison.html) — practical alternatives and trade-offs.
+- [Claude Code memory, SkillRefit, claude-mem, claude-reflect and claude-smart compared]({URL}memory-comparison.html) — practical alternatives and trade-offs.
 - [Test results and native memory comparison]({RAW}docs/results.md) — context delivery only. Live answer quality remains unmeasured.
 - [Offline replay]({REPO}/blob/main/bench/skill_guides.py) — real hooks with synthetic replies. No public skills or live models are run.
 - [Four interactive scenarios]({REPO}/blob/main/bench/scenarios.py)

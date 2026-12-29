@@ -11,7 +11,7 @@ from test_lessons import CURL, PROXIED, SCRIPT, LessonsFixture
 
 sys.path.insert(0, str(SCRIPT.parent))
 from conflicts import contradicts, similar, stance
-from lessons import scrub, temporary, words
+from lessons import draft_fix, parse_command, scrub, temporary, words
 
 
 def clash(a, b):
@@ -99,6 +99,26 @@ class Safety(LessonsFixture, unittest.TestCase):
         self.assertIn("learned lesson", self.bash(self.a, "1", PROXIED))
         self.assertNotIn("hunter2", self.lessons()[0]["text"])
         self.assertIn("proxy.corp:8080", self.hook(self.b, "2", "SessionStart"))
+
+    def test_company_proxy_is_learned_from_any_package_tool(self):
+        proxy = "http://proxy.corp:8080"
+        for n, (failed, worked) in enumerate((
+                ("pip install acme", f"pip install --proxy {proxy} acme"),
+                ("npm install acme", f"npm install acme --https-proxy={proxy}"),
+                ("docker pull redis", f"HTTPS_PROXY={proxy} docker pull redis"),
+                ("uv pip install acme", f'https_proxy="{proxy}" uv pip install acme'),
+                ("git clone https://github.com/a/b", f"git -c http.proxy={proxy} clone https://github.com/a/b"))):
+            fix = draft_fix(parse_command(failed), parse_command(worked))
+            self.assertIn("need the proxy http://proxy.corp:8080.", fix[0], worked)
+            self.bash(self.a, str(n), failed, ok=False)
+            self.bash(self.a, str(n), worked)
+        self.assertEqual(1, len(self.lessons()))
+        self.assertIn("proxy.corp:8080", self.hook(self.b, "new", "SessionStart"))
+
+    def test_a_request_method_is_not_a_proxy(self):
+        url = "https://api.example.com/orders"
+        fix = draft_fix(parse_command(f"curl {url}"), parse_command(f"curl -X POST {url}"))
+        self.assertNotIn("need the proxy", fix[0])
 
     def test_fix_that_weakens_a_safeguard_waits_for_the_user(self):
         for good, bad in ((CURL, CURL + " -k"), ("git push origin", "git push origin --force"),

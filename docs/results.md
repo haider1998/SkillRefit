@@ -1,5 +1,53 @@
 # SkillRefit validation results
 
+## How big is the skill customization problem?
+
+| What was measured | Result | Source |
+|---|---:|---|
+| Reused public skills that people changed locally | 1,167 of 2,462 (47.4%) | [Study of GitHub skills, 2026](https://arxiv.org/abs/2607.00911) |
+| Changed copies that drifted apart when the original also changed | 429 of 689 (62.3%) | same |
+| Unchanged copies that missed at least one later update | 40.2% of 1,295 | same |
+| Forks that changed a skill's procedure | 40.8% of 1,126 adaptations | [Study of six skill repositories, 2026](https://arxiv.org/abs/2607.03238) |
+| Forks that adapted a skill to another tool, stack or host | 16.3% of 1,126 | same |
+| Popular skills whose `SKILL.md` changed since they were published | 24 of 27, 289 updates | our replay, December 29, 2026 |
+
+Claude Code users have asked for a way to customize an installed skill without editing it ([15281](https://github.com/anthropics/claude-code/issues/15281), [70660](https://github.com/anthropics/claude-code/issues/70660)). Both requests were closed automatically, without a maintainer's decision. The studies cover public repositories, not SkillRefit users or private company skills.
+
+## What does each way of customizing a skill cost you?
+
+We replayed the published history of 27 popular skills from Anthropic, Superpowers and Vercel: 289 updates, checked against 48 example rules such as “Save design specs in docs/decisions.” The first 17 skills were used to develop the comparison. The other 10 were held out: their rules were written before we saw their history, and scored once.
+
+| Approach | First 17 skills, 145 updates | Held out: 10 skills, 144 updates |
+|---|---:|---:|
+| Edit the installed file: times you redo the edit | 145 | 144 |
+| Fork the skill: merges you do | 145 | 144 |
+| Fork: average chance that one added line conflicts | 13% | 8% |
+| **SkillRefit, default: things you do** | **0** | **0** |
+| SkillRefit, optional ask mode: rechecks | 84 of 290 | 48 of 288 |
+
+`CLAUDE.md` also needs no upkeep. It does not point out when a skill says something else.
+
+### Does Claude hear about the clash?
+
+When a skill runs, SkillRefit looks for a line about the same subject as your rule and shows Claude both: “where they differ, follow this lesson.” We read every quoted line.
+
+| Quoted line | First 17 skills | Held out |
+|---|---:|---:|
+| Really says something else than the rule | 75 | 12 |
+| Same subject, no clash | 19 | 60 |
+| No use, such as a heading | 11 | 18 |
+| **Total, out of rule and update pairs** | **105 of 290** | **90 of 288** |
+
+**What broke.** 0.5.0-alpha.4 recognized only near-identical wording, such as rounded and square buttons. On the first 17 skills it quoted nothing. It missed that Superpowers saves design specs in its own folder, and asks one question at a time when the rule says to ask them all at once.
+
+**What still goes wrong.** The held-out result is weaker: one quoted line in five was no use. We did not tune the comparison afterwards. It counts shared words, so it can miss a clash in other words. Your rule still reaches Claude either way.
+
+**Limits.** We wrote the rules and judged the lines ourselves. This shows upkeep and what Claude is told, not whether its work improves. Only `SKILL.md` is compared, not the files beside it. Skills above 256 KB are ignored. The limit was 64 KB before, which silently skipped `claude-api` (112 KB). Run `python3 bench/skill_history.py --verbose`, and add `--holdout` for the second column.
+
+## One process per event
+
+Claude Code used to start two SkillRefit processes for most events. It now starts one, and the hook configuration went from 322 lines to 13. For four typical events, median CPU time fell from 399 to 227 ms on a quiet machine and from 734 to 380 ms on a busy one. Waiting time did not clearly change, because the two processes already ran in parallel. The 50 ms target per hook is still missed: median 68 ms, p95 82 ms on macOS.
+
 ## Does a successful retry change the next reminder?
 
 **SkillRefit 0.5.0-alpha.2 · December 29, 2026.** We sent the real hooks 15 pairs of scripted scenarios. Both sides used adaptive mode, a fresh checkout project declaring pnpm, and an npm test failure. Only the second side saw a successful pnpm retry. A new session then received one request. Each cell counts pnpm reminders at prompt submission.

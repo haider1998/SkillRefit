@@ -55,5 +55,10 @@ class Launcher(RefitFixture, unittest.TestCase):
         args = [a.replace("${CLAUDE_PLUGIN_ROOT}", str(folder)) for a in hook["args"]]
         data = dict(session_id="portable", cwd=str(self.project), hook_event_name="UserPromptSubmit",
                     prompt="Draft a meeting recap")
+        terminal = {**self.env, "CLAUDECODE": ""}  # Typed by a person, not by an agent.
+        subprocess.run([*cmd, "lesson", "add", "Put the meeting date first in a recap."], **{**options, "env": terminal})
         result = subprocess.run([hook["command"], *args], input=json.dumps(data), **options)
+        # One process speaks for both engines.
+        self.assertEqual(1, sum(len(group["hooks"]) for group in hooks["UserPromptSubmit"]))
         self.assertIn("brief", result.stdout)
+        self.assertIn("meeting date", json.loads(result.stdout)["hookSpecificOutput"]["additionalContext"])

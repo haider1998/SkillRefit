@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SkillRefit vs Claude Code auto memory, claude-mem and claude-smart</title>
-<meta name="description" content="Claude Code memory keeps notes about a project. SkillRefit keeps your rules for a skill. See what each one stores, with one example.">
+<title>Claude Code memory vs SkillRefit, claude-mem and claude-reflect</title>
+<meta name="description" content="Claude Code memory keeps notes about a project. SkillRefit keeps your rules for a skill. Compare both with claude-mem, claude-reflect and claude-smart.">
 <link rel="canonical" href="https://haider1998.github.io/SkillRefit/memory-comparison.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="What does SkillRefit add to Claude Code memory?">
-<meta property="og:description" content="Compare recurring conventions, skill updates, exceptions and published scripted results.">
+<meta property="og:description" content="Claude Code memory keeps notes about a project. SkillRefit keeps your rules for a skill. Compare both with claude-mem, claude-reflect and claude-smart.">
 <meta property="og:url" content="https://haider1998.github.io/SkillRefit/memory-comparison.html">
 <meta property="og:image" content="https://haider1998.github.io/SkillRefit/skillrefit-social.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=keep">
+<link rel="stylesheet" href="style.css?v=learn">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"What does SkillRefit add to Claude Code memory?","url":"https://haider1998.github.io/SkillRefit/memory-comparison.html","author":{"@type":"Organization","name":"SkillRefit contributors","url":"https://github.com/haider1998/SkillRefit"},"about":{"@type":"SoftwareApplication","name":"SkillRefit","url":"https://haider1998.github.io/SkillRefit/"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"What does SkillRefit add to Claude Code memory?","url":"https://haider1998.github.io/SkillRefit/memory-comparison.html","description":"Claude Code memory keeps notes about a project. SkillRefit keeps your rules for a skill. Compare both with claude-mem, claude-reflect and claude-smart.","author":{"@type":"Organization","name":"SkillRefit contributors","url":"https://github.com/haider1998/SkillRefit"},"about":{"@type":"SoftwareApplication","name":"SkillRefit","url":"https://haider1998.github.io/SkillRefit/"}}
 </script>
 </head>
 <body>
@@ -43,11 +43,20 @@ checked   fingerprint of the skill text</code></pre>
 <h2>What about CLAUDE.md?</h2>
 <p>You can write a rule for all projects by hand in <code>~/.claude/CLAUDE.md</code>. It loads in every session. That is a good place for a few stable rules. SkillRefit is for rules that belong to a skill, that you would rather not file and maintain yourself.</p>
 <h2>What SkillRefit can’t promise</h2>
-<p>It gives Claude your rule at the right moment. Claude can still ignore it. The comparison with a skill’s text is pattern based and works in English, so it catches clear clashes such as rounded or square, and can miss subtle ones. We have not yet measured results with a live model.</p>
-<h2>How do other learning tools compare?</h2>
-<p>For searchable history across sessions, <a href="https://github.com/thedotmack/claude-mem">claude-mem</a> captures activity and compresses it into context. For turning corrections into reusable skills across Claude Code, Codex and OpenCode, see <a href="https://github.com/ReflexioAI/claude-smart">claude-smart</a>.</p>
-<p>SkillRefit keeps lessons outside installed skills and <a href="skill-updates.html">compares them after an update</a>.</p>
-<p>If you maintain the skill itself, <a href="https://claude.com/resources/articles/improving-skill-creator-test-measure-and-refine-agent-skills">Anthropic’s skill-creator</a> helps you run evaluations and compare versions. SkillRefit serves the person using the skill who wants a local convention to survive those releases.</p>
+<p>It gives Claude your rule at the right moment. Claude can still ignore it. The comparison with a skill’s text counts shared words and works in English, so it can miss a clash in other words. We have not yet measured results with a live model.</p>
+<h2 id="others">SkillRefit vs claude-mem, claude-reflect and claude-smart</h2>
+<p>All four are open source and learn from your sessions. They solve different problems. This is what each project’s README said on December 29, 2026.</p>
+<div class="table"><table>
+<thead><tr><th scope="col"></th><th scope="col"><a href="https://github.com/thedotmack/claude-mem">claude-mem</a></th><th scope="col"><a href="https://github.com/BayramAnnakov/claude-reflect">claude-reflect</a></th><th scope="col"><a href="https://github.com/ReflexioAI/claude-smart">claude-smart</a></th><th scope="col">SkillRefit</th></tr></thead>
+<tbody>
+<tr><th scope="row">Best at</th><td>Bringing back what happened in past sessions</td><td>Turning corrections into <code>CLAUDE.md</code> rules</td><td>Turning corrections into preferences and new skills</td><td>Personalizing skills you already installed</td></tr>
+<tr><th scope="row">Learning is kept in</th><td>SQLite</td><td><code>CLAUDE.md</code>, <code>AGENTS.md</code>, skill files</td><td>SQLite</td><td>SQLite, outside every skill</td></tr>
+<tr><th scope="row">When an installed skill updates</th><td>Not mentioned</td><td>Not mentioned</td><td>Not mentioned</td><td>Shows Claude your rule and the skill’s line on the same subject</td></tr>
+<tr><th scope="row">Model calls to learn</th><td>A second agent writes summaries</td><td>A small call per checked prompt, in its mod</td><td>Optional tuners, capped per day</td><td>None for stated rules and fixes. Optional reflection, up to three turns per session</td></tr>
+<tr><th scope="row">Maturity</th><td>Very widely used</td><td>Widely used</td><td>Also for Codex and OpenCode</td><td>Alpha, Claude Code only</td></tr>
+</tbody></table></div>
+<p>Want searchable history? Choose claude-mem. Want your rules in a file you can read and commit? Choose claude-reflect. Work in Codex or OpenCode too? Look at claude-smart. Choose SkillRefit if you rely on skills other people maintain and want them to work your way. We have not run these tools against each other.</p>
+<p>If you maintain the skill itself, <a href="https://claude.com/resources/articles/improving-skill-creator-test-measure-and-refine-agent-skills">Anthropic’s skill-creator</a> helps you run evaluations and compare versions.</p>
 <h2 id="experiment">What the published comparison measured</h2>
 <p>In the SkillRefit 0.4 scripted comparison, five repeats of four follow-up tasks measured whether the desired context arrived before Claude read a linked memory note.</p>
 <div class="benchmark">

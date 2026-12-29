@@ -1,30 +1,36 @@
-# SkillRefit · Self-improving AI skills for Claude Code
+# SkillRefit · Claude skills that learn from your corrections
 
-**Claude remembers your project. SkillRefit personalizes your skills.**
+**Correct Claude once. Your skills remember.**
 
-Say it once. Your rule stays with the skill, in every project and after every update.
-
-> **Project: shop.** You say “From now on, use rounded buttons.”
->
-> **The design skill updates.** It now says “Use square buttons.”
->
-> **Project: blog.** SkillRefit tells Claude: use rounded buttons, follow this over the skill.
-
-| | Claude Code memory | SkillRefit |
-|---|---|---|
-| **Job** | Knows the project | Knows how you want each skill to work |
-| **Keeps** | Notes about one repository | Your rule, linked to the skill |
-| **As** | Markdown files, per repository | One local database for all projects |
-| **Loads** | An index at session start | When that skill runs |
-| **After a skill update** | No recheck described in [the docs](https://code.claude.com/docs/en/memory) | Compares your rule with the new text |
+SkillRefit is a free Claude Code plugin that learns how you work while you work. Your next chat, your next project and the next skill update start with everything it has learned.
 
 ```sh
 claude plugin install skillrefit --marketplace haider1998/SkillRefit
 ```
 
-Then work as usual. Nothing to approve or maintain. Check the example yourself with `python3 bench/keep_demo.py`. It shows what Claude is told. [Results with a live model are not measured yet](docs/results.md).
+Then use Claude as usual. You need Claude Code 2.1.292 or newer and Python 3.11+. Add `--scope local` for one project only.
 
-[**Try the interactive demo ↗**](https://haider1998.github.io/SkillRefit/#demo)  ·  [Skill examples](docs/skills.md)  ·  [Installation](#use-it-in-one-project)  ·  [Benchmarks](docs/results.md)  ·  [Feedback](https://github.com/haider1998/SkillRefit/issues/new?template=feedback.md)  ·  [Privacy](docs/usage.md#data-and-recovery)
+> **Monday, your shop project.** You say “From now on, start in Figma.” Later `pip install` fails, then works through the company proxy.
+>
+> **Friday, your blog project, new chat.** You say “Build a pricing page.” Claude already has both: start in Figma, use the company proxy.
+
+`python3 bench/keep_demo.py` runs this example without an account.
+
+[![You work as usual. SkillRefit keeps your rules in a local SQLite file. When the skill runs again, Claude gets your rule and the skill line that differs. The installed skill is only read.](site/architecture.svg)](docs/architecture.md)
+
+## Why not just Claude Code memory?
+
+**Claude remembers your project. SkillRefit personalizes your skills.** Keep both on.
+
+| | Claude Code memory | SkillRefit |
+|---|---|---|
+| **Keeps** | Notes about one repository | Your rule, linked to the skill |
+| **Loads** | An index at session start | When that skill runs, in any project |
+| **After a skill update** | No link to skills described in [the docs](https://code.claude.com/docs/en/memory) | Shows Claude your rule and the skill's line on the same subject |
+
+[Compare with claude-mem, claude-reflect and claude-smart ↗](https://haider1998.github.io/SkillRefit/memory-comparison.html#others)
+
+[**Try the interactive demo ↗**](https://haider1998.github.io/SkillRefit/#demo)  ·  [Skill examples](docs/skills.md)  ·  [Setup options](#use-it-in-one-project)  ·  [Results](docs/results.md)  ·  [Feedback](https://github.com/haider1998/SkillRefit/issues/new?template=feedback.md)  ·  [Privacy](docs/usage.md#data-and-recovery)
 
 <!-- sync:release -->
 
@@ -53,11 +59,7 @@ On Windows, use `py -3 bench/demo.py`. The demo runs in a disposable project and
 
 **Measured offline:** 14/14 direct cues recalled, 8/14 paraphrases recalled (up from 2/14), and 0/10 unrelated prompts triggered a reminder in the authored recall suite. A separate follow-up suite recalled 6/11 with 0/11 triggered controls. These are synthetic tests, not live-model performance or cost savings. [Results and reproduction commands](docs/results.md).
 
-## How SkillRefit works
-
-[![Claude Code hooks check evidence and store local lessons in SQLite. The plugin checks scope before adding or skipping a reminder.](site/architecture.svg)](docs/architecture.md)
-
-**What does SkillRefit add to auto memory?** Rules for a skill, used in every project and compared with the skill when it updates. [See what each one stores](https://haider1998.github.io/SkillRefit/memory-comparison.html).
+## What is stored
 
 Local SQLite storage is unencrypted. Reminders enter Claude’s context. [Review data retention and controls](docs/usage.md#data-and-recovery).
 
@@ -83,12 +85,24 @@ Think about the knowledge developers accumulate during normal work: component co
 
 ## Your skills update. Your lessons stay.
 
+**People change almost half the skills they reuse, then lose touch with the original.** In a [2026 study of GitHub skills](https://arxiv.org/abs/2607.00911), 1,167 of 2,462 reused skills (47%) were edited locally. When the original changed too, 429 of 689 (62%) drifted apart instead of taking the update.
+
+We replayed 289 published updates of 27 popular skills from Anthropic, Superpowers and Vercel:
+
+| How you customize | What you have to do |
+|---|---|
+| Edit the installed file | Redo the edit 289 times |
+| Fork and merge | 289 merges |
+| **SkillRefit** | **Nothing** |
+
+[Method, held-out results and limits](docs/results.md#what-does-each-way-of-customizing-a-skill-cost-you). This measures upkeep, not better answers from Claude.
+
 Public skills keep improving, and a plugin update replaces the old files. Lessons are stored outside every skill, so replacing installed skill files leaves local lessons intact.
 
 | When a skill changes | What SkillRefit does |
 |---|---|
 | A new version arrives | Keeps applying your lessons. |
-| The new text disagrees with you | Tells Claude which line differs and to follow your lesson. |
+| The skill has a line on the same subject | Shows Claude both and says to follow your lesson where they differ. |
 | The skill now says the same thing | Stops repeating the lesson. It returns if the skill drops the line. |
 | You had edited the skill file by hand | Keeps the lines an update dropped as lessons. |
 | The skill is renamed or removed | Keeps the lessons and lists the skill as not installed. |
