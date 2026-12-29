@@ -1,128 +1,157 @@
 WEBVTT
 
-00:00.260 --> 00:02.910
-Nine o’clock. You ask Claude for a page.
+00:00.500 --> 00:01.860
+This is Claude.
 
-00:02.960 --> 00:04.510
-You correct it.
+00:01.910 --> 00:05.000
+You tell it what you need, and it builds it.
 
-00:04.560 --> 00:08.050
-Next day, new project. You correct it again.
+00:05.850 --> 00:08.840
+To do a job well, it can read a skill:
 
-00:09.500 --> 00:12.100
-[Corrections fly past. The counter reaches 60.]
+00:08.890 --> 00:12.620
+instructions written by someone who knows that job.
 
-00:12.260 --> 00:15.360
-Stanford looked at thousands of real coding sessions.
+00:13.350 --> 00:15.140
+And skills work.
 
-00:15.410 --> 00:19.310
-In half of all turns,
-people were pushing back.
+00:15.190 --> 00:19.810
+In one test, agents passed about a third of the tasks on their own,
 
-00:19.760 --> 00:22.010
-Every correction is a lesson.
+00:19.860 --> 00:22.370
+and about half with skills.
 
-00:22.060 --> 00:24.180
-So where do they all go?
+00:23.350 --> 00:25.680
+But that skill was written for everyone.
 
-00:24.610 --> 00:26.610
-You can write them down yourself.
+00:25.730 --> 00:27.200
+It doesn’t know you.
 
-00:26.660 --> 00:29.860
-Claude keeps notes, for one project.
+00:27.250 --> 00:29.340
+So you tell Claude the rest.
 
-00:30.110 --> 00:31.960
-But this is a skill.
+00:29.390 --> 00:30.970
+Start in Figma.
 
-00:32.410 --> 00:34.960
-More than a million installs.
+00:31.020 --> 00:32.680
+Use our green.
 
-00:35.010 --> 00:37.880
-One version.
-The same for everybody.
+00:32.730 --> 00:35.430
+Three plans, not four.
 
-00:38.860 --> 00:40.110
-Use it once.
+00:36.350 --> 00:40.200
+Next week, a new project. The same skill.
 
-00:40.160 --> 00:42.510
-Use it a thousand times.
+00:40.250 --> 00:42.510
+And you say it all again.
 
-00:42.560 --> 00:45.350
-It never learns a thing about you.
+00:45.000 --> 00:48.520
+Stanford studied thousands of real coding sessions.
 
-00:45.610 --> 00:49.350
-Change it yourself,
-and the next update wipes it out.
+00:48.570 --> 00:53.590
+In half of all turns, people were correcting the agent, or stopping it.
 
-00:49.400 --> 00:51.160
-[On screen: 289 real updates. Gone 289 times.]
+00:54.350 --> 00:56.110
+So why doesn’t it learn?
 
-00:51.210 --> 00:52.410
-And the fixes?
+00:56.160 --> 00:58.690
+A new chat starts without the last one.
 
-00:52.460 --> 00:56.610
-At Harvard, agents solved a problem, then hit it again in a later session,
+00:58.740 --> 01:01.480
+Claude’s own notes stay with one project.
 
-00:56.660 --> 00:58.960
-for more than half of their users.
+01:01.530 --> 01:04.230
+And the skill is the same file for everybody.
 
-00:59.010 --> 01:00.460
-People working by hand?
+01:04.280 --> 01:07.930
+Edit your copy, and the next update writes over it.
 
-01:00.510 --> 01:02.350
-One in five.
+01:09.600 --> 01:11.400
+Fixes get lost too.
 
-01:03.160 --> 01:04.510
-People learn.
+01:11.450 --> 01:14.860
+At Harvard, agents had already fixed a problem,
 
-01:04.560 --> 01:06.290
-Skills don’t.
+01:14.910 --> 01:18.700
+and more than half of their users hit it again in a later session.
 
-01:06.610 --> 01:08.180
-What if they could?
+01:18.750 --> 01:22.500
+For people working by hand, it was one in five.
 
-01:09.200 --> 01:11.310
+01:23.350 --> 01:25.850
+It’s like working with a brilliant engineer,
+
+01:25.900 --> 01:28.640
+and every project is their first day.
+
+01:29.350 --> 01:32.190
+What if the first day only happened once?
+
+01:33.500 --> 01:35.330
+Harvard’s team worked it out.
+
+01:35.380 --> 01:40.330
+Keep each person’s fixes, and up to two thirds of those repeats could stop.
+
+01:41.700 --> 01:43.300
 This is SkillRefit.
 
-01:11.510 --> 01:13.730
-You say it once, and it’s kept.
+01:43.350 --> 01:46.160
+It’s a free plugin for Claude Code.
 
-01:13.780 --> 01:14.700
-Automatically.
+01:46.850 --> 01:48.280
+You just work.
 
-01:14.750 --> 01:17.320
-New project?
-Already there.
+01:48.330 --> 01:51.720
+When you correct Claude, it keeps the correction.
 
-01:17.910 --> 01:19.520
-New budget.
+01:51.770 --> 01:56.110
+When a failed command finally works, it keeps the fix.
 
-01:20.610 --> 01:22.120
-New letter.
+01:56.850 --> 02:00.480
+The skill isn’t edited. The model doesn’t change.
 
-01:22.910 --> 01:24.110
-The fix that worked?
+02:00.530 --> 02:03.400
+But next time, Claude reads the skill,
 
-01:24.160 --> 01:25.980
-Kept,
-without a word from you.
+02:03.450 --> 02:05.750
+and what it has learned from you.
 
-01:26.010 --> 01:27.360
-The skill updates.
+02:06.850 --> 02:09.350
+So the next project starts in Figma.
 
-01:27.410 --> 01:28.860
-Your rule stays.
+02:09.400 --> 02:10.790
+In your green.
 
-01:28.910 --> 01:32.210
-And the more you work,
-the better it fits.
+02:10.840 --> 02:12.330
+With three plans.
 
-01:32.260 --> 01:36.700
-Until the skill everybody has
-becomes yours.
+02:12.380 --> 02:14.540
+And you didn’t have to ask.
 
-01:38.260 --> 01:40.160
+02:15.350 --> 02:19.010
+When the skill is updated, your rules are still there.
+
+02:19.850 --> 02:23.010
+Say you have five rules, and twenty projects.
+
+02:23.060 --> 02:24.910
+That was a hundred reminders.
+
+02:24.960 --> 02:26.650
+Now it’s five.
+
+02:27.350 --> 02:30.120
+Day thirty knows things that day one didn’t.
+
+02:30.170 --> 02:33.110
+And by day three hundred, you have an engineer
+
+02:33.160 --> 02:35.680
+who knows how you like things done.
+
+02:36.300 --> 02:38.070
 Correct Claude once.
 
-01:40.210 --> 01:42.120
+02:38.120 --> 02:40.140
 Your skills remember.

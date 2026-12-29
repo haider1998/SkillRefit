@@ -15,7 +15,7 @@
 - Only the rule is saved, not the job in the same message. “From now on start every page in Figma. Build a pricing page for Acme” used to be saved whole, for every project.
 - A rule you take back in the same message, or that contains a password or key, is not saved. For a password or key, Claude tells you.
 - In a cloud session, whose disk may be temporary, Claude is asked to keep the lesson in its own memory too.
-- A narrated film, *Skills that learn you* (1:43), replaces the short workflow video on the homepage. It shows why skills never learn from the people who use them, with published numbers, and what changes when they do. There is also a 34-second cut to share. Its source is in `tools/film`.
+- A narrated film, *The first day* (2:43), replaces the short workflow video on the homepage. It starts with what Claude and a skill are, shows why your corrections get lost, with published numbers, and what changes when they are kept. There is also a 66-second cut to share. Sources are in `tools/film`.
 - Claude is shown the skill's closest line on the same subject as your rule, even when the wording differs. In a replay of 145 real updates, alpha.4 quoted nothing. It now quotes a line in 105 of 290 cases, 75 of them real clashes. [Held-out results](docs/results.md#does-claude-hear-about-the-clash) are weaker.
 - In `ask` mode, an update asks for a recheck only when a changed line shares two words with the lesson: 84 of 290, down from 250. Answers carry over unrelated updates.
 - One hook process per event instead of two, with about 45% less CPU time. The hook configuration is 13 lines, down from 322.
