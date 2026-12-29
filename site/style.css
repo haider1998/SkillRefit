@@ -329,8 +329,8 @@ dialog label{min-height:44px;margin:0}
 .runtime{font:13px var(--mono);color:var(--muted)}
 .hero .sub{margin-top:8px}
 .actions{margin-bottom:8px}
-#film{width:min(92vw,440px);padding:22px}
-#film video{display:block;width:100%;height:auto;max-height:58dvh;object-fit:contain;background:#f8f8f2;border-radius:14px}
+#film{width:min(94vw,1120px);padding:22px}
+#film video{display:block;width:100%;height:auto;max-height:66dvh;object-fit:contain;background:#07130f;border-radius:14px}
 #film details{margin-top:12px;font-size:15px}
 #film summary{padding:12px 0}
 #film .film-actions{margin-top:12px;flex-wrap:wrap}
