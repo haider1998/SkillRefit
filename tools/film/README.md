@@ -1,31 +1,31 @@
 # The SkillRefit film
 
-*Say it once*, 71 seconds at 60 frames a second, wide and tall, plus a 27-second cut for social posts. `film.html` draws every frame (the sky, light and water are a shader on the graphics chip), `score.py` composes the sound and `encode.swift` joins them. The music is original and played on public-domain recordings of real instruments. No stock or generated footage is used.
+*Skills that learn you*, 103 seconds at 60 frames a second, wide and tall, plus a 34-second cut for social posts. `film.html` draws every frame (the sky, light and water are a shader on the graphics chip), `score.py` composes the sound and `encode.swift` joins them. The music is original and played on public-domain recordings of real instruments. No stock or generated footage is used.
 
-**The idea.** The form makes the argument. Before: hard cuts, amber light and one low D each time you repeat yourself. After: one camera move with no cuts, green light, and the same D becomes the root of a tune.
+**The idea.** People learn from being corrected. Skills don’t. The film shows what that costs, then what changes when they can. The form makes the argument too. Before: hard cuts, amber light and one low D each time you repeat yourself. After: one camera move with no cuts, green light, and the same D becomes the root of a tune. The wall of identical skills comes back near the end, and this time one of them is yours.
 
 Preview: open `film.html?play` in Chrome. Add `&tall` for the phone cut and `&from=28` to start later.
 
 | Time | Scene | Job |
 |---|---|---|
-| 0:00 | Nine o’clock, five mornings. The same request, the same correction, the same “Got it.” | Recognition. The counter is the open question |
-| 0:11 | The corrections become a storm. 60, then silence | The cost, felt |
-| 0:15 | 200 skills on a floor, 94 light up | One person, then the 47% |
-| 0:23 | “But Claude Code has memory.” The next room is empty. A long `CLAUDE.md` | The objection everyone has, answered fairly |
-| 0:34 | You edit the skill, it updates, your line turns to dust. 289 | Why the obvious fix fails |
-| 0:43 | Dark. “What if you only had to say it once?” | The turn |
-| 0:45 | You say it. The counter stops at 1. “SkillRefit keeps it. Automatically.” | The answer |
-| 0:48 | A light carries the rule to a pricing page, a budget and a letter | “Already there”, three times |
-| 0:58 | The proxy that fixed an install is kept | It learns while you work |
-| 1:01 | The same update passes. The rule stays | The earlier loss, repaired |
-| 1:03 | Pull back: every rule is a light. They gather into the mark | Compounding |
-| 1:07 | Promise and install command | One action |
+| 0:00 | Nine o’clock, five mornings. The same request, the same correction. A storm of 60, then silence | Recognition |
+| 0:12 | 200 turns on a floor, half of them light up | It happens to everyone |
+| 0:19 | “Every correction is a lesson. So where do they all go?” The corrections turn to dust. The later tune, small and minor | The loss, felt |
+| 0:24 | A long `CLAUDE.md`. Claude’s notes for one project, other projects empty | What you have today, told fairly |
+| 0:30 | One skill, then 1.3 million installs of it. Corrections bounce off | The real problem: it never learns |
+| 0:45 | You edit it, it updates, your line turns to dust. 289 | Why the obvious fix fails |
+| 0:51 | A hundred people fix a problem. 57 meet it again. By hand, 19 | Fixes get lost too |
+| 1:03 | Dark. “People learn. Skills don’t. What if they could?” | The turn |
+| 1:09 | Light breaks on the name. You say it once, and the counter stops at 1 | The answer |
+| 1:14 | One light carries the rule to a page, a budget, a letter, a fix and an update | Automatic, everywhere |
+| 1:29 | Every rule is a light. Then the wall again, with one skill glowing | It becomes yours |
+| 1:38 | Promise and install command | One action |
 
-**The voice.** `voice.wav` is one continuous take by a synthetic narrator, made on a Mac with Qwen3-TTS VoiceDesign (Apache 2.0) from this description: “A mature British man in his late forties narrating a premium documentary. Warm, low, slightly textured voice recorded close to the microphone. Calm and understated, natural conversational rhythm with real breaths and unhurried pauses, dry wit, never like an advert.” No real person was copied. `PACE` in `film.html` slows the explanation to his speed, and `SAID` in `score.py` sets each phrase where the picture says the same thing. The music drops under every phrase by as much as that phrase needs. To use your own voice, record the same words, replace `voice.wav` and update the times in `SAID`.
+**The voice.** `voice.wav` is one continuous take by a synthetic narrator, made on a Mac with Qwen3-TTS VoiceDesign (Apache 2.0) from this description: “A mature British man in his late forties narrating a premium cinematic documentary. Warm, low, slightly textured voice recorded close to the microphone, natural breaths. He speaks to one person he cares about. He begins wry and weary with recognition, grows quieter and more serious, asks his questions with real curiosity and leaves silence after them, then turns gently hopeful and ends with calm certainty. Crisp consonants, varied rhythm, unhurried pauses, never like an advert.” No real person was copied. `T` in `film.html` says when each scene starts, and both the picture and the score follow it. `SAID` in `score.py` sets each phrase where the picture says the same thing. The music drops under every phrase by as much as that phrase needs. To use your own voice, record the same words, replace `voice.wav` and update the times in `SAID`.
 
 `python3 tools/film/check_examples.py` runs the film's examples through the real hooks, before and after every skill updates.
 
-Rebuild on macOS with Chrome, Node 22+, NumPy and the Xcode command line tools (about eight minutes):
+Rebuild on macOS with Chrome, Node 22+, NumPy and the Xcode command line tools (about ten minutes):
 
 ```sh
 cp tools/film/encode.swift /tmp/main.swift && swiftc -O /tmp/main.swift -o /tmp/encode
@@ -40,4 +40,12 @@ python3 tools/film/short.py /tmp/tall /tmp/score.wav /tmp/short /tmp/short.wav
 cp /tmp/film.mp4 /tmp/film-phone.mp4 /tmp/film-short.mp4 site/
 ```
 
-Facts: Claude Code’s automatic memory is kept per repository, while `~/.claude/CLAUDE.md` covers all projects and is written by you ([docs](https://code.claude.com/docs/en/memory)). 47% is 1,167 of 2,462 reused skills ([arXiv 2607.00911](https://arxiv.org/abs/2607.00911)). 289 updates is the replay in [results](../../docs/results.md). Chats and files are examples, and the counter counts the messages shown in the film.
+Facts, checked December 29, 2026:
+
+- **Half of all turns.** Users correct, report a failure or interrupt in 50% of turns (50.2% of prompts). Almost 18,000 sessions and 229,000 prompts from open-source developers ([SWE-chat, arXiv 2604.20779](https://arxiv.org/abs/2604.20779)).
+- **One project.** Claude Code’s automatic memory is kept per repository. `~/.claude/CLAUDE.md` covers all projects and is written by you ([docs](https://code.claude.com/docs/en/memory)).
+- **1.3 million installs.** `frontend-design` on [skills.sh](https://skills.sh/anthropics/skills/frontend-design). Installs are not people.
+- **289 updates.** The replay in [results](../../docs/results.md).
+- **57% and 19%.** Users who had fixed a refused Slurm job and met the same refusal in a later session, with agents and by hand, over 26 days on one Harvard cluster ([arXiv 2612.22614](https://arxiv.org/abs/2612.22614)). It covers cluster jobs, not all work.
+
+None of these studies tested SkillRefit, and its effect on Claude’s answers has not been measured. Chats and files are examples, and the counter counts the messages shown in the film.

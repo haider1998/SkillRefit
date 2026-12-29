@@ -1,6 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>Say it once: the SkillRefit film</title>
+<title>Skills that learn you: the SkillRefit film</title>
 <!-- Every frame is a pure function of time: draw(seconds). ?tall is the phone cut, ?play previews, ?play&from=28 starts later. -->
 <style>
 @font-face{font-family:Geist;src:url(../../site/geist.woff2);font-weight:100 900}
@@ -15,6 +15,7 @@ canvas{left:0;top:0}
 .panel{width:1240px;height:740px;border-radius:30px;background:#f8faf5;color:#172821;overflow:hidden;box-shadow:0 60px 140px -20px #000d,0 0 0 2px #ffffff40,0 0 90px -10px var(--rim,#ffb93855);-webkit-box-reflect:below 200px linear-gradient(transparent 72%,#ffffff1c)}
 .panel:after{content:"";position:absolute;inset:-20%;background:linear-gradient(112deg,transparent 44%,#ffffff55 50%,transparent 56%);transform:translateX(var(--s,-100%));pointer-events:none;mix-blend-mode:soft-light}
 .tall .panel{width:940px;height:840px}
+.flat{-webkit-box-reflect:none}
 .panel header{display:flex;align-items:center;gap:18px;height:88px;padding:0 36px;font-size:30px;font-weight:620;border-bottom:1px solid #dbe4db}
 .panel header img,.panel header svg{width:36px;height:36px}.panel header span{margin-left:auto;font-weight:500;color:#5f7469}
 .body{position:absolute;left:0;right:0;top:88px;bottom:0}
@@ -32,6 +33,7 @@ canvas{left:0;top:0}
 .line{left:0;right:0;text-align:center;font-weight:620;letter-spacing:-.05em;line-height:1.06;padding:0 60px;text-shadow:0 4px 50px #000a}
 .line span{display:inline-block;white-space:pre}
 .line .em{font:italic 1.05em/1 Georgia,serif;color:#b2fa50;letter-spacing:-.05em}
+.amber,.warm{color:#ffc65c}
 .note{font:400 28px Geist;color:#a3b8ad;letter-spacing:0;text-shadow:none}
 .day{text-shadow:0 0 30px #050b09,0 0 30px #050b09,0 0 60px #050b09;left:90px;top:70px;font-size:44px;font-weight:620;letter-spacing:-.035em}.day tt{display:block;font:600 1.9em/1 Geist;letter-spacing:-.06em;font-variant-numeric:tabular-nums;margin-bottom:8px}.day small{display:block;font-size:28px;font-weight:450;color:#c7b89d;letter-spacing:-.01em;margin-top:4px}
 .count{text-shadow:0 0 40px #050b09,0 0 80px #050b09;right:90px;top:56px;text-align:right;font-size:28px;color:#c7b89d}.count b{display:block;font-size:150px;line-height:.92;font-weight:640;letter-spacing:-.07em;color:#ffb938;font-variant-numeric:tabular-nums}
@@ -73,7 +75,9 @@ const both = x => (x = clamp(x), x * x * x * (x * (x * 6 - 15) + 10))          /
 const spring = x => x <= 0 ? 0 : 1 - Math.exp(-7 * x) * Math.cos(11 * x)          // lands with a little life
 const rnd = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s) }
 let OFF = 0          // each act is written on its own clock and moved into place
-const DURATION = 61, FPS = 60, cues = [], cue = (t, sound, v = 1) => cues.push({t: +(t + OFF).toFixed(4), sound, v}), scenes = []
+/** When each part starts, in seconds. The narrator sets these; everything else follows. */
+const T = {storm: 9.5, stat: 12, half: 15.5, lesson: 19.5, where: 22, write: 24.5, notes: 26.5, wall: 30, everyone: 35, use: 38, never: 42.5, edit: 45.5, wiped: 47.5, harvard: 51, again: 56.5, hand: 60.5, learn: 63, dont: 64.5, could: 66.5, name: 69, after: 70, yours: 92, end: 98, total: 103}
+const DURATION = T.total, FPS = 60, cues = [], cue = (t, sound, v = 1) => cues.push({t: +(t + OFF).toFixed(4), sound, v}), scenes = []
 
 function el(html, parent = stage, css = {}) {
   const box = document.createElement('div'); box.innerHTML = html.trim()
@@ -187,16 +191,17 @@ const sky = (() => {
   const u = n => gl.getUniformLocation(p, n), at = Object.fromEntries(['R', 't', 'good', 'level', 'ground', 'fy', 'ro', 'ang', 'orb'].map(n => [n, u(n)]))
   return (t, good, level, ground, orb) => {
     const k = Math.PI / 180; gl.uniform2f(at.R, W, H); gl.uniform1f(at.t, t); gl.uniform1f(at.good, good); gl.uniform1f(at.level, level); gl.uniform1f(at.ground, ground); gl.uniform1f(at.fy, L(.47, .54))
-    gl.uniform3f(at.ro, cam[0] / 1000, cam[1] / 1000, cam[2] / 1000); gl.uniform3f(at.ang, cam[3] * k, cam[4] * k, cam[5] * k); gl.uniform4f(at.orb, orb[0] / 1000, orb[1] / 1000, orb[2] / 1000, orb[3])
+    gl.uniform3f(at.ro, cam[0] / 1000, cam[1] / 1000, Math.min(cam[2], 19000) / 1000); gl.uniform3f(at.ang, cam[3] * k, cam[4] * k, cam[5] * k); gl.uniform4f(at.orb, orb[0] / 1000, orb[1] / 1000, orb[2] / 1000, orb[3])
     gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish()
   }
 })()
 let lamp = [0, 0, 0, 0]
 function air(t) {
   const dark = (a, b, low) => t > a && t < b ? mix(1, low, Math.min(both((t - a) / .15), both((b - t) / .5))) : 1
-  const good = both((t - 34.6) / 2.2), quiet = Math.min(dark(13, 15.9, .12), dark(32.4, 35.4, .05))
+  const good = both((t - T.name + .3) / 2.2), quiet = Math.min(dark(T.storm + 2, T.stat + .5, .12), dark(T.lesson, T.write + .3, .22), dark(T.wall + 1, T.use + 1.6, .3), dark(T.learn - .2, T.could - .1, .2), dark(T.could - .3, T.name + .6, .05), dark(T.yours, T.end + .4, .45))
+  const flat = (a, b) => Math.min(both((t - a) / .5), both((b - t) / .4)), floor = 1 - Math.max(flat(T.storm, T.write), flat(T.wall, T.use + 1.8), flat(T.harvard, T.name), flat(T.yours - .3, T.end + .4))
   stage.style.setProperty('--rim', good > .5 ? '#b2fa5055' : '#ff9a1f55')
-  sky(t, good, quiet * (t < 13 ? mix(.75, 1.25, t / 13) : 1), 1 - Math.min(both((t - 11) / .5), both((20.3 - t) / .3)), lamp)
+  sky(t, good, quiet * (t < T.storm + 2 ? mix(.75, 1.25, t / (T.storm + 2)) : 1), clamp(floor), lamp)
   bg.globalAlpha = 1; bg.clearRect(0, 0, W, H); bg.globalCompositeOperation = 'lighter'
   for (let i = 0; i < 90; i++) {
     const span = 5200, wrap = (v, c) => ((v - c) % span + span * 1.5) % span - span / 2 + c
@@ -264,19 +269,18 @@ const giant = el('<div class="giant"></div>', world)
 /** The same nine o'clock, every day. */
 const clock = (when, where, u = 1) => { day.innerHTML = `<tt>${u < .13 ? '8:59' : '9:00'}</tt>${when}<small>${where}</small>`; giant.textContent = when.toUpperCase() }
 const PAGE = 'Build a pricing page.', shots = [   // from, correction lands, work, request, correction, day, project, "Got it."
-  [0, 1.5, 'figma', PAGE, 'Start in Figma first.', 'Monday', 'new project', 2.25],
-  [3.5, 4.5, 'figma', PAGE, 'Start in Figma first.', 'Tuesday', 'new project', 5],
-  [6, 6.5, 'figma', PAGE, 'Start in Figma first.', 'Wednesday', 'new project', 7],
-  [7.5, 8, 'sheet', 'Make the Q4 budget.', 'Totals at the top.', 'Thursday', 'new project', 9],
-  [8.5, 8.75, 'letter', 'Write the launch letter.', 'British English.', 'Thursday', 'new project', 9],
-  [9.25, 9.5, 'slides', 'Make the board deck.', 'Three bullets, not six.', 'Thursday', 'new project', 11],
-  [10, 10.25, 'figma', PAGE, 'FIGMA. FIRST.', 'Friday', 'new project', 11]]
+  [0, 3.3, 'figma', PAGE, 'Start in Figma first.', 'Monday', 'new project', 3.95],
+  [4.5, 6.2, 'figma', PAGE, 'Start in Figma first.', 'Tuesday', 'new project', 6.75],
+  [7.5, 7.7, 'sheet', 'Make the Q4 budget.', 'Totals at the top.', 'Wednesday', 'new project', 9],
+  [8, 8.2, 'letter', 'Write the launch letter.', 'British English.', 'Thursday', 'new project', 9],
+  [8.5, 8.7, 'slides', 'Make the board deck.', 'Three bullets, not six.', 'Thursday', 'new project', 11],
+  [9, 9.15, 'figma', PAGE, 'FIGMA. FIRST.', 'Friday', 'new project', 11]]
 shots.forEach(([from, land, kind, request, words, when, where, got], i) => {
-  const to = shots[i + 1]?.[0] ?? 11, n = kinds[kind](), b = el(`<div class="say">${words}</div>`, world), q = el(`<div class="say ask">${request}</div>`, world), g = el(`<div class="got"><img src="${A}claude.svg">Got it.</div>`, world)
+  const to = shots[i + 1]?.[0] ?? T.storm, n = kinds[kind](), b = el(`<div class="say">${words}</div>`, world), q = el(`<div class="say ask">${request}</div>`, world), g = el(`<div class="got"><img src="${A}claude.svg">Got it.</div>`, world)
   if (i) cue(from, 'cut', .5 + i * .07); cue(i ? from + .13 : 0, 'nine')
   cue(land, 'say', i); if (got < to) cue(got, 'got', i)
   scene(from, to, t => {
-    const u = t - from, a = t - land, hit = a > 0 ? Math.exp(-a * 7) * Math.sin(a * 38) : 0, k = mix(1, 1.7, i / 7), D = Math.min(u, 3.5)
+    const u = t - from, a = t - land, hit = a > 0 ? Math.exp(-a * 7) * Math.sin(a * 38) : 0, k = mix(1, 1.7, i / 7), D = Math.min(u, 4.5) * 3.5 / 4.5
     look([mix(190, 40, D / 3.5), L(-20, -45) + hit * 5 * k, L(1760, 1700) - 60 * D, 0, mix(8.5, 2.5, D / 3.5), .8 + hit * .6 * k], t)
     n.set(clamp((a - .1) / .5), i ? clamp((u + .3) / .5) : clamp((u - .25) / .9))
     place(giant, [-60, L(-250, -560), -1500], 5, .13 * clamp(u / .08), 1); clock(when, where, i ? u : 1); show(day, 1)
@@ -289,8 +293,9 @@ shots.forEach(([from, land, kind, request, words, when, where, got], i) => {
 })
 
 // It becomes a storm.
+OFF = T.storm - 11
 const small = ['Shorter, please.', 'Start in Figma.', 'Use pnpm.', 'Totals on top.', 'Our green, not blue.', 'British English.', 'No emojis.', 'Three bullets.', 'Add tests first.', 'Cite the source.', 'Like last time.', 'As I said before.', 'Not that font.', 'Keep my format.', 'Again.', 'Figma first.']
-const storm = Array.from({length: 53}, (_, i) => ({t: 11.2 + 1.5 * (i / 52) ** .72, text: small[i % small.length], a: i * 2.4, r: L(330, 270) + rnd(i) * L(420, 260)}))
+const storm = Array.from({length: 54}, (_, i) => ({t: 11.2 + 1.5 * (i / 53) ** .72, text: small[i % small.length], a: i * 2.4, r: L(330, 270) + rnd(i) * L(420, 260)}))
 cue(11, 'riser'); storm.forEach((s, i) => i % 2 || cue(s.t, 'pass', i))
 cue(13, 'stop')
 function bubble(g, text, x, y, s, fill, ink, o = 1) {
@@ -308,24 +313,23 @@ scene(11, 13, t => {
     const p = project([Math.cos(s.a) * s.r, Math.sin(s.a) * s.r * L(.75, 1.5), P - z])
     bubble(fx, s.text, p.x, p.y, p.s, '#ffd27a', '#2b1a00', clamp((9000 - z) / 5000) * clamp((z - 270) / 180) * clamp(Math.hypot(Math.max(0, Math.min(p.x, W - p.x) - L(250, 200)) / 260, Math.max(0, p.y - L(170, 470)) / 200)))
   }
-  const passed = 7 + storm.filter(s => s.t <= t).length
+  const passed = 6 + storm.filter(s => s.t <= t).length
   day.innerHTML = '<tt>9:00</tt>Every day<small>every project</small>'; show(day, 1)
   number.textContent = passed; put(counter, 0, 0, 1, 1 + .5 * u * u)
 }, day, counter)
 
-say('You’ve said|all this before.', 13.45, 15.3, L(415, 830), L(128, 122))
-cue(13.45, 'alone')
-
-// ---- 2. It is everyone. 200 cards on a floor, 94 of them lit.
+// ---- 2. How often. 200 turns on a floor, half of them corrected.
+OFF = T.stat - 15.4
+const LIT = T.half - OFF, STAT_END = T.lesson - OFF
 const cols = L(20, 10), rows = 200 / cols, order = [...Array(200).keys()].sort((a, b) => rnd(a) - rnd(b)), rank = []
 order.forEach((c, i) => rank[c] = i)
-cue(15.4, 'open'); for (let i = 0; i < 94; i += 4) cue(17.05 + 1.5 * (i / 94) ** .9, 'light', i); cue(18.6, 'swell')
-const fly = path([[15.2, 0, L(-190, -260), L(620, 700), 26, 0, 0], [15.4, 0, L(-200, -280), L(650, 720), 26, 0, 0], [17.8, 0, L(-1750, -2900), L(2500, 2500), L(26, 39), 0, 0], [20.4, 0, L(-1900, -3150), L(2650, 2650), L(26, 39.5), L(5, 3), 0]])
-scene(15.4, 20.1, t => {
+cue(15.4, 'open'); for (let i = 0; i < 100; i += 4) cue(LIT + 1.5 * (i / 100) ** .9, 'light', i); cue(LIT + 1.6, 'swell')
+const fly = path([[15.2, 0, L(-190, -260), L(620, 700), 26, 0, 0], [15.4, 0, L(-200, -280), L(650, 720), 26, 0, 0], [17.8, 0, L(-1750, -2900), L(2500, 2500), L(26, 39), 0, 0], [STAT_END + .3, 0, L(-1900, -3150), L(2650, 2650), L(26, 39.5), L(5, 3), 0]])
+scene(15.4, STAT_END, t => {
   look(fly(t), t, 1)
-  const w = L(230, 230), d = L(300, 290), ease = clamp((t - 15.4) / .35) * (1 - clamp((t - 19.8) / .3))
+  const w = L(230, 230), d = L(300, 290), ease = clamp((t - 15.4) / .35) * (1 - clamp((t - STAT_END + .3) / .3))
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    const i = r * cols + c, on = clamp((t - 17.05 - 1.5 * (rank[i] / 94) ** .9) / .25) * (rank[i] < 94), lift = -60 * spring(on) * (on > 0)
+    const i = r * cols + c, on = clamp((t - LIT - 1.5 * (rank[i] / 100) ** .9) / .25) * (rank[i] < 100), lift = -60 * spring(on) * (on > 0)
     const x = (c - (cols - 1) / 2) * w, z = (r - rows + 1.4) * d + L(400, 900), q = (dx, dz) => project([x + dx * w, lift, z + dz * d])
     const p = [q(-.43, -.42), q(.43, -.42), q(.43, .42), q(-.43, .42)]
     if (p.some(v => v.near < 60)) continue
@@ -339,39 +343,57 @@ scene(15.4, 20.1, t => {
   const s = fx.createLinearGradient(0, 0, 0, H * L(.64, .55)); s.addColorStop(0, '#050b09f2'); s.addColorStop(L(.8, .7), '#050b09d8'); s.addColorStop(1, '#050b0900')
   fx.globalAlpha = both((t - 15.9) / .9); fx.fillStyle = s; fx.fillRect(0, 0, W, H); fx.globalAlpha = 1
 })
-say('It isn’t just you.', 15.85, 17.05, L(215, 430), L(128, 118))
+say('Thousands of real|coding sessions.', 16, LIT - .15, L(150, 400), L(118, 112))
 const share = el('<div class="line big"></div>')
-scene(17.05, 20.1, t => { share.textContent = Math.round(47 * both((t - 16.9) / 1.7)) + '%'; put(share, 0, L(92, 300), clamp((t - 17.05) / .25) * (1 - clamp((t - 19.8) / .3))) }, share)
-say('of reused skills get changed|by the people who use them', 17.4, 20.1, L(372, 600), L(62, 62), {gap: .035})
-say('1,167 of 2,462 public skills · arXiv 2607.00911, 2026', 17.9, 20.1, L(525, 755), 28, {gap: .01, cls: 'note'})
+scene(LIT, STAT_END, t => { share.textContent = Math.round(50 * both((t - LIT + .1) / 1.6)) + '%'; put(share, 0, L(92, 300), clamp((t - LIT) / .25) * (1 - clamp((t - STAT_END + .3) / .3))) }, share)
+say(L('of turns, people push back|on their coding agent', 'of turns, people push|back on their coding agent'), LIT + .3, STAT_END, L(372, 600), L(62, 66), {gap: .035})
+say('229,000 prompts · SWE-chat, Stanford University, 2026', LIT + .9, STAT_END, L(525, 755), L(30, 32), {gap: .01, cls: 'note'})
 
-// ---- 3. "But Claude Code has memory." Three honest answers.
-const notes = (project, lines) => panel(`<img src="${A}claude.svg">Claude’s memory<span>${project}</span>`, lines.map((l, i) => `<div class="abs memo ${i ? '' : 'key'}" style="top:${44 + i * 132}px">${l}</div>`).join('') || '<div class="abs none">Nothing here yet</div>')
-const roomA = el('<div class="room"></div>', world), roomB = el('<div class="room"></div>', world), memA = notes('shop', ['Start in Figma first', 'Prices live in plans.ts', 'Staging is on port 4000', 'Ship on Thursdays']), memB = notes('blog', [])
-const RB = [L(2500, 1700), 0, -500], walk = path([[20, L(-160, -60), L(110, 150), L(2050, 1900), 0, -5, 0], [22.5, 0, L(110, 150), L(1900, 1780), 0, -2, 0], [23.4, RB[0], L(110, 150), RB[2] + L(1950, 1800), 0, 4, 0], [25, RB[0] + 60, L(110, 150), RB[2] + L(1850, 1730), 0, 1, 0]])
-cue(20.1, 'cut', .5); cue(20.5, 'memo'); cue(22.55, 'whoosh'); cue(23.5, 'empty')
-scene(20.1, 24.7, t => {
-  look(walk(t), t); const o = clamp((t - 20.1) / .2) * (1 - clamp((t - 24.5) / .2))
-  for (const [room, mem, at] of [[roomA, memA, [0, 0, 0]], [roomB, memB, RB]]) { const b = Math.min(10, Math.abs(cam[0] - at[0]) / 170); place(room, [at[0], at[1], at[2] - 60], 4, o * .9, 1, b); place(mem, at, 4, o, L(1, .94), b) }
-  memA.querySelectorAll('.memo').forEach((m, i) => { const p = spring(t - 20.4 - i * .12); m.style.opacity = clamp(p * 1.4); m.style.transform = `translateX(${(1 - p) * -70}px)` })
-}, roomA, roomB, memA, memB)
-say(L('“But Claude Code has memory.”', '“But Claude Code|has memory.”'), 20.25, 21.6, CY, L(88, 72))
-say(L('It does. For this project.', 'It does.|For this project.'), 21.7, 23.05, CY, CS)
-say('Not for the next one.', 23.3, 24.6, CY, CS)
+// ---- 3. Where do they go? The corrections drift off and turn to dust.
+OFF = 0
+const leaving = Array.from({length: 15}, (_, i) => {      // placed on screen, around the words
+  const a = i * 2.4 + .4, z = -200 - rnd(i + 80) * 1100, s = P / (P - z), x = Math.cos(a) * L(800, 330), y = Math.sin(a) * L(400, 640), up = Math.sign(y) * Math.max(Math.abs(y), L(Math.abs(x) > 700 ? 0 : 265, 280))
+  return {text: small[(i * 5) % small.length], x: x / s, y: up / s, z, end: T.lesson + 1.5 + (T.write - T.lesson - 2) * i / 14}
+})
+cue(T.lesson, 'alone'); leaving.forEach((b, i) => i % 2 || cue(b.end, 'fade', i))
+scene(T.lesson, T.write, t => {
+  const u = t - T.lesson; look([0, 0, P - u * 40, 0, 0, u * .5], t, .7); const close = 1 - clamp((t - T.write + .25) / .25)
+  leaving.forEach((b, i) => {
+    const p = project([b.x * (1 + u * .02), b.y * (1 + u * .03), b.z - u * 30]), k = clamp((t - b.end) / .5)
+    bubble(fx, b.text, p.x, p.y, p.s, '#ffd27a', '#2b1a00', clamp(u / .4) * .8 * (1 - k) * close)
+    if (t > b.end) for (let j = 0; j < 130; j++) {
+      const age = t - b.end, life = .8 + rnd(i * 200 + j) * 1.1, q = age / life; if (q > 1) continue
+      const a = rnd(i * 90 + j * 3) * 6.28, w = b.text.length * 30 * p.s; fx.globalAlpha = (1 - q) ** 1.6 * close; fx.fillStyle = j % 4 ? '#ffc65c' : '#fff1cf'
+      const s = (1.5 + rnd(j) * 3.5) * p.s * 1.6; fx.fillRect(p.x + (rnd(j + i * 31) - .5) * w + Math.cos(a) * 90 * q, p.y + (rnd(j + 700) - .5) * 100 * p.s - 150 * out(q) * rnd(j + 50) + Math.sin(a) * 30 * q, s, s)
+    }
+  }); fx.globalAlpha = 1
+})
+say('Every correction|is a lesson.', T.lesson + .15, T.where - .1, L(415, 830), L(132, 122), {gap: .08})
+say('So where do they|all go?', T.where, T.write - .1, L(415, 830), L(132, 122), {gap: .08})
+
+// ---- 4. What you have today: a list you keep, and notes for one project.
 const LIST = ['- Start in Figma before writing code', '- Totals at the top of every sheet', '- British English in letters', '- Three bullets per slide', '- pnpm, not npm', '- Use the company proxy for pip', '- Our green, not blue', '- Tests before merge', '- Dates as 2026-12-29', '- No emojis in docs', '- Cite the source', '- (old) Two-column pricing', '- (still true?) Ship on Fridays', '- Ask before new packages', '- BrandButton for checkout', '- Short pull requests', '- Speaker notes on slides', '- Keep summaries to two lines']
-const hand = panel('~/.claude/CLAUDE.md<span></span>', '<div class="abs code" style="inset:0;line-height:1.86"></div>')
-for (let x = 24.9; x < 26.7; x += .055) cue(x, 'key', .5 + .4 * (x - 24.9) / 1.8)
-cue(24.7, 'cut', .5)
-scene(24.7, 27, t => {
-  const u = t - 24.7; look([mix(150, -20, u / 2.3), L(100, 130), L(1720, 1760) - u * 50, 0, mix(8, 2, u / 2.3), 0], t)
-  place(hand, [0, L(-20, -60), 0], 6, clamp(u / .12) * (1 - clamp((t - 26.85) / .15)))
-  const all = LIST.join('\n').slice(0, Math.floor(LIST.join('\n').length * clamp(u / 2.05) ** 1.15)).split('\n'), fit = L(11, 13)
+const hand = panel('~/.claude/CLAUDE.md<span></span>', '<div class="abs code" style="inset:0;line-height:1.86"></div>'), WRITE = T.notes - T.write
+for (let x = .2; x < WRITE - .3; x += .06) cue(T.write + x, 'key', .5)
+cue(T.write, 'cut', .5)
+scene(T.write, T.notes, t => {
+  const u = t - T.write; look([mix(150, -20, u / WRITE), L(100, 130), L(1720, 1760) - u * 50, 0, mix(8, 2, u / WRITE), 0], t)
+  place(hand, [0, L(-20, -60), 0], 6, clamp(u / .12))
+  const all = LIST.join('\n').slice(0, Math.floor(LIST.join('\n').length * clamp(u / WRITE) ** 1.15)).split('\n'), fit = L(11, 13)
   hand.querySelector('.code').textContent = all.slice(-fit).join('\n') + '▌'; hand.querySelector('header span').textContent = `line ${all.length}`; hand.querySelector('.code').style.fontSize = L('31px', '30px')
 }, hand)
-say('You can write it all down.|And keep it up to date yourself.', 24.85, 26.9, CY - L(40, 20), L(74, 62), {gap: .045})
+say(L('You can write them down yourself.', 'You can write them|down yourself.'), T.write + .1, T.notes, CY, L(88, 80))
+const notes = (project, lines) => panel(`<img src="${A}claude.svg">Claude’s memory<span>${project}</span>`, lines.map((l, i) => `<div class="abs memo ${i ? '' : 'key'}" style="top:${44 + i * 132}px">${l}</div>`).join('') || '<div class="abs none">Nothing here yet</div>')
+const rooms = [['shop', ['Start in Figma first', 'Prices live in plans.ts', 'Staging is on port 4000', 'Ship on Thursdays']], ['blog', []], ['app', []], ['docs', []], ['client site', []], ['api', []]].map(([p, l], i) => ({n: notes(p, l), at: [[0, 0], [1, 0], [-1, 0], [0, -1], [1, -1], [-1, -1]][i].map((v, k) => v * [L(1700, 1240), L(1250, 1250)][k])}))
+const ONE = T.wall - T.notes
+cue(T.notes, 'cut', .5); cue(T.notes + .1, 'memo'); cue(T.notes + ONE * .42, 'whoosh'); cue(T.notes + ONE * .72, 'empty')
+scene(T.notes, T.wall, t => {
+  const u = (t - T.notes) / ONE, q = both((u - .3) / .55); look([0, mix(L(110, 150), L(-380, -330), q), mix(L(1850, 1750), L(3900, 4300), q), 0, mix(-4, 2, q), 0], t)
+  rooms.forEach((r, i) => place(r.n, [...r.at, 0], 0, clamp(u * ONE / .15) * (i ? .75 * clamp((u - .3) / .2) : 1)))
+}, ...rooms.map(r => r.n)); rooms.forEach(r => r.n.classList.add('flat'))
+say(L('Claude keeps notes. For one project.', 'Claude keeps notes.|For one project.'), T.notes + .1, T.wall, CY, CS, {gap: .09})
 
-// You fix the skill. It updates.
-OFF = 6.9
+// ---- 5. The skill itself. One version, the same for everybody.
 function skill(name = 'frontend-design') {
   const n = panel(`<img src="${A}claude.svg">${name}<span></span>`, `${[44, 100, 156, 350, 406, 462, 518].slice(0, L(7, 7)).map((y, i) => `<div class="abs bar" style="top:${y + L(0, 30)}px;width:${[74, 62, 80, 70, 84, 58, 66][i]}%"></div>`).join('')}<div class="abs mine" style="top:${L(214, 244)}px"><span></span></div>`)
   n.mine = n.querySelector('.mine'); n.words = n.mine.firstChild; n.version = n.querySelector('header span'); n.bars = [...n.querySelectorAll('.bar')]
@@ -379,23 +401,69 @@ function skill(name = 'frontend-design') {
   n.wave = (t, at) => { const x = (t - at) / .9; n.edge = x; n.bars.forEach(b => b.style.background = `linear-gradient(90deg,#9fd0b2 ${x * 140 - 20}%,#d3ddd4 ${x * 140}%)`); n.version.textContent = x > .5 ? 'new version' : 'installed' }
   return n
 }
+const GX = L(1420, 1080), GY = L(900, 1000), PW = L(1240, 940), PH = L(740, 840)
+/** Every other copy of the same skill, as far as the eye can see. The one in the middle is a real panel. */
+function wall(t, o, paper, ink) {
+  if (o <= 0) return
+  const d = cam[2], nx = Math.ceil(W * d / P / 2 / GX) + 1, ny = Math.ceil(H * d / P / 2 / GY) + 1
+  for (let j = -ny; j <= ny; j++) for (let i = -nx; i <= nx; i++) {
+    if (!i && !j) continue
+    const p = project([i * GX, j * GY, 0]), s = p.s; if (p.x < -PW * s || p.x > W + PW * s || p.y < -PH * s || p.y > H + PH * s) continue
+    fx.globalAlpha = o * (.72 + .28 * rnd(i * 31 + j * 7 + 500)); fx.fillStyle = paper; const x = p.x - PW * s / 2, y = p.y - PH * s / 2
+    if (s > .06) { fx.beginPath(); fx.roundRect(x, y, PW * s, PH * s, 30 * s); fx.fill() } else fx.fillRect(x, y, PW * s, PH * s)
+    fx.fillStyle = ink; if (s > .12) fx.fillRect(x, y + 88 * s, PW * s, Math.max(1, 2 * s))
+    ;[[36, .3], [160, .74], [216, .62], [272, .8], [466, .7], [522, .84], [578, .58]].forEach(([dy, w], k) => { if (s > .04 || k % 2) fx.fillRect(x + 54 * s, y + dy * s, w * PW * s * .92, 26 * s) })
+  }
+  fx.globalAlpha = 1
+}
+const zoom = (a, b, p) => Math.exp(mix(Math.log(a), Math.log(b), both(p))), scrim = o => { fx.globalAlpha = o; const g = fx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#070504'); g.addColorStop(L(.62, .5), '#070504e0'); g.addColorStop(L(.95, .8), '#07050400'); fx.fillStyle = g; fx.fillRect(0, 0, W, H); fx.globalAlpha = 1 }
+const one = skill(), FAR = L(46000, 60000), NEARBY = L(1880, 1780); one.classList.add('flat'); one.mine.style.visibility = 'hidden'
+const hits = Array.from({length: 11}, (_, k) => ({t: T.use + 1.5 + (T.edit - T.use - 2.1) * k / 10, side: k % 2 ? 1 : -1, y: (rnd(k + 20) - .5) * 420, text: small[(k * 3 + 1) % small.length]}))
+cue(T.wall, 'cut', .5); cue(T.wall + 1.5, 'reveal'); cue(T.everyone, 'swell'); cue(T.use - .1, 'whoosh'); hits.forEach((h, k) => cue(h.t, 'bounce', k))
+const LOW = L(120, 170)
+scene(T.wall, T.edit, t => {
+  const back = clamp((t - T.wall - 1.2) / 3.2), fwd = clamp((t - T.use + .3) / 1.6)
+  const drift = 1 + .012 * Math.max(0, Math.min(t, T.use - .3) - T.wall - 4.4), z = fwd > 0 ? zoom(FAR * drift, NEARBY, fwd) : zoom(NEARBY - 60, FAR, back) * drift, n = z / FAR
+  look([0, LOW * (1 - Math.min(1, z / 9000)), z, 0, 0, 5 * Math.sin(clamp(z / FAR) * 3.14)], t, 1 - .5 * n)
+  const near = clamp(1.2 - z / 9000); place(one, [0, 0, 0], 0, clamp((t - T.wall) / .15)); wall(t, clamp((t - T.wall - 1) / .5) * (1 - clamp((t - T.use - 1) / .4)), '#d9e0d8', '#aebbb1')
+  one.bars.forEach(b => b.style.background = '#d3ddd4'); const uses = t < T.use ? 0 : Math.round(1000 ** clamp((t - T.use - 1.2) / (T.edit - T.use - 2.2)))
+  one.version.textContent = uses ? `used ${uses.toLocaleString('en-US')} time${uses > 1 ? 's' : ''}` : 'installed'
+  scrim(.93 * clamp((t - T.wall - 2.6) / .8) * (1 - clamp((t - T.use + .2) / .5)))
+  for (const h of hits) {      // corrections reach it, and nothing changes
+    const k = (t - h.t) / .42 + 1; if (k < 0 || k > 2) continue
+    const edge = h.side * (PW / 2 + 40), x = k < 1 ? mix(h.side * L(1500, 1000), edge, k ** 2) : edge + h.side * 240 * out(k - 1), p = project([x, h.y + (k > 1 ? 260 * (k - 1) ** 2 : 0), 150])
+    bubble(fx, h.text, p.x, p.y, p.s * L(.8, .8), '#ffd27a', '#2b1a00', clamp(k * 4) * (k > 1 ? 1 - (k - 1) : 1))
+  }
+}, one)
+say('But this is a skill.', T.wall + .1, T.wall + 1.9, CY, CS)
+const installs = el('<div class="line big"></div>')
+scene(T.wall + 2.7, T.use + .1, t => { const u = t - T.wall - 2.7; installs.textContent = u < 1.5 ? Math.round(1300 * both((u + .35) / 1.9)).toLocaleString('en-US') + ',000' : '1.3 million'; installs.style.fontSize = L('250px', '180px'); put(installs, 0, L(150, 420), clamp(u / .3) * (1 - clamp((t - T.use + .2) / .25)), 1 + .05 * Math.exp(-Math.max(0, u - 1.5) * 7) * (u > 1.5)) }, installs)
+say('installs of one design skill', T.wall + 3, T.use, L(400, 625), L(66, 66), {gap: .04})
+say('One version. The same for everybody.'.replace('. ', L('. ', '.|')), T.everyone, T.use, L(530, 760), L(66, 76), {gap: .07, cls: 'warm'})
+say('frontend-design · skills.sh, December 29, 2026', T.wall + 3.6, T.use, L(655, 985), L(30, 32), {gap: .01, cls: 'note'})
+say('Use it once.|Use it a thousand times.', T.use + 1, T.never - .05, CY - L(40, 0), L(78, 80), {gap: .09})
+say('It never learns|a thing about you.', T.never, T.edit, CY - L(40, 0), L(78, 92), {gap: .07})
+
+// Change it yourself. It updates.
+OFF = T.edit - 20.1
+const MEND_END = T.harvard - OFF, WIPE = T.wiped - OFF
 const mended = skill(), ME = 'Start in Figma.'
 cue(20.1, 'cut', .5); for (let i = 0; i < ME.length; i++) cue(20.55 + i * .05, 'key', .8)
-cue(22, 'wave'); cue(22.15, 'dust'); for (let i = 0; i < 24; i++) cue(23.55 + .75 * (i / 24) ** .8, 'tick', .4 + i / 50); cue(24.35, 'thud')
+cue(WIPE, 'wave'); cue(WIPE + .15, 'dust')
 const M = L([0, -60, 0], [0, -120, 0])
-scene(20.1, 23.6, t => {
+scene(20.1, MEND_END, t => {
   look([mix(-170, 60, both((t - 20.1) / 3.4)), L(10, 40), mix(L(1500, 1560), L(1760, 1700), both((t - 20.1) / 3.4)), 0, mix(-9, 4, both((t - 20.1) / 3.4)), 0], t)
-  const gone = clamp((t - 23.3) / .3)
-  mended.wave(t, 22); place(mended, M, 6, clamp((t - 20.1) / .15) * (1 - gone))
+  const gone = clamp((t - MEND_END + .3) / .3)
+  mended.wave(t, WIPE); place(mended, M, 6, clamp((t - 20.1) / .15) * (1 - gone))
   const p = spring(t - 20.4); show(mended.mine, clamp((t - 20.4) / .1)); mended.mine.style.transform = `scale(${mix(.9, 1, p)})`
   mended.words.textContent = ME.slice(0, Math.max(0, Math.floor((t - 20.55) / .05)))
   const x = mended.edge * 1.4 - .2; mended.mine.style.clipPath = `inset(-20px ${-20}px -20px ${clamp(x) * 100}%)`
   // Your line turns to dust where the update passes.
-  if (t > 21.9) {
+  if (t > WIPE - .1) {
     const box = mended.mine.getBoundingClientRect(), base = stage.getBoundingClientRect()
     if (x > 0 && x < 1.15) glow(fx, box.left - base.left + box.width * x, box.top - base.top + box.height / 2, 420, '#ffffff', .5 * Math.sin(clamp(x / 1.15) * 3.14))
     for (let i = 0; i < 1500; i++) {
-      const u = rnd(i), age = t - (22 + .9 * (u + .2) / 1.4); if (age < 0) continue
+      const u = rnd(i), age = t - (WIPE + .9 * (u + .2) / 1.4); if (age < 0) continue
       const life = .7 + rnd(i + 5000) * .8, k = age / life; if (k > 1) continue
       const e = out(k * .8), a = rnd(i + 9000) * 6.28
       const px = box.left - base.left + u * box.width + e * (150 + 260 * rnd(i + 3000)) + Math.sin(a + age * 3) * 26 * k, py = box.top - base.top + rnd(i + 7000) * box.height - e * (40 + 230 * rnd(i + 4000)) + Math.cos(a + age * 2) * 22 * k
@@ -404,20 +472,45 @@ scene(20.1, 23.6, t => {
     fx.globalAlpha = 1
   }
 }, mended)
-say('You can edit the skill.', 20.3, 21.9, CY, CS)
-say('Then it updates.', 22, 23.45, CY, CS)
-OFF = 7
-const redo = el('<div class="line big"></div>')
-scene(23.5, 25.4, t => { look([0, 0, P, 0, 0, 0], t, .5); redo.textContent = Math.round(289 * clamp((t - 23.55) / .75) ** 1.2); put(redo, 0, L(270, 630), clamp((t - 23.5) / .15), 1 + .06 * Math.exp(-Math.max(0, t - 24.35) * 8) * (t > 24.35)) }, redo)
-say('real skill updates.|Your edit was gone after every one.', 23.8, 25.4, L(570, 930), L(70, 60), {hold: true, gap: .04})
-say('27 popular skills, replayed from their public history', 24.2, 25.4, L(745, 1080), 28, {hold: true, gap: .01, cls: 'note'})
+say('Change it yourself.', 20.3, WIPE - .1, CY, CS)
+say(L('The next update wipes it out.', 'The next update|wipes it out.'), WIPE, MEND_END - 1.55, CY - L(0, 30), CS)
+say(L('289 real updates. Gone 289 times.', '289 real updates.|Gone 289 times.'), MEND_END - 1.5, MEND_END, CY - L(0, 30), CS, {gap: .04})
 
-// ---- 4. Dark. One question.
-scene(25.4, 27.9, t => look([0, 0, P, 0, 0, 0], t, .5))
-say('What if you only|had to _say _it _once?', 26, 27.9, L(415, 830), L(132, 120), {gap: .1})
-cue(26.5, 'bell')
+// ---- 6. And the fixes? The same hundred people, twice.
+OFF = 0
+const crowd = [[T.again, 57, 'with AI agents', L([-430, 5], [0, -275])], [T.hand, 19, 'working by hand', L([430, 5], [0, 425])]], CELL = L([62, 62], [58, 52])
+const pct = crowd.map(() => el('<div class="abs" style="font-weight:650;letter-spacing:-.07em;line-height:1;white-space:nowrap"></div>'))
+crowd.forEach(([at, n], g) => { for (let i = 0; i < n; i += 3) cue(at + .1 + 1.3 * (i / 57) ** .85, 'light', i + g) }); cue(T.harvard, 'cut', .5); cue(T.harvard + 1.9, 'memo'); cue(T.again + 1.45, 'thud'); cue(T.hand + .7, 'swell')
+const turn = [...Array(100).keys()].sort((a, b) => rnd(a + 300) - rnd(b + 300)), seat = []; turn.forEach((c, i) => seat[c] = i)
+scene(T.harvard, T.learn, t => {
+  const u = t - T.harvard; look([0, 0, P, 0, 0, 0], t, 0); const o = clamp(u / .4) * (1 - clamp((t - T.learn + .3) / .3))
+  crowd.forEach(([at, n, , [side, dy]], g) => {
+    const dx = g ? side : mix(0, side, both((t - T.hand + 2.1) / 1)), solved = g ? 0 : 1 - clamp((t - T.again + .5) / .4)
+    const seen = o * (g ? clamp((t - T.hand + 1.5) / .5) * .999 + .001 : 1) * (g || t < T.hand ? 1 : .8)
+    for (let i = 0; i < 100; i++) {
+      const c = i % L(10, 20), r = Math.floor(i / L(10, 20)), x = W / 2 + dx + (c - L(4.5, 9.5)) * L(CELL[0], 46), y = H / 2 + dy + (r - L(4.5, 2)) * L(56, 74), on = seat[i] < n ? clamp((t - at - .1 - 1.3 * (seat[i] / 57) ** .85) / .2) : 0, k = (1 + .35 * Math.sin(on * 3.14)) * clamp((u - i * .004) / .3)
+      if (on) glow(fx, x, y, 60, g ? '#ffe2ae' : '#ff9a1f', .55 * on * seen)
+      const ok = solved * clamp((t - T.harvard - 1.9 - i * .008) / .15); if (ok) glow(fx, x, y, 44, '#bfe8a8', .4 * ok * seen)
+      fx.globalAlpha = seen * mix(.38, 1, Math.max(on, ok)); fx.fillStyle = on > .5 ? g ? '#ffe9c4' : '#ffb938' : ok > .5 ? '#dff5d0' : '#93a79b'
+      fx.beginPath(); fx.arc(x, y - 11 * k, 9 * k, 0, 7); fx.fill(); fx.beginPath(); fx.roundRect(x - 14 * k, y + 1 * k, 28 * k, 20 * k, [14 * k, 14 * k, 4, 4]); fx.fill()
+    }
+    fx.globalAlpha = seen; fx.font = `560 ${L(40, 46)}px Geist`; fx.letterSpacing = '-1.2px'; fx.textAlign = L('center', 'left'); fx.fillStyle = '#e9ddc8'; fx.fillText(crowd[g][2], W / 2 + dx + L(0, 20), H / 2 + dy + L(355, -225)); fx.globalAlpha = 1
+    const q = both((t - at) / 1.45); pct[g].textContent = Math.round(n * q) + '%'; pct[g].style.fontSize = L('150px', '190px'); pct[g].style.color = g ? '#ffe9c4' : '#ffb938'
+    put(pct[g], W / 2 + dx - L(0, 440), H / 2 + dy - L(430, 385), seen * clamp((t - at) / .2)); if (!tall) pct[g].style.transform += ' translateX(-50%)'
+  })
+}, ...pct)
+say('They had already fixed it.', T.harvard + 1.9, T.again - .1, L(80, 230), L(72, 72), {gap: .05})
+say('Then they hit the same problem again.'.replace('hit ', L('hit ', 'hit|')), T.again, T.learn, L(938, 1615), L(56, 64), {gap: .04})
+say(L('Users who had fixed a refused cluster job, and met the same refusal in a later session · Harvard University, arXiv 2612.22614', 'Users who had fixed a refused cluster job, and met the|same refusal in a later session · Harvard, arXiv 2612.22614'), T.again + .3, T.learn, L(1010, 1762), L(24, 28), {gap: .005, cls: 'note'})
 
-// ---- 5. After. One camera move, no cuts. A light carries what you said.
+// ---- 7. Dark. One idea.
+scene(T.learn, T.name, t => look([0, 0, P, 0, 0, 0], t, .5))
+say('People learn.', T.learn, T.could - .5, L(385, 780), L(150, 132)); say('Skills don’t.', T.dont, T.could - .5, L(555, 940), L(150, 132), {cls: 'amber'})
+cue(T.learn, 'alone'); cue(T.dont, 'alone')
+say('What if they _could?', T.could, T.name, L(460, 870), L(160, 112), {gap: .13}); cue(T.could + .35, 'bell')
+
+// ---- 8. After. One camera move, no cuts. A light carries what you said.
+OFF = T.after - 28
 const S = [[0, 0, 0], [2500, -420, -900], [5000, 260, -200], [7500, -340, -1000], [10000, 260, -250], [12500, -200, -900]], yaw = [0, -11, 10, -10, 9, -8]
 const from = (i, d, dx = 0) => [S[i][0] + Math.sin(yaw[i] * .5 * Math.PI / 180) * d + dx, S[i][1] + L(62, 110), S[i][2] + d, 0, yaw[i] * .5, 0]
 const far = L(1900, 1700), near = L(1790, 1620)
@@ -426,7 +519,7 @@ const journey = path([[27.6, ...from(0, 1900)], [30, ...from(0, near)], [30.9, .
   [40.3, ...mid(3, 4, 1850)], [41, ...from(4, far)], [42.7, ...from(4, near)], [43.3, ...mid(4, 5, 1850)], [44, ...from(5, far)], [46.4, ...from(5, near)], [48.6, 6300, L(0, -200), L(11500, 17500), 0, 0, L(-3, 0)], [51, 6300, L(0, -200), L(12600, 19000), 0, 0, L(2, 0)]])
 const prompt = el(`<div class="prompt"><img src="${A}claude.svg"><span></span><i></i></div>`, world), SAID = 'From now on, start in Figma.'
 for (let i = 0; i < SAID.length; i++) cue(28.2 + i * .042, 'key', .55)
-cue(31.2, 'nine'); cue(27.9, 'dawn'); cue(29.5, 'say', 100); cue(30, 'lift')
+cue(31.2, 'nine'); cue(27, 'dawn'); cue(29.5, 'say', 100); cue(30, 'lift')
 const visits = [   // station, light arrives, work, what you ask, the rule
   [1, 31.75, 'figma', 'Build a pricing page.', 'Start in Figma'],
   [2, 35.5, 'sheet', 'Make the Q4 budget.', 'Totals at the top'],
@@ -447,9 +540,11 @@ stars.forEach((s, i) => { s.t = i < 5 ? 46.2 : 46.5 + 2.4 * ((i - 5) / 59) ** .8
 stars.forEach((s, i) => i > 4 && i % 3 === 0 && cue(s.t, 'star', i))
 const chevron = Array.from({length: 64}, (_, i) => { const row = i % 3, u = Math.floor(i / 3) / 21, x = 4 + 32 * u; return [x, 13.7 - 9.2 * (1 - Math.abs(u * 2 - 1)) + row * 11] })
 const LOGO = L(150, 190), LY = L(150, 500), home = i => [W / 2 + (chevron[i][0] / 40 - .5) * LOGO, LY + chevron[i][1] / 40 * LOGO]
-cue(46.4, 'rise'); cue(49.4, 'gather'); cue(50, 'finale')
+cue(46.4, 'rise')
 
-scene(27.9, DURATION - OFF, t => {
+const AWAY = T.yours - OFF
+scene(27, 27.9, t => look(journey(27.6), t))
+scene(27.9, AWAY + .3, t => {
   look(journey(t), t, t > 46 ? .4 : 1)
   const away = 1 - clamp((t - 47.8) / 1.2), focus = i => Math.min(9, Math.abs(cam[0] - S[i][0]) / 330) * clamp((46.4 - t) / .4)
   // You say it.
@@ -483,8 +578,8 @@ scene(27.9, DURATION - OFF, t => {
   }
   // The sky, then the mark.
   if (t > 46.1) {
-    const pull = i => both((t - 49.1 - rnd(i) * .2) / .65), pos = stars.map((s, i) => { const p = project(s.p), q = pull(i), [hx, hy] = home(i), a = Math.sin(q * 3.14) * 160 * (i % 2 ? 1 : -1); return {q, x: mix(p.x, hx, q) + a * .6, y: mix(p.y, hy, q) + a, on: out((t - s.t) / .5)} })
-    const fade = 1 - clamp((t - 49.1) / .4), end = 1 - clamp((t - 50.1) / .35)
+    const pull = i => 0, pos = stars.map((s, i) => { const p = project(s.p), q = pull(i), [hx, hy] = home(i), a = Math.sin(q * 3.14) * 160 * (i % 2 ? 1 : -1); return {q, x: mix(p.x, hx, q) + a * .6, y: mix(p.y, hy, q) + a, on: out((t - s.t) / .5)} })
+    const fade = 1 - clamp((t - AWAY + .3) / .4), end = fade
     fx.globalCompositeOperation = 'lighter'; fx.lineWidth = 2; fx.strokeStyle = '#9fe85a'
     stars.forEach((s, i) => s.near.forEach(j => { const o = Math.min(pos[i].on, pos[j].on) * fade * .5; if (o > .01) { fx.globalAlpha = o; fx.beginPath(); fx.moveTo(pos[i].x, pos[i].y); fx.lineTo(mix(pos[i].x, pos[j].x, pos[i].on), mix(pos[i].y, pos[j].y, pos[i].on)); fx.stroke() } }))
     fx.globalCompositeOperation = 'source-over'; fx.save(); fx.translate(W / 2, CY + L(45, 95)); fx.scale(L(4.2, 2.3), 1); glow(fx, 0, 0, L(210, 330), '#06150f', .92 * clamp((t - 46.9) / .4) * fade); fx.restore(); fx.globalCompositeOperation = 'lighter'
@@ -497,17 +592,34 @@ scene(27.9, DURATION - OFF, t => {
   if (t < 34.3) { clock(t < 30.8 ? 'Friday' : 'Monday', 'new project'); show(day, (t < 30.8 ? clamp((t - 27.9) / .4) * (1 - clamp((t - 30.5) / .3)) : clamp((t - 31.2) / .4)) * (1 - clamp((t - 34) / .3))) } else show(day, 0)
   place(giant, [S[1][0] - 60, S[1][1] + L(-250, -560), S[1][2] - 1500], yaw[1], .16 * clamp((t - 30.9) / .5) * clamp((35 - t) / .6))
 }, prompt, term, fixed, kept, rule, day, counter, giant, ...visits.flatMap(v => [v.n, v.ask, v.tag]))
-say('You say it _once.', 29.5, 30.55, CY, CS)
-say(L('SkillRefit keeps it. _Automatically.', 'SkillRefit keeps it.|_Automatically.'), 30.6, 32.5, CY, CS, {gap: .04})
-say(L('New project. _Already _there.', 'New project.|_Already _there.'), 32.65, 34.6, CY, CS)
+say('This is _SkillRefit.', 27.1, 29.4, L(215, 520), L(120, 108), {gap: .1})
+say(L('You say it once. _It’s _kept.', 'You say it once.|_It’s _kept.'), 29.5, 31.45, CY, CS, {gap: .09})
+say('_Automatically.', 31.5, 32.5, CY, CS)
+say(L('New project. _Already _there.', 'New project.|_Already _there.'), 32.6, 34.6, CY, CS)
 say(L('New budget. _Already _there.', 'New budget.|_Already _there.'), 35.9, 37.1, CY, CS)
 say(L('New letter. _Already _there.', 'New letter.|_Already _there.'), 38.6, 39.8, CY, CS)
-say('It even keeps the fix|_you _never _mentioned.', 41.15, 43.1, CY - L(35, 20), L(76, 84), {gap: .05})
-say(L('The skill updates. _Your _rule _stays.', 'The skill updates.|_Your _rule _stays.'), 43.95, 45.7, CY - L(0, 20), CS, {gap: .05})
-say(L('289 updates. _Nothing _to _redo.', '289 updates.|_Nothing _to _redo.'), 45.75, 46.95, CY - L(0, 20), CS, {gap: .05})
-say(L('The more you work, _the _less _you _repeat.', 'The more you work,|_the _less _you _repeat.'), 47.1, 49.1, CY, CS)
+say(L('The fix that worked?|_Kept, _without _a _word _from _you.', 'The fix that worked?|_Kept, _without _a|_word _from _you.'), 40.9, 43.85, CY - L(35, 20), L(76, 84), {gap: .27})
+say(L('The skill updates. _Your _rule _stays.', 'The skill updates.|_Your _rule _stays.'), 43.95, 46.6, CY - L(0, 20), CS, {gap: .09})
+say(L('The more you work, _the _better _it _fits.', 'The more you work,|_the _better _it _fits.'), 46.9, AWAY, CY, CS)
 
-// ---- 6. The promise.
+// ---- 9. The same wall. One of them is yours now.
+OFF = 0
+const mineNow = skill(); mineNow.classList.add('flat'); mineNow.mine.style.cssText += ';background:#b2fa50;color:#0d2a1c'; mineNow.words.textContent = 'Start in Figma.'
+const badges = ['Company proxy', 'Our green', 'Three bullets', 'British English'].map((x, i) => ({n: el(`<div class="tag"><b>✓</b>${x}</div>`, world), at: L([[-110, -372], [300, -372], [-250, 372], [190, 372]], [[-250, -470], [240, -470], [-250, 470], [240, 470]])[i]}))
+cue(T.yours, 'reveal'); cue(T.yours + 2.2, 'rise'); badges.forEach((b, i) => cue(T.yours + 3.95 + i * .13, 'arrive', i)); cue(T.end - .62, 'gather'); cue(T.end, 'finale')
+scene(T.yours, T.end + .25, t => {
+  const u = t - T.yours, z = zoom(FAR, L(2250, 2150), u / 3), go = clamp((t - T.end + .5) / .5); look([0, 0, z, 0, 0, -5 * Math.sin(clamp(z / FAR) * 3.14)], t, .6)
+  wall(t, clamp(u / .4) * (1 - go), '#29493d', '#173227'); const c = project([0, 0, 0])
+  fx.globalCompositeOperation = 'lighter'; glow(fx, c.x, c.y, Math.max(130, 1500 * c.s), '#b2fa50', (.42 + .1 * Math.sin(t * 4)) * clamp(u / .5) * (1 - .55 * clamp((u - 2.2) / .8)) * (1 - go)); if (c.s < .12) glow(fx, c.x, c.y, 34, '#ffffff', clamp(u / .4))
+  glow(fx, W / 2, mix(H / 2, LY + LOGO / 2, go), 1700 * go, '#b2fa50', .45 * go * (1 - clamp((t - T.end) / .25))); glow(fx, W / 2, mix(H / 2, LY + LOGO / 2, go), 620 * go, '#e6ffc0', .75 * go * go * (1 - clamp((t - T.end) / .25))); fx.globalCompositeOperation = 'source-over'
+  mineNow.version.textContent = 'yours'; mineNow.bars.forEach(b => b.style.background = '#bfe3c4'); place(mineNow, [0, mix(0, -300, both(go)), 0], 0, clamp(u / .3) * (1 - clamp((go - .5) / .5)), mix(1, .08, both(go)))
+  badges.forEach((b, i) => { const p = spring(u - 3.95 - i * .13); place(b.n, [b.at[0], b.at[1], 140], 0, clamp((u - 3.95 - i * .13) / .1) * (1 - clamp(go * 3)), mix(.4, 1, p)) })
+  fx.save(); fx.translate(W / 2, CY + L(45, 95)); fx.scale(L(4.6, 2.6), 1); glow(fx, 0, 0, L(200, 330), '#06150f', .95 * clamp(u / .5) * (1 - go)); fx.restore()
+}, mineNow, ...badges.map(b => b.n))
+say(L('Until the skill everybody has _becomes _yours.', 'Until the skill everybody has|_becomes _yours.'), T.yours + .25, T.end - .4, CY, L(84, 72), {gap: .12})
+
+// ---- 10. The promise.
+OFF = T.end - 50
 const mark = el(`<img src="${A}logo.svg" style="width:${LOGO}px">`)
 scene(50, DURATION - OFF, t => { put(mark, W / 2 - LOGO / 2, LY, clamp((t - 50) / .3)); fx.globalCompositeOperation = 'lighter'; glow(fx, W / 2, LY + LOGO / 2, 700, '#b2fa50', .5 * Math.exp(-(t - 50) * 2.2)); fx.globalCompositeOperation = 'source-over' }, mark)
 say('Correct Claude once.|_Your _skills _remember.', 50.25, DURATION + 1 - OFF, L(345, 750), L(136, 100), {hold: true, gap: .08})
@@ -516,13 +628,7 @@ scene(51.2, DURATION - OFF, t => put(cmd, (W - L(1560, 920)) / 2, L(715, 1080) +
 say('SkillRefit for Claude Code. Free and open source.', 51.5, DURATION + 1 - OFF, L(850, 1290), L(44, 40), {hold: true, gap: .02})
 say(L('Alpha. Chats and files are examples. SkillRefit gives Claude your rules, and Claude decides how to use them.', 'Alpha. Chats and files are examples. SkillRefit gives|Claude your rules, and Claude decides how to use them.'), 51.7, DURATION + 1 - OFF, L(985, 1740), 28, {hold: true, gap: .008, cls: 'note'})
 
-/** The narrator needs time to explain, so the middle of the film runs slower: [written at, shown at], joined smoothly. */
-const PACE = [[0, 0], [15, 15], [16, 16], [20.1, 23.1], [24.7, 29.7], [27, 34], [30.4, 38.4], [32.4, 42.4], [33, 43], [34, 44], [62, 72]], LENGTH = 71
-const speed = PACE.map((p, i) => { const d = k => (PACE[k + 1][0] - PACE[k][0]) / (PACE[k + 1][1] - PACE[k][1]); return !i ? d(0) : i === PACE.length - 1 ? d(i - 1) : 2 / (1 / d(i - 1) + 1 / d(i)) })
-const story = t => { let i = 0; while (i < PACE.length - 2 && t >= PACE[i + 1][1]) i++; const [[a, x], [b, y]] = [PACE[i], PACE[i + 1]], h = y - x, u = (t - x) / h, v = 1 - u; return a * (1 + 2 * u) * v * v + h * speed[i] * u * v * v + b * u * u * (3 - 2 * u) - h * speed[i + 1] * u * u * v }
-for (const c of cues) { let lo = 0, hi = LENGTH + 1; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; story(m) < c.t ? lo = m : hi = m } c.t = +hi.toFixed(4) }
-function draw(now) {
-  const t = story(now)
+function draw(t) {
   fx.setTransform(1, 0, 0, 1, 0, 0); fx.clearRect(0, 0, W, H); fx.globalAlpha = 1
   number.style.color = '#ffb938'; lamp = [0, 0, 0, 0]
   const on = scenes.filter(s => t >= s.from && t < s.to), live = new Set(on.flatMap(s => s.nodes))
@@ -532,5 +638,5 @@ function draw(now) {
 }
 stage.append($('#front')); for (const n of stage.querySelectorAll(':scope>.line,:scope>.day,:scope>.count,:scope>.cmd,:scope>img')) stage.append(n)
 draw(0)
-if (location.search.includes('play')) { const t0 = performance.now(), start = +(new URLSearchParams(location.search).get('from') || 0); (function go() { draw((start + (performance.now() - t0) / 1000) % LENGTH); requestAnimationFrame(go) })() }
+if (location.search.includes('play')) { const t0 = performance.now(), start = +(new URLSearchParams(location.search).get('from') || 0); (function go() { draw((start + (performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(go) })() }
 </script>

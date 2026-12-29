@@ -9,7 +9,7 @@ import numpy as np
 
 RATE = 48000
 film = json.load(open(sys.argv[1]))
-N = int(film["duration"] * RATE)
+N = int(film["duration"] * RATE); T = film["at"]          # T: when each part of the picture starts
 music, hits, wet = (np.zeros((N, 2)) for _ in range(3))
 rng = np.random.default_rng(7)
 hz = lambda note: 440 * 2 ** ((note - 69) / 12)
@@ -87,24 +87,43 @@ def ostinato(t0, t1, notes, gain, step=.25, group="cspic"):
     for i, t in enumerate(np.arange(t0, t1 - .01, step)): add(t, play(group, notes[i % len(notes)], .5, end=.2), gain * np.interp(t, (t0, t1), (.5, 1)) * (1.25 if i % 4 == 0 else .85), 0, .35, music)
 
 # ---- Before
-add(0, strings([38], 6.4, rise=1.2), .30, to=music); add(6, strings([38, 45], 5.2, rise=1, end=.2), .36, to=music); add(7.5, strings([50, 51], 5.4, rise=2.6, end=.1), .30, to=music)   # a second that rubs
-for i, t in enumerate(np.arange(0, 11, .5)): add(t, tick, .10 + .004 * i, .35 * (-1) ** i, .3)
-ostinato(3.5, 6, [38, 38, 50, 38], .28); ostinato(6, 11, [38, 38, 50, 38, 38, 51, 38, 50], .48); ostinato(8.5, 11, [62, 62, 63, 62], .3, group="vspic"); ostinato(11, 12.95, [38, 50, 51, 50], .7, .125); ostinato(11, 12.95, [62, 63, 69, 63], .55, .125, "vspic")
-# How big it is. From here the narrator leads and the music stays underneath.
-add(15.4, strings([38, 45, 50], 4.9, rise=.5, end=1), .46, to=music); add(17, strings([53, 57, 62], 3.4, rise=1.2, end=.9), .40, to=music); add(20, strings([34, 46, 53, 58], 3.3, rise=.7, end=.5), .42, to=music); ostinato(18, 23, [50, 57, 53, 57], .2, .5)
-for t in np.arange(16.5, 23, 1): add(t, DRUM, .34)
-# "But Claude Code has memory." Hope, a floor missing, then busywork.
-add(23.1, strings([34, 53, 58, 62], 4.9, rise=.4, end=.6), .42, to=music)
-for t, n in ((25, 74), (25.25, 77), (25.75, 82), (27.25, 81)): add(t, piano(n, 2.4), .2, .3, .8, music)
-add(28, strings([43, 50, 58], 1.8, rise=.15, end=.5), .36, to=music); ostinato(29.75, 34, [43, 55, 58, 55], .3); ostinato(32, 34, [67, 70, 74, 70], .24, group="vspic")
-for t, n in ((34, 43), (36, 45)): add(t, strings([n, n + 7, n + 12], 2.05, rise=.15, end=.3), .4, to=music)
-add(38, strings([38, 45, 50, 51, 57], 4.4, rise=.5, end=.1), .44, to=music)
+S, BREAK = T["storm"], T["storm"] + 2
+add(0, strings([38], 5.6, rise=1.2), .30, to=music); add(4.5, strings([38, 45], S - 3.8, rise=1, end=.2), .36, to=music); add(S - 2, strings([50, 51], 3.9, rise=1.8, end=.1), .30, to=music)   # a second that rubs
+for i, t in enumerate(np.arange(0, S, .5)): add(t, tick, .10 + .004 * i, .35 * (-1) ** i, .3)
+ostinato(4.5, 7.5, [38, 38, 50, 38], .28); ostinato(7.5, S, [38, 38, 50, 38, 38, 51, 38, 50], .48); ostinato(8.5, S, [62, 62, 63, 62], .3, group="vspic"); ostinato(S, S + 1.95, [38, 50, 51, 50], .7, .125); ostinato(S, S + 1.95, [62, 63, 69, 63], .55, .125, "vspic")
+# How often it happens
+a, b, c = T["stat"], T["half"], T["lesson"]
+add(a, strings([38, 45, 50], b - a + 1, rise=.5, end=1), .46, to=music); add(b, strings([34, 46, 53, 58, 62], c - b + .4, rise=.8, end=.9), .46, to=music); ostinato(b, c - .5, [50, 57, 53, 57], .22, .5)
+for t in np.arange(a + 1, c - .5, 1): add(t, DRUM, .34)
+# Where the lessons go: the tune that will come back, small and in a minor key
+a, b = T["lesson"], T["write"]
+add(a, strings([38, 53, 57], T["where"] - a + .6, rise=.9, end=1), .3, room=.6, to=music); add(T["where"], strings([34, 53, 58], b - T["where"] + .5, rise=.8, end=.8), .3, room=.6, to=music)
+for u, n in ((0, 74), (.75, 76), (1, 77), (2, 79), (2.75, 77), (3, 74), (4, 69)): add(a + .5 + u, piano(n, 3.2, .35), .26, .15, .9, music)
+# A list to keep, notes for one project: busywork, hope, a missing floor
+a, b = T["write"], T["notes"]; ostinato(a, b, [43, 55, 58, 55], .32); add(a, strings([43, 50, 58], b - a + .2, rise=.3, end=.4), .3, to=music)
+a, b = T["notes"], T["wall"]; add(a, strings([34, 53, 58, 62], (b - a) * .7, rise=.4, end=.8), .42, to=music); add(a + (b - a) * .7, strings([33, 45], (b - a) * .3 + .3, rise=.3, end=.4), .4, to=music)
+for u, n in ((.25, 74), (.5, 77), (1, 82)): add(a + u, piano(n, 2.4), .18, .3, .8, music)
+# One skill, a million copies: the same note, in every octave there is
+a, b = T["wall"], T["use"]; add(a, strings([50], 3, rise=.6, end=1), .3, to=music)
+for k, n in enumerate((38, 45, 57, 62, 69, 74)): add(a + 1.5 + k * .4, strings([n], b - a - 1.6 - k * .4, .4, 1.4, .6), .24, room=.5, to=music)
+for t in np.arange(a + 2, b - .4, 1): add(t, DRUM, .3); add(t + .5, tick, .16, .3, .4)
+a, b = b, T["never"]
+for i, t in enumerate(np.arange(a, b, .25)): add(t, tick, .16, .4 * (-1) ** i, .3)
+ostinato(a, b, [38, 50, 38, 50], .34); add(b, strings([38, 45, 53], T["edit"] - b + .3, rise=.5, end=.9), .42, room=.5, to=music); add(b, piano(38, 3), .4, 0, .8)
+# Your own edit, and the update
+a, b, c = T["edit"], T["wiped"], T["harvard"]; add(a, strings([43, 50, 58, 62], b - a + .1, rise=.3, end=.3), .42, to=music); add(b, strings([45, 49, 52, 57], c - b - 1.2, rise=.2, end=.6), .44, to=music); add(c - 1.5, strings([38, 45], 2, rise=.2, end=.6), .4, to=music)
+# A hundred people
+a, b, c, d = T["harvard"], T["again"], T["hand"], T["learn"]; add(a, strings([34, 46, 53], b - a + .3, rise=.8, end=.6), .36, to=music); add(b, strings([43, 50, 55, 58], c - b + .3, rise=.5, end=.6), .44, to=music); add(c, strings([45, 52, 57, 61], d - c + .1, rise=.5, end=.3), .4, to=music)
+ostinato(a, b, [50, 53, 58, 53], .2, .5); ostinato(b, d - .3, [43, 50, 55, 50, 58, 50, 55, 50], .3)
+for t in np.arange(b, d - .4, 1): add(t, DRUM, .3)
 
 # ---- After: D major, one more voice at every stop
+D = T["end"] - 67          # this part was written against its own clock; D moves it to where the picture ends
 BARS = [(45, [38, 50, 57, 66]), (47, [35, 50, 59, 66]), (49, [38, 57, 62, 66]), (51, [43, 55, 62, 67]), (53, [35, 54, 59, 66]), (55, [45, 57, 61, 64]),
         (57, [40, 55, 59, 67]), (59, [43, 59, 62, 67]), (61, [38, 57, 62, 69]), (63, [43, 59, 62, 71]), (65, [45, 57, 64, 69, 73])]
+BARS = [(t + D, c) for t, c in BARS]
 kicks = []
-for a, b, g in ((49, 55, .3), (55, 61, .46), (61, 66.4, .7)):
+for a, b, g in ((49 + D, 55 + D, .3), (55 + D, 61 + D, .46), (61 + D, 66.4 + D, .7)):
     for t in np.arange(a, b, .25): c = next(x for s, x in reversed(BARS) if s <= t); k = int(round((t - a) * 4)) % 4; add(t, play('vspic', [c[1], c[2], c[3], c[2]][k] + 12, .5, end=.2), g * (1.2 if k == 0 else .8), .3, .4, music); add(t, play('cspic', c[1] if k % 2 == 0 else c[2], .5, end=.2), g * .8, -.3, .35, music)
 for i, (t, c) in enumerate(BARS):
     level = min(1, .45 + .06 * i)
@@ -113,19 +132,20 @@ for i, (t, c) in enumerate(BARS):
     if i > 6: add(t - .1, strings([n + 12 for n in c[1:]], 2.8, .3, .7, .8), .42 * level, room=.5, to=music)
     for b in range(8):
         n = [c[1], c[2], c[3], c[2], c[1] + 12, c[3], c[2], c[3]][b]; at = t + b * .25
-        if at > 46.9: add(at, piano(n + 12, 1.3, .42), .10 + .008 * i, .45 * (-1) ** b, .5, music)
+        if at > 46.9 + D: add(at, piano(n + 12, 1.3, .42), .10 + .008 * i, .45 * (-1) ** b, .5, music)
     for b in range(4):
         at = t + b * .5
-        if 48.7 < at < 66.3: kicks.append(at); add(at, kick(), .34); add(at, DRUM, .34 if b % 2 else .5)
-        if 52.4 < at < 66: add(at + .25, hat, .11, .25)
-        if 54.9 < at < 66 and b % 2: add(at, clap, .15, 0, .5)
-        if 60.9 < at < 66: add(at + .125, hat, .05, -.4); add(at + .375, hat, .06, -.4)
+        if 48.7 + D < at < 66.3 + D: kicks.append(at); add(at, kick(), .34); add(at, DRUM, .34 if b % 2 else .5)
+        if 52.4 + D < at < 66 + D: add(at + .25, hat, .11, .25)
+        if 54.9 + D < at < 66 + D and b % 2: add(at, clap, .15, 0, .5)
+        if 60.9 + D < at < 66 + D: add(at + .125, hat, .05, -.4); add(at + .375, hat, .06, -.4)
 # The tune starts as the note you kept repeating.
 TUNE = [(49, 74), (49.75, 76), (50, 78), (51, 79), (51.75, 78), (52, 74), (53, 78), (53.75, 81), (54, 83), (55, 81), (55.75, 78), (56, 76), (57, 79), (57.75, 83), (58, 86),
         (59, 86), (59.75, 83), (60, 81), (61, 81), (61.5, 86), (62, 90), (63, 91), (63.75, 90), (64, 86), (65, 88), (65.5, 85), (66, 88)]
+TUNE = [(t + D, n) for t, n in TUNE]
 for t, n in TUNE: add(t, piano(n, 2.4, .5), .42, .1, .6, music); add(t, bell(n, 1.8), .06, -.2, .8, music)
-for (t, n), (u, _) in zip(TUNE, TUNE[1:] + [(67, 0)]):       # the violins take it up
-    if t >= 55: add(t - .06, play('violin', n, u - t + .25, .09, .22), .5 + .035 * (t - 55), .15, .6, music)
+for (t, n), (u, _) in zip(TUNE, TUNE[1:] + [(67 + D, 0)]):       # the violins take it up
+    if t >= 55 + D: add(t - .06, play('violin', n, u - t + .25, .09, .22), .5 + .035 * (t - 55 - D), .15, .6, music)
 
 RISE = [62, 66, 69, 71, 74, 76, 78, 81, 83, 86, 88, 90, 93]
 for c in film["cues"]:
@@ -135,7 +155,7 @@ for c in film["cues"]:
         else: add(t, piano(38, 2), .62 + .03 * v, 0, .3); add(t, piano(50, 1.4), .3 + .02 * v, 0, .3); add(t, thump(), .3 + .08 * v, 0, .3); add(t, click, .3)
     elif kind == "cut": add(t, tick, .5 * v); add(t - .16, sweep(.18, 800, 5000), .22 * v)
     elif kind == "nine":
-        for k in (0, .13): add(t + k, bell(74 if t < 13 else 78 if k else 74, .5), .16, .2, .3)         # the same alarm every morning
+        for k in (0, .13): add(t + k, bell(74 if t < BREAK else 78 if k else 74, .5), .16, .2, .3)         # the same alarm every morning
     elif kind == "got": add(t, play("vspic", 69, .3, end=.15), .3, -.4, .4); add(t + .09, play("vspic", 74, .3, end=.15), .34, -.4, .4)
     elif kind == "memo":
         for k in range(4): add(t + k * .12, click, .3, -.3 + .2 * k, .3)
@@ -162,6 +182,11 @@ for c in film["cues"]:
     elif kind == "build":
         for j in range(5): add(t + j * .1, piano(RISE[(int(v) + j * 2) % 13], .8, .4), .07, .5 * np.sin(j * 2), .5)
     elif kind == "fail": add(t, piano(43, .6, .8), .3)
+    elif kind == "fade":          # a lesson, gone
+        add(t, bell(81 - int(v) % 5 * 3, 1.6), .05, .7 * np.sin(v * 2), 1.)
+        for i in range(26): add(t + rng.uniform(0, .8), click * rng.uniform(.2, 1), .08, rng.uniform(-.9, .9), .8)
+    elif kind == "reveal": add(t, sweep(3.2, 140, 2600) * np.hanning(int(3.2 * RATE)), .45, 0, .6); add(t, boom(2.8, 34), .45)
+    elif kind == "bounce": add(t, kick(.22, 90, 3, 18), .4, .5 * (-1) ** int(v), .2); add(t, piano(45, .4, .6), .16, .5 * (-1) ** int(v), .3)
     elif kind == "star": add(t, bell(RISE[int(v) // 3 % 13] + 12, 1.6), .05, .8 * np.sin(v * 1.7), .9)
     elif kind == "rise": add(t, sweep(2.8, 300, 2400) * np.hanning(int(2.8 * RATE)), .22, 0, .6)
     elif kind == "gather": s = sweep(.62, 400, 6000); add(t, s * np.linspace(0, 1, len(s)) ** 2, .5, 0, .3)
@@ -173,26 +198,28 @@ for c in film["cues"]:
 duck = np.ones(N)
 for t in kicks: i = int(t * RATE); s = secs(.42)[:N - i]; duck[i:i + len(s)] = np.minimum(duck[i:i + len(s)], 1 - .5 * np.exp(-s * 9))
 mix = music * duck[:, None] + hits
-swell = np.interp(np.arange(N) / RATE, [0, 11, 13, 44.8, 45, 51, 61, 66.9, 67, 71], [.8, 1, .9, .9, 1.1, 1.25, 1.45, 1.45, 1.35, 1.35]); mix *= swell[:, None]; wet *= swell[:, None]
+swell = np.interp(np.arange(N) / RATE, [0, S, BREAK, T["lesson"], T["write"], T["after"], 45 + D, 51 + D, 61 + D, 72 + D], [.8, 1, .9, .85, .95, .95, 1.1, 1.25, 1.45, 1.35]); mix *= swell[:, None]; wet *= swell[:, None]
 n = int(2.4 * RATE); size = 1 << int(np.ceil(np.log2(N + n)))
 for ch in range(2):
     room = rng.standard_normal(n) * fall(2.4, 3.1)[:n]; spec = np.fft.rfft(room, size); f = np.fft.rfftfreq(size, 1 / RATE); spec *= 1 / (1 + (f / 4200) ** 2)
     spec /= np.sqrt((room ** 2).sum()) * .6
     mix[:, ch] += np.fft.irfft(np.fft.rfft(wet[:, ch], size) * spec, size)[:N] * .42
 gate = np.ones(N)
-for a, b, fade in ((13.02, 13.44, .05), (42.38, 43.49, .3)):      # real silence
+for a, b, fade in ((BREAK + .02, T["stat"] - .02, .05), (T["name"] - .5, T["name"] - .02, .25)):      # real silence
     i, j = int(a * RATE), int(b * RATE); gate[i:j] = np.maximum(0, 1 - np.arange(j - i) / (fade * RATE))
 mix *= gate[:, None] * np.minimum(1, (N - np.arange(N)) / (1.4 * RATE))[:, None]
 mix *= .13 / np.sqrt((mix ** 2).mean())
 
 # ---- The place it happens in: a quiet room before, open air after
 air = np.stack([noise(film["duration"], 60, 900) for _ in (0, 1)], 1)[:N]; breeze = np.stack([noise(film["duration"], 300, 5200) for _ in (0, 1)], 1)[:N]; clock = np.arange(N) / RATE
-place = air * np.interp(clock, [0, 1, 42.3, 42.5, 70, 71], [0, .012, .012, 0, 0, 0])[:, None] + breeze * (np.interp(clock, [43.5, 46, 66, 71], [0, .02, .026, 0]) * (1 + .4 * np.sin(clock * .9)))[:, None]
+place = air * np.interp(clock, [0, 1, T["after"] - .6, T["after"] - .4], [0, .012, .012, 0])[:, None] + breeze * (np.interp(clock, [T["after"], T["after"] + 3, T["end"], film["duration"]], [0, .02, .026, 0]) * (1 + .4 * np.sin(clock * .9)))[:, None]
 
 # ---- The narrator. One continuous take (voice.wav); each phrase is set where the picture says the same thing: from, to, at
-SAID = [(0, .72, .25), (1.13, 3.4, 1.15), (4.33, 5.0, 3.7), (5.5, 6.6, 4.5), (7.1, 7.95, 6.5), (8.6, 10.15, 13.45), (10.67, 12.05, 15.9), (12.57, 13.6, 17.55), (13.75, 17.85, 18.6),
-        (18.44, 20.5, 23.3), (21.07, 21.85, 25.45), (22.26, 23.3, 26.2), (23.63, 24.8, 27.7), (25.2, 28.5, 29.95), (29.08, 30.5, 34.35), (30.84, 31.95, 36.35), (32.2, 33.8, 37.35), (34.17, 36.3, 38.98), (36.74, 38.45, 41.05),
-        (39.1, 41.4, 43.15), (41.83, 42.85, 46.5), (43.07, 44.45, 47.55), (44.83, 45.7, 48.85), (46.31, 47.2, 49.75), (47.69, 48.7, 50.7), (49.0, 49.75, 52.9), (50.04, 50.9, 55.6), (51.3, 53.45, 58.15), (53.93, 55.1, 61), (55.67, 56.9, 62.15), (57.23, 59.4, 64.15), (59.86, 61.3, 67.35), (61.67, 62.85, 68.75)]
+SAID = [(0.00, 2.37, 0.26), (2.45, 3.63, 2.96), (3.73, 6.52, 4.56), (6.92, 9.91, 12.26), (10.39, 11.94, 15.41), (11.99, 13.38, 17.22), (13.96, 15.64, 19.76), (16.20, 17.62, 22.06), (18.07, 19.71, 24.61),
+        (20.01, 22.51, 26.66), (22.91, 24.06, 30.11), (24.44, 26.41, 32.41), (26.70, 27.56, 35.01), (27.67, 28.89, 35.96), (29.43, 30.44, 38.86), (30.74, 32.46, 40.16), (32.65, 34.74, 42.56), (35.38, 36.36, 45.61),
+        (36.78, 38.38, 47.51), (38.87, 39.68, 51.21), (40.23, 44.25, 52.46), (44.47, 46.29, 56.66), (46.73, 47.95, 59.01), (48.47, 49.61, 60.51), (50.02, 50.85, 63.16), (51.46, 52.49, 64.56), (53.00, 53.87, 66.61),
+        (54.25, 55.66, 69.20), (56.20, 58.32, 71.51), (58.72, 59.56, 73.78), (60.04, 60.97, 74.75), (61.47, 62.34, 75.75), (62.89, 63.80, 77.91), (64.29, 65.10, 80.61), (65.72, 66.83, 82.91), (67.20, 67.69, 84.16),
+        (67.78, 68.96, 84.80), (69.42, 70.61, 86.01), (71.06, 72.37, 87.41), (72.84, 73.97, 88.91), (74.27, 75.55, 90.26), (75.95, 77.92, 92.26), (78.00, 78.94, 95.06), (79.35, 80.93, 98.26), (81.43, 82.64, 100.21)]
 with wave.open(str(Path(__file__).with_name("voice.wav"))) as w: take, tr = np.frombuffer(w.readframes(w.getnframes()), "<i2") / 32768, w.getframerate()
 spec = np.fft.rfft(take); f = np.fft.rfftfreq(len(take), 1 / tr); spec *= 1 / np.sqrt(1 + (72 / np.maximum(f, 1)) ** 6) * (1 + .22 * np.exp(-np.log2(np.maximum(f, 1) / 150) ** 2)) * (1 + .16 * np.exp(-np.log2(np.maximum(f, 1) / 3400) ** 2 * 1.5))   # no rumble, a little chest, a little presence
 size = len(take) * RATE // tr; take = np.fft.irfft(np.pad(spec, (0, size // 2 + 1 - len(spec))), size) * size / len(take)
@@ -206,7 +233,7 @@ for a, b, at in SAID:
 def band(x, low, high): X = np.fft.rfft(x, axis=0); f = np.fft.rfftfreq(len(x), 1 / RATE); return np.fft.irfft(X * (np.exp(-(f / high) ** 6) * (1 - np.exp(-(f / low) ** 6))).reshape(-1, *[1] * (x.ndim - 1)), len(x), axis=0)
 speech, under = band(voice, 300, 4000), band(mix, 300, 4000); ratio = lambda bed, i, j: 10 * np.log10((speech[i:j] ** 2).mean() / ((bed[i:j].mean(1)) ** 2).mean())
 spans = [(int(at * RATE), int((at + b - a - .1) * RATE)) for a, b, at in SAID]
-for i, j in spans: need = np.clip(13 - ratio(under, i, j), 3, 20); lead, tail = int(.18 * RATE), int(.25 * RATE); down[max(0, i - lead):j + tail] = np.maximum(down[max(0, i - lead):j + tail], need)
+for i, j in spans: need = np.clip(13 - ratio(under, i, j), 3, 25); lead, tail = int(.18 * RATE), int(.25 * RATE); down[max(0, i - lead):j + tail] = np.maximum(down[max(0, i - lead):j + tail], need)
 down = smooth(down, .3); carve = np.clip(down * .6, 0, 9); low = mix - under
 mix = low * 10 ** (-(down - carve) / 20)[:, None] + under * 10 ** (-down / 20)[:, None]
 clear = [ratio(band(mix, 300, 4000), i, j) for i, j in spans]
@@ -219,7 +246,7 @@ def lufs(x):
     f = np.fft.rfftfreq(len(x), 1 / RATE); k = np.abs(np.fft.rfft(x, axis=0)) ; w = (1 + .585 / (1 + (1700 / np.maximum(f, 1)) ** 4)) / np.sqrt(1 + (38 / np.maximum(f, 1)) ** 4)
     y = np.fft.irfft(np.fft.rfft(x, axis=0) * w[:, None], len(x), axis=0); h = int(.4 * RATE); e = np.array([(y[i:i + h] ** 2).mean(0).sum() for i in range(0, len(y) - h, h // 4)]); e = e[e > 10 ** -7]; return -.691 + 10 * np.log10(e[e > e.mean() / 10].mean())
 for _ in range(4): mix *= 10 ** ((-16 - lufs(mix)) / 20); mix = np.where(np.abs(mix) > .6, np.sign(mix) * (.6 + .27 * np.tanh((np.abs(mix) - .6) / .27)), mix)
-print(f"loudness {lufs(mix):.1f} LUFS, peak {20 * np.log10(np.abs(mix).max()):.1f} dB | voice above music, every phrase: lowest {min(clear):.0f} dB, middle {np.median(clear):.0f} dB | gaps between phrases: shortest {min(b[0] - a[1] for a, b in zip(spans, spans[1:])) / RATE:.2f} s")
+print(f"loudness {lufs(mix):.1f} LUFS, peak {20 * np.log10(np.abs(mix).max()):.1f} dB | voice above music, every phrase: lowest {min(clear):.0f} dB at {SAID[int(np.argmin(clear))][2]:.0f} s, middle {np.median(clear):.0f} dB | gaps between phrases: shortest {min(b[0] - a[1] for a, b in zip(spans, spans[1:])) / RATE:.2f} s")
 if len(sys.argv) > 4:
     with wave.open(sys.argv[4], "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE); w.writeframes((np.clip(voice * 2, -1, 1) * 32767).astype("<i2").tobytes())
 db = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9)
