@@ -1,26 +1,34 @@
 # SkillRefit · Self-improving AI skills for Claude Code
 
-**Claude finds a fix. SkillRefit rechecks it.**
+**Claude remembers your project. SkillRefit personalizes your skills.**
 
-SkillRefit automatically learns from successful retries. Next time, it checks your project before suggesting the fix. No extra prompt needed.
+Say it once. Your rule stays with the skill, in every project and after every update.
 
-`npm test` fails → `pnpm test` passes → `package.json` confirms pnpm.
+> **Project: shop.** You say “From now on, use rounded buttons.”
+>
+> **The design skill updates.** It now says “Use square buttons.”
+>
+> **Project: blog.** SkillRefit tells Claude: use rounded buttons, follow this over the skill.
 
-| Next request or change | SkillRefit |
-|---|---|
-| [“Run the tests”](https://haider1998.github.io/SkillRefit/#demo?tests=0) | Suggest pnpm |
-| [“Run npm test”](https://haider1998.github.io/SkillRefit/#demo?tests=1) | Skip this reminder once |
-| [Project switches to npm](tests/test_continuity.py) | Pause the pnpm rule on the next matching request |
+| | Claude Code memory | SkillRefit |
+|---|---|---|
+| **Job** | Knows the project | Knows how you want each skill to work |
+| **Keeps** | Notes about one repository | Your rule, linked to the skill |
+| **As** | Markdown files, per repository | One local database for all projects |
+| **Loads** | An index at session start | When that skill runs |
+| **After a skill update** | No recheck described in [the docs](https://code.claude.com/docs/en/memory) | Compares your rule with the new text |
 
-**[15 paired offline checks](docs/results.md#does-a-successful-retry-change-the-next-reminder)** · The pnpm reminder appeared for 3 of 6 test requests after a successful retry, up from 0 of 6 after failure alone. It stayed silent on all 9 controls. “Run all tests before merging” was one of three misses.
+```sh
+claude plugin install skillrefit --marketplace haider1998/SkillRefit
+```
 
-Your installed skills stay untouched. A lesson stays in its project unless you ask to use it in all projects.
+Then work as usual. Nothing to approve or maintain. Check the example yourself with `python3 bench/keep_demo.py`. It shows what Claude is told. [Results with a live model are not measured yet](docs/results.md).
 
 [**Try the interactive demo ↗**](https://haider1998.github.io/SkillRefit/#demo)  ·  [Skill examples](docs/skills.md)  ·  [Installation](#use-it-in-one-project)  ·  [Benchmarks](docs/results.md)  ·  [Feedback](https://github.com/haider1998/SkillRefit/issues/new?template=feedback.md)  ·  [Privacy](docs/usage.md#data-and-recovery)
 
 <!-- sync:release -->
 
-**0.5.0-alpha.3** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · Optional end-of-turn reflection
+**0.5.0-alpha.4** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · Optional end-of-turn reflection
 
 <!-- /sync:release -->
 
@@ -49,23 +57,25 @@ On Windows, use `py -3 bench/demo.py`. The demo runs in a disposable project and
 
 [![Claude Code hooks check evidence and store local lessons in SQLite. The plugin checks scope before adding or skipping a reminder.](site/architecture.svg)](docs/architecture.md)
 
-**What does SkillRefit add to auto memory?** A hook checks the current package manager before sending a reminder. It can pause the old rule automatically, without asking Claude to revisit a note. [See how the check works](https://haider1998.github.io/SkillRefit/memory-comparison.html).
+**What does SkillRefit add to auto memory?** Rules for a skill, used in every project and compared with the skill when it updates. [See what each one stores](https://haider1998.github.io/SkillRefit/memory-comparison.html).
 
 Local SQLite storage is unencrypted. Reminders enter Claude’s context. [Review data retention and controls](docs/usage.md#data-and-recovery).
 
 ## Skills that improve through everyday work
 
-SkillRefit saves **lessons**: preferences, rules, fixes, pitfalls, recipes and facts. Lessons can capture knowledge from any domain, including engineering, data, design and operations. Supported corrections and verified recoveries can be learned automatically. Optional reflection proposes broader lessons from ordinary work without a separate training session. Inferred lessons require approval before reuse. Public skills are never edited.
+SkillRefit saves **lessons**: preferences, rules, fixes, pitfalls, recipes and facts. Lessons can capture knowledge from any domain, including engineering, data, design and operations. Supported corrections and verified recoveries can be learned automatically. Optional reflection proposes broader lessons from ordinary work without a separate training session. Inferred lessons are used once a second session shows them again. Public skills are never edited.
 
 Think about the knowledge developers accumulate during normal work: component conventions, testing strategies, deployment prerequisites, integration constraints, migration safeguards and successful troubleshooting approaches. SkillRefit aims to turn that experience into reusable, scoped knowledge instead of leaving it behind in a chat.
 
 | When | What happens |
 |---|---|
-| You say “From now on…” or “Remember:” | Your sentence is saved at once for this project. Add “in all projects” to use it everywhere. |
+| You say “From now on…” or “Remember:” | Your sentence is saved at once for all projects. Say “in this project” to limit it. |
 | You change your mind | A newer instruction puts the one it clearly contradicts on hold. |
 | You say “in this chat only” or “for now” | Nothing is saved. |
 | You refine a result, or Claude recovers from a failure | Supported patterns are detected automatically. With reflection enabled, Claude can also propose a reusable lesson. |
-| Claude infers a lesson itself | It stays pending until you approve it. |
+| A failed command works after a change | The fix is saved. If it weakens a safeguard (`--force`, `-k`, `sudo`), you are asked first. |
+| Claude infers a lesson itself | It is used once a second session shows it again. |
+| You prefer to approve | Run `python3 skillrefit.py lesson autonomy ask`. |
 | A new session starts | Standing and tool lessons load, followed by an index of the rest. |
 | A lesson misleads twice | It is put on hold. |
 
@@ -77,11 +87,13 @@ Public skills keep improving, and a plugin update replaces the old files. Lesson
 
 | When a skill changes | What SkillRefit does |
 |---|---|
-| A new version arrives | Keeps applying your lessons and marks the ones linked to that skill for a recheck. |
-| Claude uses the skill | Asks Claude to compare those lessons with the new text. |
-| The skill now says the same thing | You can retire the lesson with `covered`. `approve` brings it back. |
-| You had edited the skill file by hand | Saves the lines an update dropped as pending lessons. |
+| A new version arrives | Keeps applying your lessons. |
+| The new text disagrees with you | Tells Claude which line differs and to follow your lesson. |
+| The skill now says the same thing | Stops repeating the lesson. It returns if the skill drops the line. |
+| You had edited the skill file by hand | Keeps the lines an update dropped as lessons. |
 | The skill is renamed or removed | Keeps the lessons and lists the skill as not installed. |
+
+None of this needs you. To look inside:
 
 ```sh
 python3 skillrefit.py lesson skills               # installed skills, lessons, what needs review

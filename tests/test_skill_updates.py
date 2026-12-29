@@ -26,6 +26,7 @@ class SkillUpdates(LessonsFixture, unittest.TestCase):
         return self.hook(self.a, session, "PreToolUse", tool_name="Skill", tool_input={"skill": "p:report"})
 
     def test_update_keeps_lesson_flags_it_and_review_resolves_it(self):
+        self.cli("autonomy", "ask")
         path = self.install("1.0.0", BODY)
         ident = self.cli("add", "Put totals before details.", "--skill", "report").split()[1]
         self.assertNotIn("changed", self.hook(self.a, "1", "SessionStart"))
@@ -43,6 +44,7 @@ class SkillUpdates(LessonsFixture, unittest.TestCase):
         self.assertNotIn("Put totals", self.use("4"))
 
     def test_hand_edit_dropped_by_an_update_is_rescued_as_pending(self):
+        self.cli("autonomy", "ask")
         path = self.install("1.0.0", BODY)
         self.hook(self.a, "1", "SessionStart")
         path.write_text(BODY + "- Always include the fiscal quarter in the title.\n")
@@ -51,6 +53,40 @@ class SkillUpdates(LessonsFixture, unittest.TestCase):
         self.assertIn("dropped 1 line", self.hook(self.a, "3", "SessionStart"))
         rows = self.lessons()
         self.assertEqual([("pending", "p:report")], [(r["status"], r["skill"]) for r in rows])
+
+    def test_automatic_mode_keeps_a_dropped_hand_edit_working(self):
+        path = self.install("1.0.0", BODY)
+        self.hook(self.a, "1", "SessionStart")
+        path.write_text(BODY + "- Always include the fiscal quarter in the title.\n")
+        self.hook(self.a, "2", "SessionStart")
+        self.install("2.0.0", BODY)
+        self.assertIn("kept them", self.hook(self.a, "3", "SessionStart"))
+        self.assertIn("fiscal quarter", self.use("4"))
+
+    def test_update_needs_no_action_from_the_user(self):
+        self.install("1.0.0", BODY)
+        self.say(self.a, "1", "From now on, use rounded buttons.")
+        self.use("1")
+        # The new version disagrees: the user's rule still arrives, with the clash named.
+        self.install("2.0.0", BODY + "- Use square buttons.\n")
+        out = self.use("2")
+        self.assertIn("rounded", out)
+        self.assertIn('the skill says "Use square buttons."', out)
+        self.assertNotIn("review", out)
+        # The skill adopts the rule: no reminder. It drops the rule again: the reminder is back.
+        self.install("3.0.0", BODY + "- Use rounded buttons.\n")
+        self.assertNotIn("rounded", self.use("3"))
+        self.install("4.0.0", BODY)
+        self.assertIn("rounded", self.use("4"))
+
+    def test_clash_is_named_even_if_the_session_already_listed_the_lesson(self):
+        self.install("1.0.0", BODY)
+        self.say(self.a, "1", "From now on, use rounded buttons.")
+        self.use("1")
+        self.install("2.0.0", BODY + "- Use square buttons.\n")
+        self.assertIn("rounded", self.hook(self.b, "2", "SessionStart"))
+        self.assertIn("the skill says", self.use("2"))
+        self.assertEqual("", self.use("2"))
 
     def test_hand_edit_can_be_adopted_and_removed_skill_keeps_lessons(self):
         folder = self.a / ".claude/skills/notes"

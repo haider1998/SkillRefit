@@ -30,19 +30,15 @@ def run():
             print(f"{name} {step:22} reminder={RULE in out} review={'was updated' in out}")
             return out
 
-        ident = fixture.cli("add", RULE, "--skill", "report").split()[1]
+        fixture.cli("add", RULE, "--skill", "report")
         for name in paths:
             if RULE not in observe(name, "original"):
                 raise RuntimeError("Missing initial lesson")
         paths["A"].write_text(BODY + RULE + "\n", encoding="utf-8")
         observe("A", "adds-rule")
-        fixture.cli("review-result", ident, "covered", cwd=fixture.a)
-        observe("A", "marked-covered")
         observe("B", "unchanged")
         paths["A"].write_text(BODY, encoding="utf-8")
         observe("A", "rollback")
-        fixture.cli("approve", ident, cwd=fixture.a)
-        observe("A", "manual-restore")
     finally:
         fixture.doCleanups()
 

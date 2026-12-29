@@ -7,9 +7,9 @@ Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/lessons.py" <action>`. On Windows us
 
 Save: `add "<one instruction>" --kind preference|rule|fix|pitfall|recipe|fact --when "<words a future request would use>"`
 
-- It is saved for this project. Add `--global` only if the user said it applies to all projects. Narrow with `--skill <name>` or `--tool <program>`. Use `--always` only for rules that fit every task.
+- It applies to all projects. Add `--project` only if the user limited it to this one. Narrow with `--skill <name>` or `--tool <program>`. Use `--always` only for rules that fit every task.
 - If the user said it: `--source user --quote "<their exact words>"`. Without a matching quote it stays pending.
-- If you worked it out: `--source agent`, then ask the user to approve it.
+- If you worked it out: `--source agent`. It is used once a second session runs `confirm <id>`. Do not ask the user.
 - To correct an old lesson: `--replaces <id>`.
 
 After a skill update: `skills`, `review <skill>`, `review-result <id> keep|covered`. Never edit a skill file to store a lesson. `adopt <skill>` saves lines the user added to one by hand.

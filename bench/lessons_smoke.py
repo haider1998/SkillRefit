@@ -54,11 +54,10 @@ def main():
         seen = run("orders", "Fetch the orders", [
             ("Bash", {"command": f"curl -sS --max-time 5 {URL}"}),
             ("Bash", {"command": f"curl -sS --max-time 5 -x {proxy} {URL}"})])
-        check("failure then proxy fix drafts a lesson", "drafted lesson" in seen)
+        check("failure then proxy fix is learned", "learned lesson" in seen)
         cli = [sys.executable, str(PLUGIN / "scripts/lessons.py")]
         rows = json.loads(subprocess.check_output([*cli, "list"], env=env))
-        check("lesson waits for approval", [r["status"] for r in rows] == ["pending"])
-        subprocess.run([*cli, "approve", rows[0]["id"], "--global"], env=env, check=True)
+        check("no approval needed", [(r["status"], r["scope"]) for r in rows] == [("active", "global")])
         check("another project gets the proxy before its first call",
               "need the proxy " + proxy in run("invoices", "Fetch the invoices"))
 

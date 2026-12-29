@@ -8,8 +8,8 @@
 |---|---|---|---|
 | Learn from corrections during normal work | [Claude Code auto memory](https://code.claude.com/docs/en/memory), [Codex memories](https://developers.openai.com/codex/memories), [claude-reflect](https://github.com/BayramAnnakov/claude-reflect) | Explicit instructions save at once. Ordinary corrections trigger one reflection. | Proof that a live model writes useful lessons |
 | Handle several skills in one job | Rarely addressed | A lesson links to one skill, or to none when several ran | Link one lesson to several skills |
-| Keep customizations when a public skill updates | Rarely addressed. Most tools edit the skill file, which an update replaces | Lessons live outside skills, and an update marks them for recheck | Recheck automatically by replaying an example |
-| Learn from failures | Partly in auto memory and [claude-mem](https://github.com/thedotmack/claude-mem) | A verified fix becomes a draft lesson | Wider coverage than package managers, paths and options |
+| Keep customizations when a public skill updates | Rarely addressed. Most tools edit the skill file, which an update replaces | Lessons live outside skills. An update is compared with them and clashes go to Claude | Recheck automatically by replaying an example |
+| Learn from failures | Partly in auto memory and [claude-mem](https://github.com/thedotmack/claude-mem) | A verified fix is saved, unless it weakens a safeguard | Wider coverage than package managers, paths and options |
 | Drop advice a newer model no longer needs | Not found in the tools reviewed | Manual scores in the pattern engine only | Automatic with and without comparison |
 | Low cost | Varies | No model calls except reflection, at most three turns a session | Measured tokens and time per correction avoided |
 
@@ -17,15 +17,15 @@ Remembering is becoming a built-in feature. **Knowing whether a customization st
 
 ## Position
 
-> Regression tests for your AI customizations.
+> Claude remembers your project. SkillRefit personalizes your skills.
 
-Memory tools store what you said. [SkillOpt-Sleep](https://microsoft.github.io/SkillOpt/docs/sleep/) improves a skill against held-out tasks. SkillRefit should protect a person's own rules while skills and models change underneath them.
+Do not compete on remembering. Memory tools store what you said. [SkillOpt-Sleep](https://microsoft.github.io/SkillOpt/docs/sleep/) improves a skill against held-out tasks. SkillRefit should protect a person's own rules while skills and models change underneath them.
 
 ## Order of work
 
 1. **Prove the basic promise.** `bench/live_learning.py` corrects Claude once, opens a fresh session and compares native memory with native memory plus SkillRefit.
 2. **Lesson with an example.** Store a small, scrubbed example and a check next to each lesson.
-3. **Update check.** When a skill changes, replay the examples and report keep, covered or conflict.
+3. **Update check.** The text comparison is done and needs nobody. Next, replay the examples to catch what words miss.
 4. **Model check.** When the model changes, run each example with and without its lesson. Suggest retiring lessons that make no difference.
 5. **Enforce what can be enforced.** Offer to turn “never push to main” into a blocking hook, since memory is only advice.
 6. **Other agents.** Run the same checks in Codex and Copilot once they work in Claude Code.

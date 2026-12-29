@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0-alpha.4
+
+### Changed
+
+- Lessons apply to all projects by default. Say “in this project” or use `approve ID --project` to limit one. Existing lessons keep their scope.
+- No approvals in normal use. A fix that was seen to work is used right away, and an inferred lesson once a second session shows it again. Fixes that weaken a safeguard, and lessons imported from a teammate, still wait for you. `lesson autonomy ask` brings approvals back.
+- Skill updates settle themselves. If the new text states your rule, SkillRefit stops repeating it. If it clearly disagrees, Claude is told which line and to follow your rule. If a later version drops the line, the rule returns.
+- Lines you typed into a skill file keep working after an update drops them.
+- README and website lead with what Claude Code memory does not do. `bench/keep_demo.py` runs the example.
+
 ## 0.5.0-alpha.3
 
 ### Added

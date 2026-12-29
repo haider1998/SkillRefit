@@ -37,6 +37,10 @@ Count **repeat failures per 100 eligible fresh sessions** after a verified fix. 
 
 Calculation: 1.633 seconds × 25 batches = 40.825 seconds. Divide by the assumed delay and round up. The replay measured recaps and file edits, not package commands. Neither retry duration nor retries prevented were measured. Remeasure overhead for the current plugin before forecasting savings.
 
+## 0.5.0-alpha.4 skill updates without the user
+
+Claude Code 2.1.352 on macOS, scripted model. A real plugin was installed and updated twice. After the first update disagreed with the user's rule, Claude received the rule and the line that differs. After the second update stated the rule, no reminder was sent. No command was run by the user in between. `python3 bench/skill_update_smoke.py` repeats this, and `python3 bench/keep_demo.py` replays the website example without Claude Code. This shows what Claude is told, not what a live model does with it.
+
 ## 0.5.0-alpha.3 in real Claude Code, scripted model
 
 On December 29, 2026 all six integration checks passed with Claude Code 2.1.352 on macOS: `claude_smoke`, `autoload_smoke`, `lessons_smoke`, `skill_update_smoke`, `retry_smoke` and `marketplace_offline`. The app, hooks, plugin install and update were real. The model's replies were scripted. One session against the real API loaded the plugin and saved an instruction, but the account had no credit, so **no live model result exists yet**. `python3 bench/live_learning.py --execute` runs that test.

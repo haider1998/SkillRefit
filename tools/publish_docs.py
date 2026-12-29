@@ -113,7 +113,7 @@ def html():
 <meta property="og:image" content="{URL}skillrefit-social.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=repair">
+<link rel="stylesheet" href="style.css?v=keep">
 <script src="guide.js" defer></script>
 <script type="application/ld+json">{data}</script>
 </head><body>
@@ -178,7 +178,7 @@ def build():
     sitemap += [f"  <url><loc>{escape(url)}</loc></url>" for url in sorted(locations)]
     llms = f"""# SkillRefit
 
-> Open-source Claude Code plugin {VERSION}. Automatically learns supported preferences and verified fixes from everyday work with existing skills. Local lessons can carry across trusted projects and survive skill updates. Broader inferred lessons require approval. Reminders enter normal model context. An optional end-of-turn reflection uses one extra model turn. No edits to installed skills.
+> Open-source Claude Code plugin {VERSION}. Claude Code memory keeps notes per repository. SkillRefit keeps a person's rules per skill, uses them in every project where it is installed and compares them with the skill when it updates. Inferred lessons wait for a second session. Reminders enter normal model context. An optional end-of-turn reflection uses one extra model turn. No edits to installed skills.
 
 ## Documentation
 
@@ -246,6 +246,8 @@ def validate():
     for path in SITE.glob("*.html"):
         page = Links()
         content = path.read_text(encoding="utf-8")
+        if not content.lower().startswith("<!doctype html>"):
+            raise ValueError(f"{path.name} must start with its doctype")
         page.feed(content)
         url = URL if path.name == "index.html" else URL + path.name
         if page.canonical != [url]:

@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://haider1998.github.io/SkillRefit/skillrefit-social.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=repair">
+<link rel="stylesheet" href="style.css?v=keep">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"TechArticle","headline":"Keep Claude Code skill preferences across updates","url":"https://haider1998.github.io/SkillRefit/skill-updates.html","description":"Review local lessons after an installed skill changes, without editing the installed skill.","author":{"@type":"Organization","name":"SkillRefit contributors","url":"https://github.com/haider1998/SkillRefit"},"about":{"@type":"SoftwareApplication","@id":"https://haider1998.github.io/SkillRefit/#plugin","name":"SkillRefit"}}
 </script>
@@ -21,25 +21,26 @@
 <main class="guide wrap">
 <small>Practical guide · Alpha</small>
 <h1>Keep Claude Code skill preferences across updates.</h1>
-<p>When a skill changes, a local convention may still matter. SkillRefit keeps learned lessons separate from installed skill files and flags related lessons for review when it detects a change.</p>
+<p>When a skill changes, a local convention may still matter. SkillRefit keeps your lessons separate from installed skill files and compares them with the new text by itself.</p>
 <h2>How do I customize a Claude Code skill without editing SKILL.md?</h2>
-<p>Suppose your team wants every recap to include owners. Keep that preference in a project lesson. When a skill update adds owners by default, mark the lesson covered. If a later release drops the heading, approve the lesson again. <a href="./#demo?notes=0">Try the recap example.</a></p>
+<p>Suppose your team wants every recap to include owners. Say it once. When a skill update states the same rule, SkillRefit stops repeating it. If a later release drops the line, your rule comes back. <a href="./#demo?notes=0">Try the recap example.</a></p>
 <h2>Which approach should you use?</h2>
 <p><strong>CLAUDE.md:</strong> a good fit for stable project rules you already know. <strong>A fork:</strong> appropriate when you deliberately maintain a different version of a skill. <strong>SkillRefit:</strong> useful when your local preferences evolve through work and you want to keep them without modifying upstream files.</p>
 <h2>Example: a frontend design skill updates</h2>
-<p>Suppose a project uses BrandButton instead of a generic Button. A supported correction or explicit ongoing preference can create a lesson. When an installed skill changes, SkillRefit retains the lesson and flags linked lessons for review. Claude can compare the new skill text with your preferences when the skill is used.</p>
-<p>If upstream now includes your convention, retire the redundant lesson. If the convention is still project-specific, keep it. A word-overlap hint in the review is not proof of semantic equivalence.</p>
-<h2>Inspect and review the change</h2>
+<p>Suppose a project uses BrandButton instead of a generic Button. A supported correction or explicit ongoing preference can create a lesson. When the skill changes, SkillRefit keeps the lesson. If a line in the new text clearly disagrees, Claude is told to follow your lesson.</p>
+<p>The comparison is pattern based. It recognizes a rule stated in the same words and clear opposites such as tabs or spaces. It can miss subtler changes, and then your lesson simply keeps applying.</p>
+<h2>Want to check it yourself?</h2>
+<p>You don’t have to. These commands show what changed.</p>
 <p>After <a href="./#start">setting up SkillRefit</a> in a trusted project, run the commands from that project. Adjust the path to your SkillRefit checkout and the skill name reported by the first command.</p>
 <pre class="terminal"><code>python3 ~/SkillRefit/skillrefit.py lesson skills
 python3 ~/SkillRefit/skillrefit.py lesson review frontend-design</code></pre>
-<p>Choose one of the following actions, replacing LESSON_ID with the actual ID from the review:</p>
+<p>You can also keep or retire a lesson by hand, replacing LESSON_ID with the actual ID from the review:</p>
 <pre class="terminal"><code>python3 ~/SkillRefit/skillrefit.py lesson review-result LESSON_ID keep
 # OR retire a redundant lesson:
 python3 ~/SkillRefit/skillrefit.py lesson review-result LESSON_ID covered</code></pre>
 <p>Use <code>lesson approve LESSON_ID</code> to reactivate a retired lesson. On Windows PowerShell use <code>py -3 "$HOME/SkillRefit/skillrefit.py"</code> in place of the Python command and path.</p>
 <h2>Can SkillRefit recover hand edits?</h2>
-<p>Only when it observed the relevant skill before the edit was lost. It can preserve previously observed removed lines as pending lessons; you must inspect and approve them. It is not a backup system and does not reconstruct arbitrary missing text. If a skill is removed or renamed, stored lessons remain but may need reassignment or review.</p>
+<p>Only when it observed the relevant skill before the edit was lost. It keeps the lines an update dropped as lessons, so they go on working. It is not a backup system and does not reconstruct arbitrary missing text. If a skill is removed or renamed, stored lessons remain but may need reassignment or review.</p>
 <h2>Check the behavior yourself</h2>
 <p>The repository includes a <a href="https://github.com/haider1998/SkillRefit/blob/main/bench/skill_update_smoke.py">skill-update smoke test</a> for Claude Code. It uses a disposable fixture plugin and requires the CLI. The <a href="./#demo">interactive replay</a> is a lighter, account-free way to inspect the kind of context that can be recalled. Neither establishes live-model answer quality or guarantees correct behavior on every update.</p>
 <p>SkillRefit reads installed skill text and stores lessons locally; relevant reminders enter Claude’s context. Review the <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#data-and-recovery">data controls and removal instructions</a> before using it on sensitive projects.</p>

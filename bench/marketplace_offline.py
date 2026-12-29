@@ -77,13 +77,15 @@ def main():
         updated = json.loads(run(claude, "plugin", "list", "--json"))
         assert next(r for r in updated if r["id"] == "reporter@fixture")["version"] == "1.1.0"
         out = activate("after")
-        assert "Put totals" in out and "was updated" in out
+        assert "Put totals" not in out  # The new version says it itself.
         assert "+Put totals before details." in run(sys.executable, str(LESSONS), "review", "reporter:report")
-        run(sys.executable, str(LESSONS), "review-result", ident, "covered")
-        assert "Put totals" not in activate("retired")
+        publish("1.2.0", "Write a detailed report.\n")
+        run(claude, "plugin", "marketplace", "update", "fixture")
+        run(claude, "plugin", "update", "reporter@fixture", "--scope", "local")
+        assert "Put totals" in activate("dropped-again")
         run(sys.executable, str(LESSONS), "forget", ident)
         assert "Put totals" not in activate("forgotten")
-        print("PASS: installed skill update, stale lesson review, retirement, removal")
+        print("PASS: installed skill update, automatic pause and return, removal")
 
 
 if __name__ == "__main__":

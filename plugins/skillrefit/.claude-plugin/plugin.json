@@ -1,7 +1,7 @@
 {
   "name": "skillrefit",
-  "version": "0.5.0-alpha.3",
-  "description": "Self-learning AI skills for Claude Code. Automatically learns supported preferences, corrections and verified fixes from daily work, recalls relevant lessons across sessions, and preserves them through skill updates.",
+  "version": "0.5.0-alpha.4",
+  "description": "Claude remembers your project. SkillRefit personalizes your skills: say a rule once and it stays with the skill, in every project and after every update.",
   "author": {"name": "haider1998"},
   "homepage": "https://haider1998.github.io/SkillRefit/",
   "repository": "https://github.com/haider1998/SkillRefit",

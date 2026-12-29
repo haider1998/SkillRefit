@@ -58,14 +58,18 @@ def main():
         subprocess.run([*cli, "add", "Put totals before details.", "--skill", "p:report"], **options)
         seen = session()
         check("skill call carries the lesson", "Put totals before details." in seen and "was updated" not in seen)
-        publish("1.1.0", "Write a detailed report.")
+        publish("1.1.0", "Write a detailed report.\n\nPut summaries before details.")
         subprocess.run([claude, "plugin", "marketplace", "update", "demo"], **options)
         subprocess.run([claude, "plugin", "update", "p@demo"], **options)
         seen = session()
         check("lesson survives the update", "Put totals before details." in seen)
-        check("Claude is asked to recheck it", "p:report was updated" in seen)
+        check("the clash with the new version is named", "the skill says" in seen)
+        publish("1.2.0", "Write a detailed report.\n\nPut totals before details.")
+        subprocess.run([claude, "plugin", "marketplace", "update", "demo"], **options)
+        subprocess.run([claude, "plugin", "update", "p@demo"], **options)
+        check("no reminder once the skill says it itself", "SkillRefit lessons saved" not in session())
         review = subprocess.run([*cli, "review", "p:report"], **options).stdout
-        check("review shows what changed", "+Write a detailed report." in review)
+        check("review shows what changed", "+Put totals before details." in review)
 
 
 if __name__ == "__main__":

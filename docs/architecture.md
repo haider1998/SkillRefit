@@ -173,7 +173,7 @@ installed skills ── read only ─┘ content hash, previous text, stale flag
 | Lessons never live in skill files | Updates replace skill files. A separate overlay needs no merge. |
 | Compare content, not version strings | Skills can change without a new version. |
 | The host model words lessons and judges staleness | Keyword code cannot do either across domains. |
-| Agent-inferred lessons are pending | Tool output can carry planted instructions. |
+| Agent-inferred lessons wait for a second session | Tool output can carry planted instructions. |
 | One item per lesson with its own ID | Updates stay local and reversible, with no rewriting of a whole playbook. |
 
 Limits: recall by keyword is weak on paraphrases, the session index is capped at about 3,000 characters, and approval relies on Claude asking and on the Bash permission prompt.

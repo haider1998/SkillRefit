@@ -1,4 +1,4 @@
-"""A lesson must stay in its project, replace what it contradicts, expire when asked and hold no secrets."""
+"""A lesson must reach the right projects, replace what it contradicts, expire when asked and hold no secrets."""
 from contextlib import closing
 import json
 from pathlib import Path
@@ -7,7 +7,7 @@ import subprocess
 import sys
 import unittest
 
-from test_lessons import SCRIPT, LessonsFixture
+from test_lessons import CURL, PROXIED, SCRIPT, LessonsFixture
 
 sys.path.insert(0, str(SCRIPT.parent))
 from conflicts import contradicts, similar, stance
@@ -78,27 +78,48 @@ class Safety(LessonsFixture, unittest.TestCase):
     def states(self):
         return [(r["status"], r["text"]) for r in self.lessons()]
 
-    def test_lesson_stays_in_its_project_until_promoted(self):
+    def test_lesson_applies_everywhere_until_limited(self):
         out = self.say(self.a, "1", "From now on, use tabs for indentation in Python files")
-        self.assertIn("for this project", out)
-        self.assertIn("--global", out)
-        self.assertEqual("", self.hook(self.b, "2", "SessionStart"))
+        self.assertIn("for all projects", out)
+        self.assertIn("tabs", self.hook(self.b, "2", "SessionStart"))
+        self.cli("approve", self.lessons()[0]["id"], "--project")
+        self.assertEqual("", self.hook(self.b, "3", "SessionStart"))
         self.assertIn("tabs", self.hook(self.a, "3", "SessionStart"))
-        self.cli("approve", self.lessons()[0]["id"], "--global")
-        self.assertIn("tabs", self.hook(self.b, "4", "SessionStart"))
 
-    def test_all_projects_has_to_be_said_in_the_instruction(self):
-        self.say(self.a, "1", "From now on, use metric units in all my projects")
-        self.say(self.a, "1", "List every project we own. From now on, use ISO dates")
+    def test_one_project_has_to_be_said_in_the_instruction(self):
+        self.say(self.a, "1", "From now on, use metric units in this project")
+        self.say(self.a, "1", "Explain this repo. From now on, use ISO dates")
         self.assertEqual({"global", str(self.a)}, {r["scope"] for r in self.lessons()})
-        self.assertIn("metric", self.hook(self.b, "2", "SessionStart"))
+        out = self.hook(self.b, "2", "SessionStart")
+        self.assertIn("ISO", out)
+        self.assertNotIn("metric", out)
 
-    def test_agent_saves_to_the_project_unless_told_otherwise(self):
-        self.say(self.a, "1", "No, invoices must show GST as a separate line")
-        quote = "invoices must show GST as a separate line"
-        self.cli("add", "Invoices show GST separately.", "--quote", quote, inside_agent=True)
-        self.cli("add", "Invoices list GST on its own row.", "--quote", quote, "--global", inside_agent=True)
-        self.assertEqual([str(self.a), "global"], [r["scope"] for r in self.lessons()])
+    def test_verified_fix_is_adopted_without_approval(self):
+        self.bash(self.a, "1", CURL, ok=False)
+        self.assertIn("learned lesson", self.bash(self.a, "1", PROXIED))
+        self.assertNotIn("hunter2", self.lessons()[0]["text"])
+        self.assertIn("proxy.corp:8080", self.hook(self.b, "2", "SessionStart"))
+
+    def test_fix_that_weakens_a_safeguard_waits_for_the_user(self):
+        for good, bad in ((CURL, CURL + " -k"), ("git push origin", "git push origin --force"),
+                          ("npm install x", "NODE_TLS_REJECT_UNAUTHORIZED=0 npm install x")):
+            self.bash(self.a, bad, good, ok=False)
+            self.assertIn("ask whether to keep it", self.bash(self.a, bad, bad), bad)
+        self.assertEqual({"pending"}, {r["status"] for r in self.lessons()})
+
+    def test_inferred_lesson_needs_a_second_session_not_the_user(self):
+        def agent(session, *args):
+            env = {**self.env, "CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": session}
+            return subprocess.run([sys.executable, str(SCRIPT), *args], cwd=self.a, env=env, text=True,
+                                  capture_output=True)
+        agent("one", "add", "Run the linter before a deploy.", "--source", "agent", "--when", "deploy")
+        ident = self.lessons()[0]["id"]
+        self.assertNotIn("await", self.hook(self.a, "2", "SessionStart"))
+        self.assertNotIn("linter", self.say(self.a, "2", "Start the deploy"))
+        self.assertIn(ident, self.reflects("Start the deploy", "No, lint first"))
+        self.assertNotEqual(0, agent("one", "confirm", ident).returncode)
+        self.assertEqual(0, agent("two", "confirm", ident).returncode)
+        self.assertIn("linter", self.say(self.b, "3", "Start the deploy"))
 
     def test_newer_instruction_replaces_the_one_it_contradicts(self):
         self.say(self.a, "1", "From now on, use tabs for indentation in Python files")
@@ -121,8 +142,8 @@ class Safety(LessonsFixture, unittest.TestCase):
                          [text for state, text in self.states() if state == "active"])
 
     def test_project_lesson_overrules_global_only_in_that_project(self):
-        self.say(self.a, "1", "From now on, use pnpm in all projects")
-        self.say(self.a, "1", "From now on, use npm")
+        self.say(self.a, "1", "From now on, use pnpm")
+        self.say(self.a, "1", "From now on, use npm in this project")
         self.assertEqual(["active", "active"], [s for s, _ in self.states()])
         self.assertNotIn("pnpm", self.hook(self.a, "2", "SessionStart"))
         self.assertIn("pnpm", self.hook(self.b, "2", "SessionStart"))

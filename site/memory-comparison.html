@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SkillRefit vs Claude Code auto memory, claude-mem and claude-smart</title>
-<meta name="description" content="Compare Claude Code auto memory, project instructions and SkillRefit for recurring skill corrections. See measured context delivery, trade-offs and a reproducible test.">
+<meta name="description" content="Claude Code memory keeps notes about a project. SkillRefit keeps your rules for a skill. See what each one stores, with one example.">
 <link rel="canonical" href="https://haider1998.github.io/SkillRefit/memory-comparison.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="What does SkillRefit add to Claude Code memory?">
@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://haider1998.github.io/SkillRefit/skillrefit-social.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=repair">
+<link rel="stylesheet" href="style.css?v=keep">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"TechArticle","headline":"What does SkillRefit add to Claude Code memory?","url":"https://haider1998.github.io/SkillRefit/memory-comparison.html","author":{"@type":"Organization","name":"SkillRefit contributors","url":"https://github.com/haider1998/SkillRefit"},"about":{"@type":"SoftwareApplication","name":"SkillRefit","url":"https://haider1998.github.io/SkillRefit/"}}
 </script>
@@ -23,17 +23,30 @@
 <main class="guide wrap">
 <small>Practical guide · Alpha</small>
 <h1>What does SkillRefit add to Claude Code memory?</h1>
-<p><strong>SkillRefit checks whether a previous fix still applies.</strong> Claude Code’s auto memory alone doesn’t track a failed command, verify its successful retry against project settings and pause the rule when those settings change.</p>
-<p>For example, <code>npm test</code> fails. Claude retries with <code>pnpm test</code> and it passes. SkillRefit checks that <code>package.json</code> declares pnpm. You never have to say “remember this.”</p>
-<h2>What happens in the next chat?</h2>
-<blockquote>“Run the tests” → Remind Claude to use pnpm.<br>“Run npm test” → Skip this reminder once.<br>Project switches to npm → Put the pnpm rule on hold at the next matching request.</blockquote>
-<p><a href="./#demo?tests=0">Replay the fix</a> · <a href="./#demo?tests=1">Try the override</a> · <a href="https://github.com/haider1998/SkillRefit/blob/main/tests/test_continuity.py">Inspect the hook test ↗</a></p>
-<h2 id="memory-files">Where does the check happen?</h2>
-<p>In adaptive mode, SkillRefit stores the rule in local SQLite. A hook checks the request and project settings before adding context. Claude chooses which command to run.</p>
-<p><a href="https://code.claude.com/docs/en/memory#auto-memory">Claude Code auto memory</a> saves selected feedback and project context in Markdown notes indexed by <code>MEMORY.md</code>. Claude can inspect the project itself. SkillRefit runs this check automatically even if Claude never opens a note.</p>
+<p><strong>Claude remembers your project. SkillRefit personalizes your skills.</strong> Keep both on. They store different things.</p>
+<h2>One sentence, two stores</h2>
+<p>In your shop project, a design skill runs and you say: “From now on, use rounded buttons.”</p>
+<h3>What Claude Code memory can keep</h3>
+<pre class="terminal"><code>~/.claude/projects/shop/memory/MEMORY.md
+
+- User prefers rounded buttons</code></pre>
+<p>An illustrative note in plain Markdown. Claude decides what to write. <a href="https://code.claude.com/docs/en/memory#auto-memory">The docs</a> say auto memory is per repository, so your blog project does not see it.</p>
+<h3>What SkillRefit keeps</h3>
+<pre class="terminal"><code>rule      From now on, use rounded buttons.
+skill     frontend-design
+projects  all
+checked   fingerprint of the skill text</code></pre>
+<p>One row in a local SQLite database. It loads when that skill runs, in any project where SkillRefit is installed.</p>
+<h2>Then the skill updates</h2>
+<blockquote>The new version says “Use square buttons.” → Claude is told to follow your rule.<br>The new version says “Use rounded buttons.” → SkillRefit stays quiet.<br>A later version drops it → Your rule comes back.</blockquote>
+<p>You do nothing in all three cases. The Claude Code memory docs describe no link between a memory and a skill, and no recheck when a skill changes. <a href="https://github.com/haider1998/SkillRefit/blob/main/bench/keep_demo.py">Run the example ↗</a></p>
+<h2>What about CLAUDE.md?</h2>
+<p>You can write a rule for all projects by hand in <code>~/.claude/CLAUDE.md</code>. It loads in every session. That is a good place for a few stable rules. SkillRefit is for rules that belong to a skill, that you would rather not file and maintain yourself.</p>
+<h2>What SkillRefit can’t promise</h2>
+<p>It gives Claude your rule at the right moment. Claude can still ignore it. The comparison with a skill’s text is pattern based and works in English, so it catches clear clashes such as rounded or square, and can miss subtle ones. We have not yet measured results with a live model.</p>
 <h2>How do other learning tools compare?</h2>
 <p>For searchable history across sessions, <a href="https://github.com/thedotmack/claude-mem">claude-mem</a> captures activity and compresses it into context. For turning corrections into reusable skills across Claude Code, Codex and OpenCode, see <a href="https://github.com/ReflexioAI/claude-smart">claude-smart</a>.</p>
-<p>SkillRefit also keeps lessons outside installed skills. After an update, <a href="skill-updates.html">retire a lesson</a> if the skill now covers it.</p>
+<p>SkillRefit keeps lessons outside installed skills and <a href="skill-updates.html">compares them after an update</a>.</p>
 <p>If you maintain the skill itself, <a href="https://claude.com/resources/articles/improving-skill-creator-test-measure-and-refine-agent-skills">Anthropic’s skill-creator</a> helps you run evaluations and compare versions. SkillRefit serves the person using the skill who wants a local convention to survive those releases.</p>
 <h2 id="experiment">What the published comparison measured</h2>
 <p>In the SkillRefit 0.4 scripted comparison, five repeats of four follow-up tasks measured whether the desired context arrived before Claude read a linked memory note.</p>

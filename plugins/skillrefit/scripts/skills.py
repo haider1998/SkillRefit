@@ -76,6 +76,11 @@ def tables(db):
                   PRIMARY KEY(name,project))""")
 
 
+def keeps(db):
+    from lessons import automatic
+    return automatic(db)
+
+
 def sync(db, project, add, only=None):
     """Snapshot skills, flag lessons whose skill changed, and rescue hand edits an update dropped."""
     tables(db)
@@ -95,11 +100,14 @@ def sync(db, project, add, only=None):
             if moved:
                 # A new version folder. Lines added by hand to the old copy would be lost here.
                 lost = [line for line in added_lines(row["base"], row["text"]) if line not in text]
-                rescued = [add(db, line, "global", name, "", "agent", kind="rule", cues=name)
+                # The user already had these lines in effect, so keeping them changes nothing for them.
+                keep = keeps(db)
+                rescued = [add(db, line, "global", name, "", "agent", "active" if keep else None, kind="rule", cues=name)
                            for line in lost[:10]]
                 if any(rescued):
                     notes.append(f"An update to {name} dropped {len(list(filter(None, rescued)))} line(s) "
-                                 "added by hand. They are saved as pending lessons.")
+                                 "added by hand. " + ("SkillRefit kept them as lessons." if keep
+                                                      else "They are saved as pending lessons."))
             db.execute("UPDATE skills SET path=?,version=?,hash=?,base=?,text=?,previous=?,seen=? "
                        "WHERE name=? AND project=?",
                        (str(path), version, current, text if moved else row["base"], text,

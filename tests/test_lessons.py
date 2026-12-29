@@ -64,7 +64,7 @@ class LessonsFixture:
 
 class Lessons(LessonsFixture, unittest.TestCase):
     def test_preference_follows_the_user_to_another_project_and_skill(self):
-        self.say(self.a, "1", "Build me a website. From now on, in all projects use Figma or Google Stitch for design.")
+        self.say(self.a, "1", "Build me a website. From now on, always use Figma or Google Stitch for design.")
         self.hook(self.a, "1", "PreToolUse", tool_name="Skill", tool_input={"skill": "frontend-design"})
         self.assertIn("Stitch", self.say(self.b, "2", "Create a landing page website"))
         self.assertIn("Stitch", self.hook(self.b, "3", "PreToolUse", tool_name="Skill",
@@ -74,6 +74,7 @@ class Lessons(LessonsFixture, unittest.TestCase):
     def test_recovery_is_drafted_scrubbed_and_loaded_before_the_next_call(self):
         self.say(self.a, "1", "Fetch the orders")
         self.bash(self.a, "1", CURL, ok=False)
+        self.cli("autonomy", "ask")
         self.assertIn("drafted lesson", self.bash(self.a, "1", PROXIED))
         lesson = self.lessons()[0]
         self.assertEqual("pending", lesson["status"])

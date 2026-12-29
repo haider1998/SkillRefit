@@ -124,30 +124,33 @@ A lesson is one instruction in any domain: a preference, rule, fix, pitfall, rec
 
 **How one is created**
 
-- A message with a sentence starting “From now on”, “Going forward” or “Remember:” saves that sentence at once, for the current project. Say “in all projects” in the same instruction to save it everywhere, or promote it later with `approve ID --global`.
+- A message with a sentence starting “From now on”, “Going forward” or “Remember:” saves that sentence at once, for all projects. Say “in this project” in the same instruction to limit it, or run `approve ID --project` later.
 - An instruction limited to the moment, such as “in this chat only”, “for now” or “until I say otherwise”, is not saved.
 - After a correction in ordinary words (“we don't use…”, “you keep forgetting…”), or a tool that failed and then worked, Claude gets one reflection turn to decide whether anything is worth keeping. At most three per session, none in `claude -p` runs. `SKILLREFIT_REFLECT=off` disables it.
-- A command that fails and then works after a changed option or environment variable produces a pending draft.
+- A command that fails and then works after a changed option or environment variable is saved as a fix for all projects. A fix that uses an option such as `--force`, `-k`, `--no-verify` or `sudo` stays pending until you approve it.
 - You add one: `python3 skillrefit.py remember "..." --when "words" --skill name`.
 
-Inside a Claude Code session, a lesson counts as yours only if it quotes words you typed. Otherwise it stays pending. Lessons Claude saves stay in the project unless it passes `--global`. In your own terminal, `remember` and `lesson add` save for all projects unless you pass `--project`.
+Inside a Claude Code session, a lesson counts as yours only if it quotes words you typed. Otherwise it stays pending until Claude sees it again in a different session. Lessons apply to all projects unless saved with `--project`.
+
+**Autonomy.** `lesson autonomy ask` makes SkillRefit ask before using any inferred lesson or fix, and before settling a skill update. `lesson autonomy auto` is the default. Lessons imported from a teammate always need approval.
 
 **When lessons disagree.** A newer lesson holds an older one in the same scope if both cover the same subject with a different choice (tabs or spaces, npm or pnpm), number, or “always” and “never”. Claude is told what was replaced, and `approve ID` brings it back. A narrower lesson, such as npm only for publishing, counts as an exception and both stay. Lessons that look similar are reported and kept. A project lesson overrules a contradicting global one in that project only.
 
-**Lessons from earlier versions** keep their scope, so previously saved global lessons still apply everywhere. Check them with `list`. They are also not scrubbed again: use `forget ID` on any that contain a credential. Linked worktrees are separate projects, so promote a lesson you need in several.
+**Lessons from earlier versions** keep their scope, so previously saved global lessons still apply everywhere. Check them with `list`. They are also not scrubbed again: use `forget ID` on any that contain a credential. Linked worktrees are separate projects, so a lesson limited to one does not reach the others.
 
 **Commands** (`python3 skillrefit.py lesson <command>`)
 
 | Command | Effect |
 | --- | --- |
 | `list [--pending]` | Show lessons and their status |
-| `approve ID... [--global]` | Activate pending, held or retired lessons. `--global` applies them to all projects |
+| `approve ID... [--global\|--project]` | Activate pending, held or retired lessons, and set where they apply |
+| `autonomy [auto\|ask]` | Learn without approvals, or ask first |
 | `forget ID...` | Delete lessons |
 | `feedback ID helped\|harmed` | Two harmed votes, outnumbering helped, put a lesson on hold |
 | `skills` | List installed skills, lesson counts and pending rechecks |
 | `review SKILL` | Show a skill's lessons and its latest change |
 | `review-result ID keep\|covered` | Keep a lesson after an update, or retire it |
-| `adopt SKILL` | Save lines added to a skill file as pending lessons |
+| `adopt SKILL` | Save lines added to a skill file as pending lessons. After an update drops them, this happens by itself |
 | `sync agents-md\|skill` | Write lessons for other agents |
 | `export FILE`, `import FILE` | Share project lessons; imports stay pending |
 
