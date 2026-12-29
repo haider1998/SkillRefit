@@ -31,3 +31,4 @@ jobs:
       - run: python bench/lessons_recall.py
       - run: python bench/recall_challenge.py --check
       - run: python bench/recall_followups.py --check
+      - run: python bench/recall_frontend_testing.py --check

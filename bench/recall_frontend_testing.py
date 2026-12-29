@@ -3,7 +3,8 @@
 Adds 5 fictional lesson/cue pairs with both a primary prompt, a follow-up prompt,
 and an unrelated near-miss or explicit-exception negative control. Does not
 modify the matcher; misses and triggered controls are reported honestly as
-evidence rather than tuned away.
+evidence rather than tuned away. `--check` fails only if results get worse than
+the first measurement (5/5, 3/5, 6 extra reminders, 3/5 controls).
 """
 from contextlib import closing
 from pathlib import Path
@@ -105,7 +106,9 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         os.environ['SKILLREFIT_HOME'] = tmp + '/data'
         with closing(lessons.connect()) as db:
-            evaluate(db)
+            pos_hits, fol_hits, extras, controls = evaluate(db)
+            if '--check' in sys.argv and (pos_hits < 5 or fol_hits < 3 or extras > 6 or controls > 3):
+                raise SystemExit('Frontend testing recall regression')
 
 
 if __name__ == '__main__':

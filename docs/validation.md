@@ -86,6 +86,7 @@ Publish a versioned UTF-8 results file with one row per run and a concise Markdo
 | Real Claude Code hooks with a scripted model | `bench/lessons_smoke.py`, `bench/skill_update_smoke.py` |
 | Contextual recall, ambiguous near-misses and explicit format exception | `bench/recall_challenge.py --check`: 11 authored positive prompts and 11 controls. Development cases used to tune matching, not a blind holdout. |
 | Additional paraphrase probes | `bench/recall_followups.py --check`: 6/11 positives and 0/11 triggered controls after correcting two ambiguous negative cues. Remaining misses are published. |
+| Contributed frontend testing cases | `bench/recall_frontend_testing.py --check`: 5/5 first prompts, 3/5 follow-ups, 6 extra reminders and 3/5 controls wrongly triggered. Written by an outside contributor and not used to tune matching. The check fails only if results get worse. |
 | Reviews scoped to one project and skill text: rollback, second project, removal, undo | `tests/test_skill_updates.py`, `bench/upgrade_probe.py` |
 | Local marketplace install and upgrade, stale lesson review, retirement and removal | `bench/marketplace_offline.py`; no model calls |
 

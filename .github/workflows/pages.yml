@@ -33,6 +33,7 @@ jobs:
       - run: node --test tests/test_setup.js
       - run: python bench/recall_challenge.py --check
       - run: python bench/recall_followups.py --check
+      - run: python bench/recall_frontend_testing.py --check
       - run: python tools/publish_docs.py --check
       - run: python bench/continuity.py
       - run: python bench/skill_guides.py
