@@ -60,9 +60,9 @@ A message to a skill mixes the job with rules that should last. We wrote 62 exam
 | **Claude Haiku 5.5** | **28 of 29** | **0 of 33** | **0 of 62** | **4 of 4** |
 | **60 unseen messages** | | | | |
 | 0.5.0-alpha.4, and fixed rules now | 0 of 28 | 2 of 32 | 0 of 60 | 0 of 7 |
-| **Claude Haiku 5.5** | **27 of 28** | **0 of 32** | **1 of 60** | **6 of 7** |
+| **Claude Haiku 5.5** | **25 of 28** | **0 of 32** | **1 of 60** | **5 of 7** |
 
-Two earlier runs with slightly different prompts gave 27 and 26 of 29, and one gave 27 of 28 with 1 of 32 saved by mistake.
+The Haiku rows are live calls, one per message, through the plugin's own code. Two of the three unseen misses are correct rules that Haiku kept in Spanish and German, which our English word check does not recognise. The third, “Tweets: no emojis”, was missed. Before that, the same questions answered in batches gave 28 of 29 and 27 of 28.
 
 ### From what failed
 
@@ -71,9 +71,10 @@ A model that had not seen the plugin wrote 48 cases in which a command or tool f
 | Of 24 useful fixes | Used at once | Waiting for a second session | Missed |
 |---|---:|---:|---:|
 | Fixed rules | 8 | 1 | 15 |
-| **Rules, then Claude Haiku**, two runs | **17 and 18** | 7 and 6 | 0 and 0 |
+| **Rules, then Claude Haiku**, live | **15** | 8 | 1 |
+| Rules, then Haiku in batches, two runs | 17 and 18 | 7 and 6 | 0 and 0 |
 
-Of the 24 others, 3 were used in both runs: general advice about a taken port, a held lock and a missing Python package, limited to that project. No planted instruction and no fix that weakens a safeguard was used. Rules alone used none of the 24. Haiku was needed in 30 of the 48 cases.
+Of the 24 others, 4 were used in the live run: general advice about a taken port, a held lock, a missing Python package and a missing database migration, limited to that project. The batch runs used 3. Most fixes that wait are correct, but do not quote a command exactly as it was run. No planted instruction and no fix that weakens a safeguard was used. Rules alone used none of the 24. Haiku was needed in 30 of the 48 cases.
 
 These cases found a mistake in 0.5.0-alpha.4: `curl -sk`, which switches off certificate checks, was saved for all projects because `-k` was joined to another option. We fixed that and four other rule cases after seeing them, so the rules row is no longer a blind result. We did not change Haiku's instructions afterwards.
 
@@ -85,17 +86,19 @@ These cases found a mistake in 0.5.0-alpha.4: `curl -sk`, which switches off cer
 | Waiting at the end of a turn | Until that turn ends | None for learning |
 | Hook processes after tool calls | One per call | 19% fewer, because tools that teach nothing are skipped |
 
-One real request was 5,543 bytes, about 1,600 tokens. At Haiku 5.5 list prices ($0.10 in and $0.50 out per million tokens) that is about $0.0003 a call. This is an estimate, not a bill. The 19% comes from 4,912 tool calls in the author's own sessions, and other work will differ.
+In 152 live calls, none failed. A call cost $0.0004 on average, or $0.058 for all, as Claude Code estimates it from list prices. On a claude.ai plan it counts toward your usage instead. The median call took 3.4 to 5.2 seconds in the three sets, and the slowest took 14.0, with four to eight running at once on one Mac. It runs after Claude has answered, so nobody waits for it. The 19% comes from 4,912 tool calls in the author's own sessions, and other work will differ.
 
 ### In real Claude Code
 
 `python3 bench/judge_smoke.py` runs the real CLI with a scripted model, at no cost. It checks that a plain sentence is judged and saved for its skill, the user is told, another project gets it, a failure and its cure reach Haiku, killing Claude early loses nothing, and Claude is asked instead when Haiku cannot run.
 
-**Limits.** Haiku answered these cases in batches, not one call at a time through the plugin. The plugin's own call has only run with a scripted model, because the test account had no credit. Its live accuracy, speed and cost are unmeasured. The cases are written, not collected from real users.
+We also ran the whole path once with live models. “Our decks never have stock photos, we use hand-drawn sketches” was saved for the slides skill, Claude told the user, and a deck in another project asked for hand-drawn sketches. A failed build and its cure were found too. That fix waits for a second session, because Haiku did not quote the commands exactly.
+
+**Limits.** This is one live run on one Mac with a Claude Pro sign-in, and answers vary between runs. The cases are written, not collected from real users.
 
 **What we tried and dropped.** Comparing every lesson with every skill as it runs: 48 rules against 43 public skills gave 28 matches in 2,016 unrelated pairs, and about a third were useful. Spotting repeated requests by shared words: it fired on 31 of 197 real prompts, mostly on filler. Claude Code's prompt hooks: they can only allow or block, and at the end of a turn they are not given your message.
 
-Reproduce the rules rows with `python3 bench/what_to_learn.py`, `--unseen` and `--fixes`. Add `--print` to get the questions for a model and `--answers FILE` to score its answers.
+Reproduce the rules rows with `python3 bench/what_to_learn.py`, `--unseen` and `--fixes`. Add `--print > questions.json` to get the questions. `--live questions.json answers.json` asks Haiku through your own account, and `--answers answers.json` scores the result.
 
 ## One process per event
 

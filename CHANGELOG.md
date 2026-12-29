@@ -4,7 +4,7 @@
 
 ### Added
 
-- Claude Haiku decides in the background what fixed rules cannot: rules in everyday words, and another way round after a failure. It is on by default, uses your own Claude account, and you are told once. `lesson judge off` stops it. The live call is not tested yet. [Results and limits](docs/results.md#what-should-be-learned)
+- Claude Haiku decides in the background what fixed rules cannot: rules in everyday words, and another way round after a failure. It is on by default, uses your own Claude account, and you are told once. `lesson judge off` stops it. Tested with 152 live calls. [Results and limits](docs/results.md#what-should-be-learned)
 - A missing program with a replacement, such as `python3` for `python`, is learned at once.
 - One lesson can belong to several skills: `--skill pptx,brand`. When several skills ran, a rule you state is linked to each of them.
 - A rule typed after a slash command, such as `/design From now on…`, is saved.
