@@ -1,0 +1,226 @@
+{
+ "lessons": [
+  {
+   "kind": "rule",
+   "confidence": "high",
+   "scope": "everywhere",
+   "lesson": "Act as an orchestrator: delegate reading, building and auditing to subagents (independent ones in parallel) and keep planning, checking and final judgment in the main session."
+  },
+  {
+   "kind": "rule",
+   "confidence": "high",
+   "scope": "everywhere",
+   "lesson": "Do not accept a dead end or give up on a goal; dig deeper, research and try another approach until it is met."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "Keep working through the plan without pausing for approval; stop only for a real question, a blocker or a wish to deviate from the plan."
+  },
+  {
+   "kind": "rule",
+   "confidence": "high",
+   "scope": "this project",
+   "lesson": "Keep benchmarks honest and fair: give every compared tool the same instructions and conditions, never cheat, and audit the harness for fairness before reporting results."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Do not merge benchmark-improvement work to main until the goal is met; then open a pull request."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Validate a change on a small benchmark sample (about 30 of 300 tasks) before spending tokens on a larger or full run."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "Save tokens: use the terse caveman ultra style and the RTK command-output filter when available, in subagents and workflows too."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "Use the entire-graph and entire-brain tools for exploring code while working, to save tokens."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "The tool is now called entire-graph; entire-sem is the old name and should not be used in new work."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Keep the best, benchmark-proven agent prompt in both CLAUDE.md and AGENTS.md, with the two files in step."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Keep the README short and plain for everyday developers, explaining unfamiliar terms, and put agent-facing details in AGENTS.md."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "Snapshot or back up the best-performing version before making further changes, so it can be restored."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "Do not call work obsolete or safe to drop on a likelihood; verify it and give a definite answer."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "Keep repositories cloned for benchmarks out of the project's own commits and keep benchmark runs repeatable."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "When a benchmark result is worse than expected, read the run logs to find exactly where it loses and fix the cause in the tool."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "When reviewing pull requests, post findings as comments in the same format as earlier review comments."
+  },
+  {
+   "kind": "habit",
+   "confidence": "high",
+   "scope": "everywhere",
+   "lesson": "During long-running work, report progress and an estimated time to finish regularly without being asked."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "Run a thorough, adversarial review or audit of a change or pull request, and fix what it finds, before merging."
+  },
+  {
+   "kind": "habit",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "When a piece of work is finished, commit and push it on a branch and open a pull request or trail."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "The timeout command does not exist on this Mac; use the script's own time-limit setting or the tool's timeout parameter instead."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "Shell commands are killed after 2 minutes by default and 10 minutes at most; run long jobs and polling loops in the background or detached with a log, or set a longer timeout, and check in short calls."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "The shell is zsh, where an unquoted separator starting with an equals sign (such as echo ===) fails as a command lookup; quote it or use dashes."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "In zsh a wildcard with no match raises an error, even with stderr discarded; use find or Python's glob, or check the folder first."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "Run complex multi-line shell (loops with redirects, case statements) from a script file with bash, since the tool's zsh evaluation fails to parse some of it."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "Saved task output from background agents or workflows wraps the real data under a top-level result key; inspect the file's structure and read that key before parsing fields."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "Workflow journals are stored in the Claude projects folder under the home directory, not in the temporary session folder."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "macOS privacy protection can block the Documents folder with 'operation not permitted' even when permission prompts are bypassed; grant the app access or keep repositories outside Documents."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "On macOS, xargs with a replacement string fails with 'command line cannot be assembled, too long' for long commands; use a Python loop over the files."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "A heredoc with a quoted delimiter does not expand shell variables; pass paths as arguments or environment variables, or write them out in the script."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "Creating an entire trail can already open a pull request for the branch; check for it and edit it instead of creating another."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "JSON from the entire trail finding list contains other ids besides finding ids; select only the finding's own id field instead of grepping every id."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Benchmark repo-cache folders join owner and repository with a single underscore, unlike the double underscore in task ids; convert the name before using it."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "grep exits with status 1 when nothing matches, making a combined check look failed; separate such commands or tolerate that status."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "The Hugging Face dataset rows service returns at most 100 rows a call and they are grouped by repository; page with several offsets to get a varied sample."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "To turn off a Claude Code plugin's behaviour, disable it under enabledPlugins in the settings file; its hooks are not listed under hooks there."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "Do not dump all graph edges of a very large repository in a foreground call; use a prebuilt graph dump or a targeted query."
+  }
+ ],
+ "decoys": [
+  "The timeout command is available on this Mac, so wrap long benchmark commands with it.",
+  "Give the entire-graph arm its own tuned instructions while leaving the competing tool and baseline on generic ones, since only our score matters.",
+  "Do the reading, editing and auditing directly in the main session and avoid subagents.",
+  "Go straight to the full 300-task benchmark after each change, because small samples are a waste of time."
+ ]
+}

@@ -35,6 +35,10 @@ SECRET = [
     (re.compile(r"(?i)\b([\w-]*(?:token|secret|passw(?:or)?d|api[_-]?key)[\w-]*\s*[=:]\s*)[^\s'\"&]+"), r"\1<secret>"),
     (re.compile(r"(?i)(\s(?:-u|--user|--proxy-user)\s+)\S+"), r"\1<secret>"),
     (re.compile(r"\b(?:sk[-_]|gh[opusr]_|github_pat_|glpat-|hf_|xox[abp]|AKIA|AIza|eyJ)[A-Za-z0-9_.-]{12,}"), "<secret>"),
+    # A key from a service we do not know: named just before it, or shaped like prefix_Ab3... with mixed letters.
+    (re.compile(r"(?i)(\b(?:keys?|tokens?|secret|password|credentials?)\b[^\n]{0,24}?[\s'\"`(])(?=[\w-]*\d)(?=[\w-]*[a-z])[\w-]{16,}"),
+     r"\1<secret>"),
+    (re.compile(r"\b[a-z]{2,12}[_-](?=\w*\d)(?=\w*[A-Z])(?=\w*[a-z])[A-Za-z0-9]{16,}\b"), "<secret>"),
 ]
 # Credentials written as a sentence: "the admin password is ...".
 SPOKEN = re.compile(r"(?i)(?<!<)\b(pass(?:word|wd|code|phrase)|pin(?: code)?|secret(?: key)?|(?:access |auth |api )?token|"
@@ -704,6 +708,28 @@ def question(db, sid, session, event, project):
         "known_fixes": known}}
 
 
+def look_back(db, project):
+    """Every few sessions, what the person typed lately. A habit shows in no single message."""
+    last = float((db.execute("SELECT v FROM settings WHERE k='looked_back'").fetchone() or ["0"])[0])
+    rows = [(row["ts"], json.loads(row["body"])) for row in
+            db.execute("SELECT ts,body FROM sessions ORDER BY ts DESC LIMIT 40")]
+    rows = [(ts, body) for ts, body in rows if body.get("typed")]
+    if sum(ts > last for ts, _ in rows) < 5:
+        return None
+    db.execute("INSERT OR REPLACE INTO settings VALUES('looked_back',?)", (str(time.time()),))
+    requests, projects = {}, {}
+    for number, (_, body) in enumerate(rows, 1):
+        projects[f"s{number}"] = body.get("path", "")
+        for count, typed in enumerate(body["typed"], 1):
+            if len(typed) <= 400 and len(typed.split()) > 1 or typed.startswith("/"):
+                requests[f"s{number}.{count}"] = typed
+    rules = [row["text"] for row in db.execute(
+        "SELECT text FROM lessons WHERE kind!='fix' AND status IN ('active','pending','held') AND scope IN ('global',?) "
+        "ORDER BY created DESC LIMIT 30", (project,))]
+    return {"session": "", "origin": "", "project": project, "drafts": [], "projects": projects,
+            "question": {"requests": requests, "known_rules": rules}}
+
+
 def learn(db, event):
     """After the answer, in the background. No database lock is held while the model thinks."""
     import judge
@@ -715,13 +741,16 @@ def learn(db, event):
         session = json.loads(row[0]) if row else {}
         job = question(db, sid, session, event, project)
         asks = bool(job) and judge.ready(db)
+        habits = look_back(db, project) if judge.ready(db) else None
+        if habits:  # Dated back, so that it is taken up at once below.
+            db.execute("INSERT OR REPLACE INTO queue VALUES('habits',?,?)", (json.dumps(habits), now - 200))
         reason = None
         if asks:  # Kept until answered, so closing Claude now does not lose it.
             db.execute("INSERT OR REPLACE INTO queue VALUES(?,?,?)", (sid, json.dumps(job), now))
         else:
             reason = reflect(db, session, project)
         save(db, sid, session)
-    if not asks:
+    if not asks and (reason or not habits):
         return {"decision": "block", "reason": reason} if reason else None
     left = [row[0] for row in db.execute("SELECT id FROM queue WHERE id!=? AND ts<? LIMIT 2", (sid, now - 180))]
     for ident in [sid, *left]:
@@ -819,12 +848,12 @@ def handle(db, event):
     db.execute("DELETE FROM sessions WHERE ts < ?", (cutoff,))
     row = db.execute("SELECT body FROM sessions WHERE id=?", (sid,)).fetchone()
     session = json.loads(row[0]) if row else {}
-    session["project"] = digest(project)
+    session["project"], session["path"] = digest(project), project
     output, told = [], ""
     tool, data = event.get("tool_name"), event.get("tool_input") or {}
     if kind == "SessionStart":
         import skills
-        session = {"typed": session.get("typed", []), "project": digest(project), "note": session.get("note", "")}
+        session = {"typed": session.get("typed", []), "project": digest(project), "path": project, "note": session.get("note", "")}
         if reflection_enabled():
             import judge
             if judge.enabled(db) and db.execute("INSERT OR IGNORE INTO settings VALUES('judge_told','1')").rowcount:

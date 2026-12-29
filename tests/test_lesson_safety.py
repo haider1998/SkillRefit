@@ -146,6 +146,15 @@ class Safety(LessonsFixture, unittest.TestCase):
         self.bash(self.a, "1", "touch notes.txt")
         self.assertEqual([], self.lessons())
 
+    def test_a_key_from_an_unknown_service_is_removed(self):
+        for said in ("this one and here's API key. zq_41XYZ7bQwErTyUiOp2sDf", "the token is `9f8e7d6c5b4a39281706abcd`",
+                     "use zqlive_4fGh7JkL9mNbVcXz12Qw for it"):
+            self.assertIn("<secret>", scrub(said))
+            self.assertNotRegex(scrub(said), "XYZ7b|7d6c5|JkL9")
+        for fine in ("the key point is in docs/release-notes-2026-december.md", "branch fix-token-refresh-in-the-client",
+                     "press the key combination shown in the screenshot"):
+            self.assertEqual(fine, scrub(fine))
+
     def test_a_command_that_discards_work_is_never_adopted(self):
         for bad in ("git reset --hard", "git branch -D x", "git clean -fd", "git stash drop", "rm -r build",
                     "Set-ExecutionPolicy Unrestricted -Scope LocalMachine", "setenforce 0"):

@@ -193,6 +193,23 @@ class JudgeTest(LessonsFixture, unittest.TestCase):
         self.turn("give me a short release summary again", nothing, session="4", skills=())
         self.assertEqual(["Keep release summaries short."], self.asked()["known_rules"])
 
+    def test_a_habit_needs_three_real_sessions(self):
+        def ask(habits):
+            for n in range(5):  # Every message differs, so nothing is noticed one at a time.
+                self.say(self.a if n else self.b, f"{len(self.lessons())}-{time.time()}-{n}", f"topic{n} squash commits thing{n}")
+            (self.root / "reply.json").write_text(json.dumps({"is_error": False, "structured_output": {"habits": habits}}))
+            self.end("last" + str(time.time()))
+            return self.asked()["requests"]
+        sent = ask([])
+        self.assertGreaterEqual(len({name.split(".")[0] for name in sent}), 5)
+        with closing(sqlite3.connect(self.root / "data/lessons/lessons.db")) as db, db:
+            db.execute("DELETE FROM settings WHERE k='looked_back'")
+        ask([{"rule": "Squash commits.", "from": ["s1.1", "s1.1", "s2.1", "s99.1"]},  # Two sessions and one made up.
+             {"rule": "Squash commits before review.", "from": ["s2.1", "s3.1", "s4.1", "s5.1", "s6.1"]},
+             {"rule": "Push the branch when done.", "from": ["s2.1", "s3.1", "s4.1"]}])
+        self.assertEqual({"Squash commits before review.": "active", "Push the branch when done.": "pending"},
+                         {row["text"]: row["status"] for row in self.lessons()})
+
     def test_everyday_wording_of_a_rule_is_sent_but_not_saved_by_itself(self):
         for n, said in enumerate(("next time don't push without me reviewing it", "my hard rule is that totals go last",
                                   "Yes. Merge whenever a milestone is reached. What do you need from me?")):
