@@ -13,7 +13,7 @@ EXAMPLES = [   # skill, what you say on Monday, what you ask for on Friday, word
 
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp).resolve()
-    env = {**os.environ, "SKILLREFIT_HOME": str(root / "store"), "SKILLREFIT_ANALYTICS": "off", "HOME": str(root),
+    env = {**os.environ, "SKILLREFIT_HOME": str(root / "store"), "SKILLREFIT_ANALYTICS": "off", "SKILLREFIT_JUDGE": "off", "HOME": str(root),
            "USERPROFILE": str(root), "CLAUDE_CONFIG_DIR": str(root / "config")}
     for project in ("monday", "friday"):
         (root / project / ".git").mkdir(parents=True)

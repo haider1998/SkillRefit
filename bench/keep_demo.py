@@ -12,7 +12,7 @@ HOOK = Path(__file__).resolve().parents[1] / "plugins/skillrefit/scripts/lessons
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp).resolve()
-        env = {**os.environ, "SKILLREFIT_HOME": str(root / "store"), "SKILLREFIT_ANALYTICS": "off",
+        env = {**os.environ, "SKILLREFIT_HOME": str(root / "store"), "SKILLREFIT_ANALYTICS": "off", "SKILLREFIT_JUDGE": "off",
                "HOME": str(root), "USERPROFILE": str(root), "CLAUDE_CONFIG_DIR": str(root / "config")}
         skill = root / "config/skills/frontend-design/SKILL.md"
         skill.parent.mkdir(parents=True)

@@ -34,7 +34,7 @@ Then use Claude as usual. You need Claude Code 2.1.292 or newer and Python 3.11+
 
 <!-- sync:release -->
 
-**0.5.0-alpha.4** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · Optional end-of-turn reflection
+**0.5.0-alpha.4** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · Learns with rules first, then Claude Haiku
 
 <!-- /sync:release -->
 
@@ -65,18 +65,18 @@ Local SQLite storage is unencrypted. Reminders enter Claude’s context. [Review
 
 ## Skills that improve through everyday work
 
-SkillRefit saves **lessons**: preferences, rules, fixes, pitfalls, recipes and facts. Lessons can capture knowledge from any domain, including engineering, data, design and operations. Supported corrections and verified recoveries can be learned automatically. Optional reflection proposes broader lessons from ordinary work without a separate training session. Inferred lessons are used once a second session shows them again. Public skills are never edited.
+SkillRefit saves **lessons**: preferences, rules, fixes, pitfalls, recipes and facts. Lessons can capture knowledge from any domain, including engineering, data, design and operations. Supported corrections and verified recoveries can be learned automatically. It takes three steps, cheapest first: fixed rules, then Claude Haiku in the background, then Claude itself if Haiku cannot run. [Measured results](docs/results.md#what-should-be-learned). Public skills are never edited.
 
 Think about the knowledge developers accumulate during normal work: component conventions, testing strategies, deployment prerequisites, integration constraints, migration safeguards and successful troubleshooting approaches. SkillRefit aims to turn that experience into reusable, scoped knowledge instead of leaving it behind in a chat.
 
 | When | What happens |
 |---|---|
-| You say “From now on…” or “Remember:” | Your sentence is saved at once for all projects. Say “in this project” to limit it. |
+| You say “From now on…” or “Remember:” | The rule is saved at once for all projects, without the job in the same message. Say “in this project” to limit it. |
 | You change your mind | A newer instruction puts the one it clearly contradicts on hold. |
 | You say “in this chat only” or “for now” | Nothing is saved. |
-| You refine a result, or Claude recovers from a failure | Supported patterns are detected automatically. With reflection enabled, Claude can also propose a reusable lesson. |
-| A failed command works after a change | The fix is saved. If it weakens a safeguard (`--force`, `-k`, `sudo`), you are asked first. |
-| Claude infers a lesson itself | It is used once a second session shows it again. |
+| You state a rule in everyday words | Claude Haiku decides in the background whether it should last, and for which skill. |
+| A failed command works with another option or program | The fix is saved. If it weakens a safeguard (`--force`, `-k`, `sudo`), you are asked first. |
+| Claude finds another way round after a failure | Haiku decides whether it is worth keeping. It is used in this project, and everywhere once a second session shows it again. |
 | You prefer to approve | Run `python3 skillrefit.py lesson autonomy ask`. |
 | A new session starts | Standing and tool lessons load, followed by an index of the rest. |
 | A lesson misleads twice | It is put on hold. |
@@ -126,7 +126,7 @@ python3 skillrefit.py lesson adopt my-skill       # keep lines you typed into a 
 
 **What to know.**
 
-- The end-of-turn reflection costs an extra model turn, at most three per session. Projects that opt into an isolated [workflow profile](docs/usage.md#share-workflows-across-selected-projects) use deterministic profile learning without global lesson hooks. It is skipped in scripted `claude -p` runs. `SKILLREFIT_REFLECT=off` disables it.
+- Haiku runs through your own Claude account and counts toward your usage. `lesson judge off` stops it. If it cannot run, Claude takes an extra turn instead, at most three per session. Projects that opt into an isolated [workflow profile](docs/usage.md#share-workflows-across-selected-projects) use deterministic profile learning without global lesson hooks. Both are skipped in scripted `claude -p` runs. `SKILLREFIT_REFLECT=off` disables both.
 - Lessons are stored locally. Your last ten prompts per session are kept, scrubbed and truncated, for up to seven days to check that a lesson quoted as yours is really yours.
 - Secret scrubbing, contradiction and temporary-request checks are pattern based and work in English, so review your lessons now and then.
 - Local cue matching can still miss paraphrases (8 of 14 recalled in the authored `bench/lessons_recall.py` cases, up from 2 of 14). The session index provides additional coverage while your lessons fit in about 3,000 characters.
@@ -265,7 +265,7 @@ Five repeats gave the same counts. [See the timing, test design and raw results 
 
 ## How does learning stay under control?
 
-- **Local learning.** The original pattern engine uses Python and SQLite with no model calls; lesson reflection asks your Claude model for one extra turn. [Analytics](docs/usage.md#analytics) can send a random installation ID and activity when enabled, plus plugin version and diagnostic categories if separately enabled. Prompts and project data stay out of reports. Saved lessons do contain your instruction sentences and scrubbed commands, stored locally. Adaptive mode saves readable labels and code identifiers outside the project. Reminders enter normal Claude context and can add tokens.
+- **Local learning.** The original pattern engine uses Python and SQLite with no model calls; lessons use fixed rules first and [Claude Haiku](docs/usage.md#lessons) through your own account when those cannot decide. [Analytics](docs/usage.md#analytics) can send a random installation ID and activity when enabled, plus plugin version and diagnostic categories if separately enabled. Prompts and project data stay out of reports. Saved lessons do contain your instruction sentences and scrubbed commands, stored locally. Adaptive mode saves readable labels and code identifiers outside the project. Reminders enter normal Claude context and can add tokens.
 - **Scoped to your work.** The engine can automatically learn output formats and code identifier preferences from English prompts and matching results. The engine can miss paraphrases. Lessons can hold any short instruction. Neither part trains a model or rewrites a public skill.
 - **Reversible as tools change.** Conflicting evidence can suspend a rule. Supply paired scores to skip advice for a model that no longer benefits. [Compare four workflows](https://haider1998.github.io/SkillRefit/examples.html) or run `python3 bench/scenarios.py`.
 

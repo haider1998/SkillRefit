@@ -17,6 +17,7 @@ claude plugin validate ./plugins/skillrefit
 claude plugin validate ./.claude-plugin/marketplace.json
 python3 bench/claude_smoke.py
 python3 bench/retry_smoke.py
+python3 bench/judge_smoke.py
 python3 bench/autoload_smoke.py
 python3 bench/memory_compare.py
 ```

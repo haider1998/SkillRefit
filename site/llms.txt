@@ -1,6 +1,6 @@
 # SkillRefit
 
-> Open-source Claude Code plugin 0.5.0-alpha.4. Claude Code memory keeps notes per repository. SkillRefit keeps a person's rules per skill, uses them in every project where it is installed and compares them with the skill when it updates. Inferred lessons wait for a second session. Reminders enter normal model context. An optional end-of-turn reflection uses one extra model turn. No edits to installed skills.
+> Open-source Claude Code plugin 0.5.0-alpha.4. Claude Code memory keeps notes per repository. SkillRefit keeps a person's rules per skill, uses them in every project where it is installed and compares them with the skill when it updates. It learns in three steps: fixed rules, then Claude Haiku in the background through the user's own Claude account, then Claude itself if Haiku cannot run. Reminders enter normal model context. No edits to installed skills.
 
 ## Documentation
 
@@ -26,6 +26,7 @@ SkillRefit can store a verified test recovery as a project rule in local SQLite.
 
 ## Evidence and limitations
 
+- [What should be learned](https://raw.githubusercontent.com/haider1998/SkillRefit/main/docs/results.md) — on 60 unseen messages, Claude Haiku 5.5 found 27 of 28 lasting rules and fixed phrases found 0. On 48 unseen failures, rules and Haiku found all 24 useful fixes and used 17 or 18 at once. Three of 24 others were kept for that project by mistake. Answered in batches. The plugin's live call is untested.
 - [Replay of 289 published updates of 27 popular skills](https://raw.githubusercontent.com/haider1998/SkillRefit/main/docs/results.md) — editing the installed file means 289 edits to redo, a fork 289 merges, SkillRefit no user action. On 10 held-out skills, 72 of 90 quoted skill lines were about the same subject as the rule and 18 were no use. Upkeep only. Effect on answer quality is unmeasured.
 - [Retry experiment](https://haider1998.github.io/SkillRefit/#retry-results) — SkillRefit on both sides, simulated tool events. A pnpm reminder appeared on 3/6 test requests after a verified retry versus 0/6 after failure alone. No reminders on 9 controls. Live command success and time savings are unknown.
 - [Reproduce all 15 pairs](https://github.com/haider1998/SkillRefit/blob/main/bench/retry_matrix.py)
