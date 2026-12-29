@@ -17,7 +17,7 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from claude_smoke import Messages, PLUGIN, talk
 
-NOTHING = {"rule": "", "skills": [], "this_project": False, "fix": "", "same_as": ""}
+NOTHING = {"rule": "", "skills": [], "this_project": False, "fixes": [], "same_as": ""}
 
 
 class Server(Messages):
@@ -99,7 +99,7 @@ def main():
         fix = f"Run `{start}` first when the daemon is not running."
         asked = len(server.judged)
         session("three", ["Build it"], lambda n: len(rows(lessons)) > 1,
-                [("Bash", {"command": "sh -c \"" + build + "\""}), ("Bash", {"command": start})], {"fix": fix})
+                [("Bash", {"command": "sh -c \"" + build + "\""}), ("Bash", {"command": start})], {"fixes": [fix]})
         check("a failure and what cured it reach Haiku, and the fix is saved for this project",
               len(server.judged) == asked + 1 and rows(lessons)[1:] == [(fix, "", str((Path(tmp) / "three").resolve()))], rows(lessons))
 

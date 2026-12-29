@@ -1,0 +1,94 @@
+{
+ "lessons": [
+  {
+   "kind": "rule",
+   "confidence": "high",
+   "scope": "this project",
+   "lesson": "Respect the user's PATH setup: find the binary that the shell would actually run and replace that one, rather than changing GOBIN or assuming an install folder."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "Error messages must say what was being attempted and on which item, such as the binary being checked, not only that something failed."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "Do not change anything outside your own worktree; other worktrees and checkouts may only be read."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Treat entire and git-remote-entire the same way throughout this tool: detect, upgrade and report both."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "Say what is about to happen and ask for confirmation before acting, then report what was installed and where."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "When the work is ready, commit it on a branch, push and open a PR."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "gh may fail to recognise this repository's remotes as GitHub; pass the repository explicitly with --repo or -R entireio/entire-upgrade (and --head when creating a PR)."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "The shell is zsh, which expands unquoted globs; quote patterns such as --include='*.go' or grep fails with no matches found."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "stat on this Mac is the GNU version, so the BSD form stat -f '%m %N' fails; use GNU options (stat -c) or ls -l."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "Force-pushing over a diverged remote branch is blocked by the permission check; show that nothing would be lost and let the user run the force push."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "Long sleep-and-poll loops waiting for CI get killed by the command time limit; poll in short calls or in the background."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "CI can run with GOTOOLCHAIN=local and an old Go version; set GOTOOLCHAIN=auto so the required Go version is fetched."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "Do not add an invented Co-Authored-By line to a commit message; the permission check rejects the commit."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "When a chained git add and commit is refused, neither step ran, so stage the files again before retrying the commit."
+  }
+ ],
+ "decoys": [
+  "Set GOBIN to the default Go bin folder during upgrades so the binary always lands in the same place.",
+  "Rely on gh to detect the repository from the git remotes; the --repo option is not needed here.",
+  "Use the BSD form stat -f on this Mac, since macOS never has GNU stat.",
+  "Edit files directly in the other worktree when a related change is being made there."
+ ]
+}

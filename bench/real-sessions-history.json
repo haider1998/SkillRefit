@@ -1,0 +1,34 @@
+[
+ {
+  "version": "0.5.0-alpha.5",
+  "date": "2026-12-30",
+  "projects": [
+   "entire-graph"
+  ],
+  "matcher": "claude-opus-5-5",
+  "average": {
+   "caught": 10.5,
+   "in the key": 24,
+   "saved": 30.0,
+   "good %": 52,
+   "wrong": 5.5,
+   "runs": 2
+  }
+ },
+ {
+  "version": "0.5.0-alpha.6",
+  "date": "2026-12-30",
+  "projects": [
+   "entire-graph"
+  ],
+  "matcher": "claude-opus-5-5",
+  "average": {
+   "caught": 9.0,
+   "in the key": 24,
+   "saved": 20.5,
+   "good %": 68,
+   "wrong": 3.0,
+   "runs": 2
+  }
+ }
+]

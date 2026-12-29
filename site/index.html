@@ -45,7 +45,7 @@
         "priceCurrency": "USD"
       },
       "@id": "https://haider1998.github.io/SkillRefit/#plugin",
-      "softwareVersion": "0.5.0-alpha.5",
+      "softwareVersion": "0.5.0-alpha.6",
       "isAccessibleForFree": true,
       "subjectOf": {
         "@type": "TechArticle",
@@ -144,7 +144,7 @@
           "name": "Which AI model does SkillRefit use to learn?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The newest Claude Haiku, through your own Claude account. No extra key or account is needed. It reads your message, a few earlier ones and what failed before something worked. To turn it off, ask Claude to “turn off Haiku in SkillRefit”. What is sent"
+            "text": "The newest Claude Haiku, through your own Claude account. No extra key or account is needed. It reads your message, a few earlier ones and what failed before something worked. Every few sessions it also reads your short requests of the last week, to notice what you keep asking for. To turn it off, ask Claude to “turn off Haiku in SkillRefit”. What is sent"
           }
         },
         {
@@ -523,7 +523,7 @@
 <details><summary>What happens when Claude fixes a mistake?</summary><p>If a command fails and then works with another option, such as a proxy, SkillRefit saves the version that worked, for every project. If Claude found another way round, such as starting a service first, Haiku decides whether that is worth keeping. It is used in this project, and everywhere once a second session shows it again. Fixes that weaken a safeguard wait for your OK.</p></details>
 <details><summary>Can lessons follow me across projects?</summary><p>Yes, by default. Say “in this project” to keep one local.</p></details>
 <details><summary>Does learning cost extra tokens?</summary><p>A little. Rules cost nothing. When they cannot decide, one small Claude Haiku call runs in the background. It cost about $0.0004 at list prices in our test. If Haiku cannot run, Claude takes an extra turn, at most three per session. Reminders add context. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#lessons">See the controls ↗</a></p></details>
-<details><summary>Which AI model does SkillRefit use to learn?</summary><p>The newest Claude Haiku, through your own Claude account. No extra key or account is needed. It reads your message, a few earlier ones and what failed before something worked. To turn it off, ask Claude to “turn off Haiku in SkillRefit”. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#lessons">What is sent ↗</a></p></details>
+<details><summary>Which AI model does SkillRefit use to learn?</summary><p>The newest Claude Haiku, through your own Claude account. No extra key or account is needed. It reads your message, a few earlier ones and what failed before something worked. Every few sessions it also reads your short requests of the last week, to notice what you keep asking for. To turn it off, ask Claude to “turn off Haiku in SkillRefit”. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#lessons">What is sent ↗</a></p></details>
 <details><summary>Does SkillRefit work in the Claude app?</summary><p>You can add it on Claude’s <a href="https://claude.ai/customize/plugins">plugin page</a> with <code>haider1998/SkillRefit</code>. Automatic learning needs hooks, which Claude Code and Cowork run and ordinary chat does not. There, ask Claude to remember a rule. We have not tested this route yet. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#use-it-in-the-claude-apps">Steps and limits ↗</a></p></details>
 <details><summary>What does SkillRefit store?</summary><p>SkillRefit can store lessons, skill text and up to seven days of prompts locally. Relevant reminders enter Claude’s context. Messages that may hold a rule go to Claude Haiku through your own Claude account. When enabled, usage reporting sends a random ID and activity. Optional diagnostics add version and diagnostic categories. The collector sees the connection IP. Prompt and project data are excluded from reports. Local secret scrubbing is pattern-based. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics">Reporting and opt-out ↗</a></p></details>
 <details><summary>How do I pause learning?</summary><p>Run <code>python3 ~/SkillRefit/skillrefit.py pause</code> from your project. Use <code>resume</code> to restart.</p></details>

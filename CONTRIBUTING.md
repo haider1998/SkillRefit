@@ -4,7 +4,7 @@ Use Python 3.11 or later for the development tools. The plugin itself must keep 
 
 ## How much to test
 
-Match the checks to the change. GitHub runs the full suite on every push.
+Match the checks to the change. GitHub runs the full suite once per pull request: on Linux, on Windows, and the plugin's tests on Python 3.9. A new job or step there must catch something the others cannot.
 
 | What changed | Run on your computer |
 |---|---|
@@ -12,7 +12,25 @@ Match the checks to the change. GitHub runs the full suite on every push.
 | Plugin code | The test files for that part |
 | Hooks | Those tests, and the `bench/*_smoke.py` script for that hook |
 | A new version | The tests for what changed, and an update from the last version |
-| Haiku's instructions, or what is learned | Optional: `bench/what_to_learn.py --live`. It uses your Claude account, so the maintainer decides first. It never runs by itself |
+| Haiku's instructions, or what is learned | The [benchmark on real sessions](#benchmark-on-real-sessions). It uses a Claude account, so a contributor can leave it to the maintainer. It never runs by itself |
+| A new version | The benchmark too, if anything about learning changed |
+
+### Benchmark on real sessions
+
+Every change to what SkillRefit learns is measured on the same real, published sessions, so we can see whether it helped.
+
+```sh
+python3 bench/real_sessions.py dev --score --show
+python3 bench/real_sessions.py held-out --compare
+```
+
+1. **Improve on `dev`.** Read what was missed or wrong there, and fix it.
+2. **Compare on `held-out`, once, when you are done.** It runs twice and prints your result next to the last release: lessons caught, share of good ones, wrong ones. Each line says better, worse, or within normal variation.
+3. **Put that table in the pull request.** A change that makes a line worse needs a good reason. “Within normal variation” means the benchmark shows no difference, so say what else the change is good for.
+
+Do not read the misses of `held-out` to improve the plugin. If they were read, that project moves to `dev` and a new one is needed. The first run downloads the sessions. Both commands call Claude Haiku many times and a larger model a few times, through your own account.
+
+For a release, the maintainer adds `--record VERSION`, which adds a line to `bench/real-sessions-history.json`. To add a project, pin its commit in `bench/real_sessions.py`, and have its answer key written by someone, or a model, that has not seen the plugin's results. Use only sessions that were published under an open licence, and never commit the sessions themselves.
 
 To run everything offline:
 
@@ -57,8 +75,8 @@ python3 bench/scenarios.py
 
 The publisher regenerates the marked README and homepage sections, Markdown and HTML skill guides, sitemap and llms.txt. It reads the plugin version from the manifest. Edit the rest of the README and website directly. Keep public examples synthetic. Link to the upstream skill and describe the part of the workflow that SkillRefit can verify. Keep diagrams readable without motion. The generator checks local page links, anchors, canonical URLs and the syntax of SVG, JSON-LD and sitemap files.
 
-Commit the source and generated files together. CI checks for drift. Site changes on main deploy through GitHub Pages after Python regression tests, installer tests, recall checks, documentation checks and offline examples pass. Manual deployment remains available.
+Commit the source and generated files together. CI checks for drift. Site changes on main deploy through GitHub Pages after the documentation and demo checks pass. The pull request has already run the tests. Manual deployment remains available.
 
-Before publishing a new version, update both plugin and marketplace manifests, regenerate documentation and wait for GitHub's checks. For a large release, also run `python3 tools/release_check.py --marketplace --loopback --latency` from an environment that permits loopback listeners. This gate does not push, deploy or make paid calls. Only publish after checking failed or unverified integration tests and reviewing the versioned changes.
+Before publishing a new version, update both plugin and marketplace manifests, regenerate documentation and wait for GitHub's checks. For a release, also run `python3 tools/release_check.py --marketplace --loopback --latency` on a Mac, which GitHub does not test, from an environment that permits loopback listeners. This gate does not push, deploy or make paid calls. Only publish after checking failed or unverified integration tests and reviewing the versioned changes.
 
 For search maintenance, check the [public sitemap](https://haider1998.github.io/SkillRefit/sitemap.xml) after deployment. Only a verified property owner or authorized user can manage submission in [Google Search Console](https://search.google.com/search-console). This project lives under a subpath, so [host-level robots rules](https://developers.google.com/crawling/docs/robots-txt/create-robots-txt) are outside the project site. The optional llms.txt is a reading index. Follow [Google’s search guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) for visible content and discovery.

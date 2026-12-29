@@ -170,7 +170,7 @@ def fixes(verbose, answers=None, show=False):
                     questions.append({"id": case["id"], **job["question"]})
                     counts["asked"] += 1
                     if answers:
-                        judge.record(db, job, {"rule": "", "skills": [], "this_project": False, "fix": "", "same_as": "",
+                        judge.record(db, job, {"rule": "", "skills": [], "this_project": False, "fixes": [], "same_as": "",
                                                **answers.get(case["id"], {})})
                 rows = db.execute("SELECT text,status FROM lessons").fetchall()
             used = " ".join(row["text"] for row in rows if row["status"] == "active").lower()

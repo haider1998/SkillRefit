@@ -34,7 +34,7 @@ Open a new Claude Code session and work as usual. There is nothing to configure.
 
 <!-- sync:release -->
 
-**0.5.0-alpha.5** · Windows, macOS and Linux · Python 3.9+ · Apache 2.0 · Learns with rules first, then Claude Haiku
+**0.5.0-alpha.6** · Windows, macOS and Linux · Python 3.9+ · Apache 2.0 · Learns with rules first, then Claude Haiku
 
 <!-- /sync:release -->
 
@@ -59,7 +59,7 @@ claude plugin install skillrefit --marketplace haider1998/SkillRefit
 
 Open a new Claude Code session after installing or updating. The first one says “SkillRefit is on” and that it learns with Claude Haiku. Type `/skillrefit:manage` at any time to check that it runs and see what it learned. For automatic updates, open `/plugin`, choose **Marketplaces**, then **skillrefit**, and turn on auto-update.
 
-**What Claude Code tells you at install.** “A hook reads every prompt you send” is correct: that is how SkillRefit notices “From now on…”. Fixed rules read them on your computer. When those cannot decide, Claude Haiku reads the message through your own Claude account. To turn Haiku off, ask Claude to “turn off Haiku in SkillRefit”. The hooks never approve, block or rewrite a tool call. [What is stored](docs/usage.md#data-and-recovery).
+**What Claude Code tells you at install.** “A hook reads every prompt you send” is correct: that is how SkillRefit notices “From now on…”. Fixed rules read them on your computer. When those cannot decide, Claude Haiku reads the message through your own Claude account. Every few sessions it also reads your short requests of the last week. To turn Haiku off, ask Claude to “turn off Haiku in SkillRefit”. The hooks never approve, block or rewrite a tool call. [What is stored](docs/usage.md#data-and-recovery).
 
 **If nothing happens**
 
@@ -83,6 +83,8 @@ On Windows, use `py -3 bench/demo.py`. The demo runs in a disposable project and
 
 **Ready to use it in Claude Code?** [Start in one project](#use-it-in-one-project) with the two-command quickstart. Or explore the interactive [Figma workflow](https://haider1998.github.io/SkillRefit/#demo?figma=0) and [proxy recovery](https://haider1998.github.io/SkillRefit/#demo?proxy=0) scenarios, which use optional shared workflow profiles. Run `python3 bench/site_demo.py` to verify all eighteen replay cases.
 
+**Measured on real work:** we replayed published sessions of a software company, on a project we had not looked at. in two runs, 28 of 41 saved lessons were good and 6 were wrong. The version before saved 31 good and 11 wrong of 60. SkillRefit caught 8 and 10 of 24 lessons worth learning. A second careful reader found 9. [Method and limits](docs/results.md#on-real-sessions)
+
 **Measured offline:** 14/14 direct cues recalled, 8/14 paraphrases recalled (up from 2/14), and 0/10 unrelated prompts triggered a reminder in the authored recall suite. A separate follow-up suite recalled 6/11 with 0/11 triggered controls. These are synthetic tests, not live-model performance or cost savings. [Results and reproduction commands](docs/results.md).
 
 ## What is stored
@@ -100,7 +102,7 @@ Think about the knowledge developers accumulate during normal work: component co
 | You say “From now on…” or “Remember:” | The rule is saved at once for all projects, without the job in the same message. Say “in this project” to limit it. |
 | You change your mind | A newer instruction puts the one it clearly contradicts on hold. |
 | You say “in this chat only” or “for now” | Nothing is saved. |
-| You state a rule in everyday words | Claude Haiku decides in the background whether it should last, and for which skill. |
+| You state a rule in everyday words, or keep asking for the same thing | Claude Haiku decides in the background whether it should last, and for which skill. |
 | A failed command works with another option or program | The fix is saved. If it weakens a safeguard (`--force`, `-k`, `sudo`), you are asked first. |
 | Claude finds another way round after a failure | Haiku decides whether it is worth keeping. It is used in this project, and everywhere once a second session shows it again. |
 | You prefer to approve | Run `python3 ~/.local/share/skillrefit/lessons/cli.py autonomy ask`. |
@@ -153,7 +155,7 @@ python3 skillrefit.py lesson adopt my-skill       # keep lines you typed into a 
 **What to know.**
 
 - Haiku runs through your own Claude account and counts toward your usage. `lesson judge off` stops it. If it cannot run, Claude takes an extra turn instead, at most three per session. Projects that opt into an isolated [workflow profile](docs/usage.md#share-workflows-across-selected-projects) use deterministic profile learning without global lesson hooks. Both are skipped in scripted `claude -p` runs. `SKILLREFIT_REFLECT=off` disables both.
-- Lessons are stored locally. Your last ten prompts per session are kept, scrubbed and truncated, for up to seven days to check that a lesson quoted as yours is really yours.
+- Lessons are stored locally. Your last ten prompts per session are kept, scrubbed and truncated, for up to seven days to check that a lesson quoted as yours is really yours and to notice requests you repeat.
 - Secret scrubbing, contradiction and temporary-request checks are pattern based and work in English, so review your lessons now and then.
 - Local cue matching can still miss paraphrases (8 of 14 recalled in the authored `bench/lessons_recall.py` cases, up from 2 of 14). The session index provides additional coverage while your lessons fit in about 3,000 characters.
 - SkillRefit keeps a local copy of each installed skill's text to detect changes.

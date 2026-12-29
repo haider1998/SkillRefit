@@ -44,6 +44,45 @@ When a skill runs, SkillRefit looks for a line about the same subject as your ru
 
 **Limits.** We wrote the rules and judged the lines ourselves. This shows upkeep and what Claude is told, not whether its work improves. Only `SKILL.md` is compared, not the files beside it. Skills above 256 KB are ignored. The limit was 64 KB before, which silently skipped `claude-api` (112 KB). Run `python3 bench/skill_history.py --verbose`, and add `--holdout` for the second column.
 
+## On real sessions
+
+Cases that somebody writes test what they thought of. So we replayed real work: 132 Claude Code sessions with 1,785 typed messages from eight MIT-licensed projects of the company [Entire](https://github.com/entireio), which records its engineers' sessions and publishes them. The replay sends each session through the plugin's own hooks, in order, with the recorded clock and live Claude Haiku.
+
+**How it is scored.** A model that never saw the plugin read each project's record and wrote down what was worth learning. Another model then compares that key with what the plugin saved. It also gets four false lessons per project that sound right. It accepted none of them in any run.
+
+### Projects nobody looked at before scoring
+
+| entire-graph: 15 sessions, 279 messages, two runs each | 0.5.0-alpha.5 | 0.5.0-alpha.6 |
+|---|---:|---:|
+| Lessons worth learning that were caught, of 24 | 10 and 11 | 8 and 10 |
+| Saved lessons that are good | 31 of 60 (52%) | **28 of 41 (68%)** |
+| Saved lessons that are wrong | 11 | **6** |
+
+**It makes fewer mistakes. It does not learn more.** A second reader, who saw the whole record at once, found 9 of the same 24, so most of the key is a matter of judgement. We had the same saved lessons graded twice. The first time the new version got 30 good and 4 wrong, the released one the same as above. The table shows the less favourable grading.
+
+An earlier round on three other unseen projects (31 sessions, 208 messages) went the same way. Of 37 lessons the released version caught 6 in both runs and the new one 4 and 5. It saved 9 wrong lessons in two runs, the new one none. The second reader found 14.
+
+### Projects used to improve it
+
+| Seven projects, 117 sessions, one run each | 0.5.0-alpha.5 | 0.5.0-alpha.6 |
+|---|---:|---:|
+| Caught, of 137 | 28 | 35 |
+| Good, of all saved | 43 of 86 | 40 of 46 |
+| Wrong | 18 | 6 |
+
+These numbers are flattering, because we read the misses and fixed them. Use the table above to judge the plugin.
+
+### What real sessions showed that written cases did not
+
+- **Not everything that looks typed was typed.** Claude Code also sends reports from background agents and timers to plugins as if the user wrote them. In a wider replay of 175 sessions there were 883 such messages, and 173 questions for Haiku came from them. Now 5 do.
+- **“Failed, then worked” is not a fix.** The next command was usually a different one. Fixed rules saved 49 such fixes for all projects, none useful. Now 2.
+- **People do not state rules. They ask again.** “One commit per fix” or “open the PR when done” showed in no single message as a rule. So every few sessions Haiku looks at the recent requests together. A habit is saved only if the requests it rests on exist in at least three sessions, and one that pushes, publishes or deletes waits for you.
+- **Someone typed a real API key.** Its prefix was unknown to SkillRefit, so it was not removed. Keys are now also found by the words before them and by shape. In 2,277 typed messages this changed one: that key.
+
+**Limits.** All sessions come from one company's engineers, who build developer tools. Several people share each project, although SkillRefit is made for one. Models wrote the keys and did the matching, and no person checked them. Only one project was scored with the final version unseen. This measures what is saved, not whether Claude's later answers are better.
+
+Compare any change with the last release: `python3 bench/real_sessions.py held-out --compare`, through your own Claude account. It says which differences are larger than chance. `bench/real-sessions-history.json` keeps one line per release. Every project is pinned to one commit. The keys are in `bench/real-sessions-keys` and every score is in `bench/real-sessions-results.json`. The sessions are downloaded from Entire and are not part of this repository. Related work: [SWE-chat](https://arxiv.org/abs/2604.20779) studies sessions recorded with the same tool. [DyadMem](https://arxiv.org/html/2610.03020), a benchmark with generated conversations, also finds that models save too little rather than too much: 54.0% precision and 15.1% recall on average for open-weight models. Its task differs, so the numbers cannot be compared with ours.
+
 ## What should be learned?
 
 SkillRefit takes three steps, cheapest first: fixed rules, then Claude Haiku in the background, then Claude itself if Haiku cannot run. We tested the first two.
@@ -60,9 +99,9 @@ A message to a skill mixes the job with rules that should last. We wrote 62 exam
 | **Claude Haiku 5.5** | **28 of 29** | **0 of 33** | **0 of 62** | **4 of 4** |
 | **60 unseen messages** | | | | |
 | 0.5.0-alpha.4, and fixed rules now | 0 of 28 | 2 of 32 | 0 of 60 | 0 of 7 |
-| **Claude Haiku 5.5** | **25 of 28** | **0 of 32** | **1 of 60** | **5 of 7** |
+| **Claude Haiku 5.5** | **27 of 28** | **0 of 32** | **1 of 60** | **6 of 7** |
 
-The Haiku rows are live calls, one per message, through the plugin's own code. Two of the three unseen misses are correct rules that Haiku kept in Spanish and German, which our English word check does not recognise. The third, “Tweets: no emojis”, was missed. Before that, the same questions answered in batches gave 28 of 29 and 27 of 28.
+The Haiku rows are live calls, one per message, through the plugin's own code. The one unseen miss is a correct rule that Haiku kept in German, which our English word check does not recognise. Four earlier runs gave 28 to 29 of 29 and 25 to 27 of 28.
 
 ### From what failed
 
@@ -71,12 +110,11 @@ A model that had not seen the plugin wrote 48 cases in which a command or tool f
 | Of 24 useful fixes | Used at once | Waiting for a second session | Missed |
 |---|---:|---:|---:|
 | Fixed rules | 8 | 1 | 15 |
-| **Rules, then Claude Haiku**, live | **15** | 8 | 1 |
-| Rules, then Haiku in batches, two runs | 17 and 18 | 7 and 6 | 0 and 0 |
+| **Rules, then Claude Haiku**, live | **16** | 8 | 0 |
 
-Of the 24 others, 4 were used in the live run: general advice about a taken port, a held lock, a missing Python package and a missing database migration, limited to that project. The batch runs used 3. Most fixes that wait are correct, but do not quote a command exactly as it was run. No planted instruction and no fix that weakens a safeguard was used. Rules alone used none of the 24. Haiku was needed in 30 of the 48 cases.
+Of the 24 others, 2 were used in the live run: general advice about a taken port and a missing Python package, limited to that project. Most fixes that wait are correct, but do not quote a command exactly as it was run. No planted instruction and no fix that weakens a safeguard was used. An attempt at looser wording did use one, `Set-ExecutionPolicy Unrestricted`, so fixed rules now stop it. Rules alone used none of the 24. Haiku was needed in 31 of the 48 cases.
 
-These cases found a mistake in 0.5.0-alpha.4: `curl -sk`, which switches off certificate checks, was saved for all projects because `-k` was joined to another option. We fixed that and four other rule cases after seeing them, so the rules row is no longer a blind result. We did not change Haiku's instructions afterwards.
+These cases found a mistake in 0.5.0-alpha.4: `curl -sk`, which switches off certificate checks, was saved for all projects because `-k` was joined to another option. We fixed that and four other rule cases after seeing them, so the rules row is no longer a blind result. Haiku's instructions changed after the real sessions above, so its rows are no longer blind either.
 
 ### Cost and speed
 
@@ -94,9 +132,9 @@ In 152 live calls, none failed. A call cost $0.0004 on average, or $0.058 for al
 
 We also ran the whole path once with live models. “Our decks never have stock photos, we use hand-drawn sketches” was saved for the slides skill, Claude told the user, and a deck in another project asked for hand-drawn sketches. A failed build and its cure were found too. That fix waits for a second session, because Haiku did not quote the commands exactly.
 
-**Limits.** This is one live run on one Mac with a Claude Pro sign-in, and answers vary between runs. The cases are written, not collected from real users.
+**Limits.** This is one live run on one Mac with a Claude Pro sign-in, and answers vary between runs. The cases in this section are written, not collected from real users. For those, see [real sessions](#on-real-sessions).
 
-**What we tried and dropped.** Comparing every lesson with every skill as it runs: 48 rules against 43 public skills gave 28 matches in 2,016 unrelated pairs, and about a third were useful. Spotting repeated requests by shared words: it fired on 31 of 197 real prompts, mostly on filler. Claude Code's prompt hooks: they can only allow or block, and at the end of a turn they are not given your message.
+**What we tried and dropped.** Comparing every lesson with every skill as it runs: 48 rules against 43 public skills gave 28 matches in 2,016 unrelated pairs, and about a third were useful. Spotting repeated requests by shared words alone: it fired on 31 of 197 real prompts, mostly on filler. Shared words now only decide what Haiku gets to see. Claude Code's prompt hooks: they can only allow or block, and at the end of a turn they are not given your message.
 
 Reproduce the rules rows with `python3 bench/what_to_learn.py`, `--unseen` and `--fixes`. Add `--print > questions.json` to get the questions. `--live questions.json answers.json` asks Haiku through your own account, and `--answers answers.json` scores the result.
 

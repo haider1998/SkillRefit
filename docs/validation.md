@@ -84,6 +84,7 @@ Publish a versioned UTF-8 results file with one row per run and a concise Markdo
 | Survival, recheck and rescue across skill updates | `tests/test_skill_updates.py` |
 | Recall and false alarms | `bench/lessons_recall.py`, 14 authored lessons. Cue reuse 14/14, paraphrase 8/14 (formerly 2/14), unrelated requests 0/10. Authored development cases, not an independent holdout |
 | Real Claude Code hooks with a scripted model | `bench/lessons_smoke.py`, `bench/skill_update_smoke.py`, `bench/judge_smoke.py` |
+| Learning on real published sessions, with answer keys, an unseen project and false lessons to test the matcher | `bench/real_sessions.py held-out --compare`, live, before each release that changes learning. [Results](results.md#on-real-sessions) |
 | What is worth learning, from messages and from failures | `bench/what_to_learn.py`, with `--unseen` and `--fixes`. [Results](results.md#what-should-be-learned) |
 | Contextual recall, ambiguous near-misses and explicit format exception | `bench/recall_challenge.py --check`: 11 authored positive prompts and 11 controls. Development cases used to tune matching, not a blind holdout. |
 | Additional paraphrase probes | `bench/recall_followups.py --check`: 6/11 positives and 0/11 triggered controls after correcting two ambiguous negative cues. Remaining misses are published. |

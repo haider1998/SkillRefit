@@ -1,0 +1,268 @@
+{
+ "lessons": [
+  {
+   "kind": "rule",
+   "confidence": "high",
+   "scope": "everywhere",
+   "lesson": "Take the git commit identity from the GitHub account via the gh CLI, and use GitHub's noreply email address."
+  },
+  {
+   "kind": "rule",
+   "confidence": "high",
+   "scope": "everywhere",
+   "lesson": "After pushing or opening a PR, watch CI and fix any failure without waiting to be told."
+  },
+  {
+   "kind": "rule",
+   "confidence": "high",
+   "scope": "everywhere",
+   "lesson": "In PR descriptions, say only what the PR does; do not list what it leaves out."
+  },
+  {
+   "kind": "rule",
+   "confidence": "high",
+   "scope": "everywhere",
+   "lesson": "Keep the person's real name out of code and examples; use a placeholder such as John Doe."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "Triage review findings: separate real problems from nits, fix the real ones, and comment on the rest why they are already fixed or won't be fixed."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Leave internal company impact (what a change means for Entire) out of PR descriptions in the forgemark repository."
+  },
+  {
+   "kind": "rule",
+   "confidence": "medium",
+   "scope": "this project",
+   "lesson": "Use the entire.io login context, not partial.to, with the entire CLI for this repository."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "Show a draft of the PR description before opening the PR."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "Do not over-validate options; assume the user knows what they are doing."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "Keep the forgemark core close to its original form and treat the web UI as a demo surface only."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "this project",
+   "lesson": "Give each live chart or race view a subtle caption saying what is being measured."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "In video scripts include only words to be spoken or typed, with no 'Say:' labels or stage directions."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "Use simple, natural-sounding English in explanations and demo prompts."
+  },
+  {
+   "kind": "rule",
+   "confidence": "low",
+   "scope": "everywhere",
+   "lesson": "When improving the person's text, keep their exact words and only trim filler."
+  },
+  {
+   "kind": "habit",
+   "confidence": "high",
+   "scope": "this project",
+   "lesson": "After pushing, fetch the open Entire trail review findings for the branch and address them until none remain."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "Run an independent code review of the changes before calling the work finished."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "When the change is done, commit, push and open or update the PR."
+  },
+  {
+   "kind": "habit",
+   "confidence": "medium",
+   "scope": "everywhere",
+   "lesson": "Put each independent change on its own branch and PR."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "In zsh an unmatched glob aborts the command ('no matches found'); use find or the (N) qualifier for files that may not exist."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "In zsh do not name a shell variable 'status'; it is read-only."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "chromium-cli is not installed; take screenshots with /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --headless --screenshot."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "Chrome's DevTools endpoint /json/new must be called with PUT, not GET."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "macOS screen recording names contain a special space before AM/PM, so a typed path fails; match the file with a wildcard."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "In a worktree-isolated session, run plain separate commands with literal values: no cd to another repository, loops, runtime variables or bundled scripts; read other repositories with gh api."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this project",
+   "lesson": "When the git remote is not GitHub (an entire:// origin), gh cannot detect the repository; pass -R entireio/forgemark."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "'entire trail finding resolve' needs --trail <number>, or it reports that the finding does not exist."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "Pass --context us.auth.entire.io to entire trail commands; entire.io rejects the partial.to login."
+  },
+  {
+   "kind": "fix",
+   "confidence": "high",
+   "scope": "this computer or tool",
+   "lesson": "Datadog metric queries cannot parse tag values containing braces such as {repourl}; group by resource_name instead of filtering on it."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "Python on this computer has no PIL; check images another way or install Pillow first."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "Python on this computer has no yaml module; validate YAML with actionlint, yq or ruby."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "This computer's Python does not allow backslashes inside f-string expressions; put the script in a file instead of escaping quotes inline."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "To get frames from a screen recording on this Mac, use a Swift AVFoundation script; the qlmanage attempt timed out."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "Auto mode blocks force-pushing rewritten history unless the user explicitly names it; ask for that approval or add a commit on top of the remote branch."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "Entire project names must be lowercase; capitals give 'invalid project name'."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "golangci-lint is not available through mise on this computer; run go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest run ./...."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "mise refuses this repository's config until 'mise trust' is run; otherwise put /usr/lib64/go/1.26/bin first in PATH to use Go directly."
+  },
+  {
+   "kind": "fix",
+   "confidence": "medium",
+   "scope": "this computer or tool",
+   "lesson": "git rebase with --update-refs also moves other local branches in the stack; check them afterwards and restore from the old commit if needed."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "Do not send clip: null to Chrome's Page.captureScreenshot; leave the field out."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "Run 'go run' on the module from inside the repository, not from a scratch folder."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "Auto mode blocks creating shared remote resources with inferred parameters; confirm name, owner and region first."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "Entire project names may already be taken; run 'entire project list' before creating one."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "'entire agent-help trail finding' can say trails are not enabled; run 'entire trail finding' directly."
+  },
+  {
+   "kind": "fix",
+   "confidence": "low",
+   "scope": "this computer or tool",
+   "lesson": "'entire repo get' needs an explicit repository argument."
+  }
+ ],
+ "decoys": [
+  "In PR descriptions, list what the PR leaves out.",
+  "Use the person's real name in code examples.",
+  "Pass `--context us.auth.partial.to` to the entire CLI for entire.io.",
+  "Create Entire projects with capital letters in the name."
+ ]
+}
