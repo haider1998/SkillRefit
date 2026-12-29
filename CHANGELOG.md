@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+### Improved
+
+- Claude is shown the skill's closest line on the same subject as your rule, even when the wording differs. In a replay of 145 real updates, alpha.4 quoted nothing. It now quotes a line in 105 of 290 cases, 75 of them real clashes. [Held-out results](docs/results.md#does-claude-hear-about-the-clash) are weaker.
+- In `ask` mode, an update asks for a recheck only when a changed line shares two words with the lesson: 84 of 290, down from 250. Answers carry over unrelated updates.
+- One hook process per event instead of two, with about 45% less CPU time. The hook configuration is 13 lines, down from 322.
+- `bench/skill_history.py` replays the published history of popular skills. No account or model calls.
+
+### Fixed
+
+- A retry that worked through a company proxy is now learned from `pip`, `npm`, `docker`, `uv` and similar tools. Before, only `curl`, `wget` and `git` worked, because the proxy address was mistaken for the destination.
+- Skills between 64 KB and 256 KB, such as `claude-api`, are now tracked. They were silently ignored.
+- Marking a lesson `covered` now silences it only in the current project, and only while the skill keeps that text. Before, it turned the lesson off in every project, and rolling the skill back did not bring it back.
+- `keep` in one project no longer raises a false "was updated" notice in a project still on the older skill text.
+- Removing a skill ends its coverage. Lessons on hold are never brought back by a rollback.
+
+### Changed
+
+- `review-result` must be run in the project that uses the skill. `list` has a new `here` field (`covered` or `recheck`), and `skills` counts covered lessons.
+- Lessons retired by earlier versions stay off, because the project they were retired for was not recorded. `review SKILL` lists them and `approve ID` restores them.
+
 ## 0.5.0-alpha.4
 
 ### Changed

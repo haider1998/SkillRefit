@@ -86,6 +86,7 @@ Publish a versioned UTF-8 results file with one row per run and a concise Markdo
 | Real Claude Code hooks with a scripted model | `bench/lessons_smoke.py`, `bench/skill_update_smoke.py` |
 | Contextual recall, ambiguous near-misses and explicit format exception | `bench/recall_challenge.py --check`: 11 authored positive prompts and 11 controls. Development cases used to tune matching, not a blind holdout. |
 | Additional paraphrase probes | `bench/recall_followups.py --check`: 6/11 positives and 0/11 triggered controls after correcting two ambiguous negative cues. Remaining misses are published. |
+| Reviews scoped to one project and skill text: rollback, second project, removal, undo | `tests/test_skill_updates.py`, `bench/upgrade_probe.py` |
 | Local marketplace install and upgrade, stale lesson review, retirement and removal | `bench/marketplace_offline.py`; no model calls |
 
 Not yet measured: whether a live model writes useful lessons, follows them, or judges a stale one correctly. Run 20 or more real tasks with SkillRefit on and off. Count repeated instructions, failed tool calls, lessons you would keep and extra tokens. Publish misses along with wins.

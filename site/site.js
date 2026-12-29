@@ -98,7 +98,7 @@ const examples = {
   checkout: ['Same skill', 'Different folder', 'Different skill'],
   notes: ['Meeting minutes', 'Plain text', 'New topic']
 }
-let example = 'tests'
+let example = 'figma'
 let selected = 0
 
 function showReplay(name, index, userAction = false) {

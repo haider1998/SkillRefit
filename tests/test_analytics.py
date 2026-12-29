@@ -1,4 +1,3 @@
-import io
 import json
 import os
 import subprocess
@@ -41,9 +40,7 @@ class Analytics(RefitFixture, TestCase):
             def prompt():
                 event = dict(session_id="a", cwd=str(self.project), hook_event_name="UserPromptSubmit",
                              prompt="private text")
-                stream = io.TextIOWrapper(io.BytesIO(json.dumps(event).encode()))
-                with patch.object(sys, "stdin", stream):
-                    hook.main()
+                hook.main(json.dumps(event).encode())
 
             with patch.object(reporting.subprocess, "Popen") as spawn:
                 prompt()

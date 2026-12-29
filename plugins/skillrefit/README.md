@@ -1,6 +1,6 @@
 # SkillRefit — Self-learning AI skills for Claude Code
 
-**Claude remembers your project. SkillRefit personalizes your skills.** Say it once. Your rule stays with the skill, in every project and after every update. Skill files stay untouched, and there is nothing to approve or maintain.
+**Correct Claude once. Your skills remember.** SkillRefit learns how you work while you work, and gives your rules back in new chats, new projects and after skill updates. Skill files stay untouched, and there is nothing to approve or maintain.
 
 [Interactive demo](https://haider1998.github.io/SkillRefit/#demo) · [Source and full documentation](https://github.com/haider1998/SkillRefit) · [Validation results](https://github.com/haider1998/SkillRefit/blob/main/docs/results.md)
 

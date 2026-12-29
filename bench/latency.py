@@ -1,4 +1,4 @@
-"""Measure fresh hook processes on an isolated synthetic project."""
+"""Measure fresh hook processes, both engines, on an isolated synthetic project."""
 import json
 import math
 import os
@@ -30,7 +30,7 @@ def main(n=30):
             ]:
                 raw = json.dumps(dict(session_id=str(i), cwd=str(root), hook_event_name=kind, **extra))
                 start = time.perf_counter()
-                result = subprocess.run([sys.executable, "-I", "-S", SCRIPTS / "hook.py"], input=raw, **common)
+                result = subprocess.run([sys.executable, "-I", "-S", SCRIPTS / "run.py"], input=raw, **common)
                 ms = (time.perf_counter() - start) * 1000
                 if kind == "UserPromptSubmit" and "compact" not in result.stdout:
                     raise RuntimeError("Missing reminder")

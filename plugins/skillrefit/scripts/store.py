@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import sqlite3
 import stat
 import time
@@ -21,6 +22,25 @@ CREATE TABLE checks(name TEXT, config TEXT, verdict TEXT, PRIMARY KEY(name,confi
 CREATE TABLE recovery(kind TEXT, session TEXT, ts INTEGER, PRIMARY KEY(kind,session));
 PRAGMA user_version=1;
 """
+
+STOP = set("""a an and are as at be but by can do does for from have i if in into is it its me my
+next of on or our please should so that the their them then there these this to use using
+want we when whenever will with you your always remember time going forward now create
+make build add get set run need also work same file project repo new all any""".split())
+
+
+def words(text):
+    out, seen = [], set()
+    for match in re.finditer(r"[^\W\d_]\w{2,}", text.lower()):
+        w = match[0]
+        if len(w) > 4 and w.endswith("s") and not w.endswith("ss"):
+            w = w[:-1]
+        if w not in STOP and w not in seen:
+            seen.add(w)
+            out.append(w)
+            if len(out) == 40:
+                break
+    return out
 
 
 def digest(value):

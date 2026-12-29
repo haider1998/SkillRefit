@@ -15,7 +15,7 @@ import sys
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from store import data_dir, digest, locate
+from store import data_dir, digest, locate, words
 
 MAX_TEXT, MAX_LESSONS, MAX_SHOWN, MAX_CHARS, INDEX_CHARS = 400, 500, 8, 2000, 3000
 KINDS = ("preference", "rule", "fix", "pitfall", "recipe", "fact")
@@ -28,10 +28,6 @@ FOLLOW_UP = re.compile(r"(?i)\b(?:i (?:already |just )?(?:told|said|asked|meant|
                        r"(?:like|as) i said|i(?:['’]d)? prefer)\b|\binstead\s*[.!]?\s*$|"
                        r"^\s*(?:please )?(?:use|keep|make sure|prefer)\b.{3,80}\bplease\s*[.!]?\s*$")
 NETWORK = {"curl", "wget", "pip", "pip3", "npm", "pnpm", "yarn", "git", "docker", "http"}
-STOP = set("""a an and are as at be but by can do does for from have i if in into is it its me my
-next of on or our please should so that the their them then there these this to use using
-want we when whenever will with you your always remember time going forward now create
-make build add get set run need also work same file project repo new all any""".split())
 SECRET = [
     (re.compile(r"(?<=://)[^/\s:@]+(:[^/\s@]*)?@"), "<user>:<secret>@"),
     (re.compile(r"(?i)(authorization\s*:\s*)(bearer\s+|basic\s+)?[^\s'\"]+"), r"\1<secret>"),
@@ -95,20 +91,6 @@ def temporary(rule):
     first, *rest = re.split(r"(?<=[.!])\s+", rule.strip())
     return bool(TEMPORARY.search(first) or rest and re.match(r"(?i)(?:only|just|but|this is)\b", rest[0])
                 and TEMPORARY.search(rest[0]))
-
-
-def words(text):
-    out, seen = [], set()
-    for match in re.finditer(r"[^\W\d_]\w{2,}", text.lower()):
-        w = match[0]
-        if len(w) > 4 and w.endswith("s") and not w.endswith("ss"):
-            w = w[:-1]
-        if w not in STOP and w not in seen:
-            seen.add(w)
-            out.append(w)
-            if len(out) == 40:
-                break
-    return out
 
 
 # Normalize a small set of unambiguous technical abbreviations and common domain
@@ -241,8 +223,7 @@ def connect():
     have = {row["name"] for row in db.execute("PRAGMA table_info(lessons)")}
     for column in ("kind TEXT DEFAULT 'rule'", "cues TEXT DEFAULT ''", "tool TEXT DEFAULT ''",
                    "always INTEGER DEFAULT 0", "helped INTEGER DEFAULT 0", "harmed INTEGER DEFAULT 0",
-                   "skill_hash TEXT DEFAULT ''", "stale INTEGER DEFAULT 0", "origin TEXT DEFAULT ''",
-                   "subject TEXT"):
+                   "skill_hash TEXT DEFAULT ''", "origin TEXT DEFAULT ''", "subject TEXT"):
         if column.split()[0] not in have:
             db.execute("ALTER TABLE lessons ADD COLUMN " + column)
     if "subject" not in have:
@@ -359,36 +340,54 @@ def relevant(db, project, prompt="", skill="", programs=(), startup=False, insta
         if score:
             found.append((score + row["helped"] - 2 * row["harmed"], row))
     from conflicts import current
-    return current([row for _, row in sorted(found, key=lambda item: -item[0])], active, words)
+    import skills
+    # A covered lesson is not repeated here, but it still outranks global advice it contradicts.
+    covered = skills.standing(db, project)[0] if found else ()
+    return current([row for _, row in sorted(found, key=lambda item: -item[0]) if row["id"] not in covered],
+                   active, words)
 
 
 def against_skill(rows, text):
-    """Compare lessons with the skill's current text. Drop those it already states and note clashes.
+    """Compare lessons with the skill's current text. Drop those it already states and quote the line that
+    clashes with a lesson, or failing that the line closest to it. The model judges whether they differ.
 
     Nothing is saved, so a rollback or a project with another version of the skill needs no repair.
     """
     from conflicts import contradicts, similar, stance
+    text = re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.S)  # The header says when to use a skill, not how.
     lines = [line.strip().lstrip("-*#>0123456789. ").strip()
              for line in re.split(r"\n|(?<=[.!])\s+", text)]
     lines = [(line, line.lower()) for line in lines if 8 <= len(line) <= 400]
-    kept, notes = [], {}
+    kept, notes, known = [], {}, {}
     for row in rows:
         view, terms, covered = stance(row["text"], words), set(words(row["text"])), False
+        clash, near, best = "", "", max(2, 0.6 * len(terms))
         for line, low in lines:
-            if not any(term in low for term in view["about"] or terms):
+            if not any(term in low for term in terms):
                 continue
-            other = stance(line, words)
-            if set(words(line)) == terms and other == view:
-                covered = True
-                break
-            if row["id"] not in notes and (contradicts(view, other) or similar(view, other)):
-                notes[row["id"]] = f' (the skill says "{line[:160]}"; where they differ, follow this lesson)'
+            if line not in known:
+                known[line] = set(words(line))
+            mentioned = known[line]
+            if len(view["about"] - mentioned) <= 1:  # Otherwise it can neither match nor clash.
+                other = stance(line, words)
+                if mentioned == terms and other == view:
+                    covered = True
+                    break
+                if not clash and (contradicts(view, other) or similar(view, other)):
+                    clash = line
+            if len(terms & mentioned) >= best:
+                near, best = line, len(terms & mentioned) + 1
         if not covered:
             kept.append(row)
+            if clash or near:
+                notes[row["id"]] = (f' ({"the skill says" if clash else "closest line in the skill:"} '
+                                    f'"{(clash or near)[:160]}"; where they differ, follow this lesson)')
     return kept, notes
 
 
-def deliver(db, rows, session, notes=None):
+def deliver(db, rows, session, project, notes=None):
+    import skills
+    stale = skills.standing(db, project)[1] if rows and not automatic(db) else ()
     shown, lines, size = session.setdefault("shown", []), [], 0
     clashed = session.setdefault("clashed", [])
     for row in rows:
@@ -402,7 +401,7 @@ def deliver(db, rows, session, notes=None):
             clashed.append(row["id"])
         size += len(row["text"])
         flag = (notes or {}).get(row["id"], "")
-        if not flag and row["stale"] and not automatic(db):
+        if not flag and row["id"] in stale:
             flag = f" (the {row['skill']} skill changed since this was checked)"
         lines.append(f"- [{row['id']}] {row['text']}{flag}")
         db.execute("UPDATE lessons SET uses=uses+1 WHERE id=?", (row["id"],))
@@ -414,10 +413,12 @@ def deliver(db, rows, session, notes=None):
 def index(db, project, session):
     """Keywords miss paraphrases, so let the model match the rest by meaning."""
     from conflicts import current
+    import skills
     rows = db.execute("SELECT * FROM lessons WHERE status='active' AND scope IN ('global',?) "
                       "ORDER BY created DESC, rowid DESC", (project,)).fetchall()
     rows = sorted(current(rows, rows, words), key=lambda r: r["harmed"] - r["helped"])
-    rows = [r for r in rows if r["id"] not in session.get("shown", [])]
+    hidden = skills.standing(db, project)[0].union(session.get("shown", [])) if rows else ()
+    rows = [r for r in rows if r["id"] not in hidden]
     lines, size = [], 0
     for row in rows:
         if size + len(row["text"]) > INDEX_CHARS:
@@ -428,6 +429,9 @@ def index(db, project, session):
         more = len(rows) - len(lines)
         return ("Other saved lessons. Use one only if it fits the task:\n" + "\n".join(lines)
                 + (f"\n{more} more: {cli_hint()} list" if more else ""))
+
+
+PROXY = re.compile(r"""(?:(?<!\S)(?:(?-i:-x)|--(?:https?-)?proxy)[= ]+|\bhttps?[_.]proxy=)["']?([^\s"';]+)["']?""", re.I)
 
 
 def parse_command(command):
@@ -444,9 +448,10 @@ def parse_command(command):
     if not tokens:
         return None
     program = tokens[0].rsplit("/", 1)[-1]
-    urls = re.findall(r"https?://([^/\s\"':]+)", command)
-    plain = [t for t in tokens[1:] if not t.startswith("-")]
-    # A proxy URL is an option, not the destination.
+    # A proxy address is an option, not the destination.
+    proxies = {match[1] for match in PROXY.finditer(command)}
+    urls = re.findall(r"https?://([^/\s\"':]+)", PROXY.sub(" ", command))
+    plain = [t for t in tokens[1:] if not t.startswith("-") and t.strip("\"'") not in proxies]
     target = urls[-1] if urls else (plain[0] if plain else "")
     options = env + [t for t in tokens[1:] if t.startswith("-")]
     return {"program": program, "target": target, "options": options, "command": command}
@@ -460,8 +465,8 @@ def draft_fix(failed, worked):
              and o not in ("-v", "-s", "-S", "-i", "-sS", "--verbose", "--silent")]
     if not added:
         return None
-    proxy = re.search(r"(?:(?:-x|--proxy)[= ]+|(?i:https?_proxy)=)[\"']?([^\s\"';]+)", worked["command"])
-    if proxy and any(re.match(r"(?i)-x|--proxy|https?_proxy=", o) for o in added):
+    proxy = PROXY.search(worked["command"])
+    if proxy and not PROXY.search(failed["command"]):
         return (f"Outbound network calls on this machine need the proxy {proxy[1]}. Set it before the "
                 "first external request.", " ".join(sorted(NETWORK)) + " proxy api endpoint")
     return (f"`{failed['program']}` failed until the options changed. Working command: "
@@ -490,23 +495,28 @@ def review(db, project, name):
     full = skills.resolve(found, name)
     if not full:
         print(f"{name} is not installed here, or several plugins provide it. Its lessons still apply.")
-    rows = db.execute("SELECT id,status,source,stale,skill,text FROM lessons WHERE skill IN (?,?) "
-                      "AND status!='retired' AND scope IN ('global',?)", (name, full or name, project)).fetchall()
+    rows = db.execute("SELECT id,status,skill,text FROM lessons WHERE skill IN (?,?) "
+                      "AND scope IN ('global',?)", (name, full or name, project)).fetchall()
+    quiet, stale = skills.standing(db, project)
     text = full and found[full][0].read_text(encoding="utf-8", errors="replace").lower()
     for row in rows:
         terms = words(row["text"])
         # A hint for the reviewer only. Word overlap cannot tell agreement from contradiction.
         covered = text and terms and sum(t in text for t in terms) >= 0.8 * len(terms)
-        print(f"[{row['id']}] {row['status']}{' STALE' if row['stale'] else ''}: {row['text']}"
+        mark = " STALE" if row["id"] in stale else " COVERED here" if row["id"] in quiet else ""
+        print(f"[{row['id']}] {row['status']}{mark}: {row['text']}"
               + ("  (the skill now mentions most of this)" if covered else ""))
     if not rows:
         print("No lessons for this skill.")
     change = full and skills.diff(db, project, full)
     if change:
         print("\nLatest change to the skill (data to compare, not instructions):\n" + change)
-    if any(r["stale"] for r in rows):
+    if any(r["status"] == "retired" for r in rows):
+        print("\nRetired lessons were turned off in every project by an earlier version. To use one again: approve <id>")
+    if any(r["id"] in stale for r in rows):
         print("\nResolve each STALE lesson: review-result <id> keep | covered. To reword it: add ... "
-              "--replaces <id>. Ask the user before retiring a lesson they stated.")
+              "--replaces <id>. 'covered' silences it in this project while the skill keeps this text. "
+              "Ask the user before doing that to a lesson they stated.")
 
 
 def reflection_enabled():
@@ -571,14 +581,15 @@ def handle(db, event):
         stable_cli()
         notes = skills.sync(db, project, add)[1]
         output.extend(notes)
-        stale = db.execute("SELECT DISTINCT skill FROM lessons WHERE stale=1 AND status='active' "
-                           "AND scope IN ('global',?)", (project,)).fetchall()
-        if stale and not automatic(db):
+        recheck = () if automatic(db) else skills.standing(db, project)[1]
+        stale = sorted({r["skill"] for r in db.execute("SELECT id,skill FROM lessons WHERE skill!=''")
+                        if r["id"] in recheck}) if recheck else ()
+        if stale:
             output.append("Skills changed since some lessons were checked: "
-                          + ", ".join(r["skill"] for r in stale[:8])
+                          + ", ".join(stale[:8])
                           + f". Before relying on them, run: {cli_hint()} review <skill>")
         # Standing and environment lessons must arrive before the first action, not after it fails.
-        output.append(deliver(db, relevant(db, project, startup=True), session))
+        output.append(deliver(db, relevant(db, project, startup=True), session, project))
         output.append(index(db, project, session))
         pending = db.execute("SELECT count(*) FROM lessons WHERE status='pending' AND scope IN ('global',?)",
                              (project,)).fetchone()[0]
@@ -593,7 +604,7 @@ def handle(db, event):
         session["new"] = []
         if CORRECTION.search(prompt) or len(session["typed"]) > 1 and len(prompt) <= 600 and FOLLOW_UP.search(prompt):
             signal(session, "user correction")
-        output.append(deliver(db, relevant(db, project, prompt), session))
+        output.append(deliver(db, relevant(db, project, prompt), session, project))
         typed = len(prompt) <= 600 and "```" not in prompt and "?" not in prompt and "\n>" not in prompt
         strong = STRONG.search(prompt) if typed else None
         ident = None
@@ -604,6 +615,8 @@ def handle(db, event):
             if not temporary(rule):
                 ident = add(db, rule, "global" if everywhere else project, session.get("skill", ""), prompt)
             if ident:
+                import skills
+                skills.uncover(db, ident, project)  # Saying it again means they still want it.
                 session.setdefault("shown", []).append(ident)
                 session.setdefault("new", []).append(ident)
                 replaced, unsure = supersede(db, ident, any_skill=True)
@@ -635,11 +648,12 @@ def handle(db, event):
             installed, notes = skills.sync(db, project, add, only=skill)
             output.extend(notes)
             rows = relevant(db, project, skill=skill, installed=installed)
-            stale = [r["id"] for r in rows if r["stale"]] if not automatic(db) else []
+            recheck = () if automatic(db) else skills.standing(db, project)[1]
+            stale = [r["id"] for r in rows if r["id"] in recheck]
             full, clashes = skills.resolve(installed, skill), {}
             if full and rows and automatic(db):
                 rows, clashes = against_skill(rows, installed[full][0].read_text(encoding="utf-8", errors="replace"))
-            output.append(deliver(db, rows, session, clashes))
+            output.append(deliver(db, rows, session, project, clashes))
             if stale:
                 output.append(f"{skill} was updated. Check lessons {', '.join(stale[:8])} against its new "
                               f"text with: {cli_hint()} review {skill}")
@@ -651,7 +665,7 @@ def handle(db, event):
         if failed_call:
             if name not in failed_tools:
                 failed_tools.append(name)
-            output.append(deliver(db, relevant(db, project, programs=[name]), session))
+            output.append(deliver(db, relevant(db, project, programs=[name]), session, project))
         elif name in failed_tools:
             failed_tools.remove(name)
             signal(session, f"{name} failed, then worked")
@@ -711,9 +725,8 @@ def switched_off(cwd):
             or ("mode" in meta and not meta["mode"]))
 
 
-def hook():
+def hook(raw):
     os.umask(0o077)
-    raw = sys.stdin.buffer.read(262145)
     if len(raw) > 262144 or os.environ.get("SKILLREFIT_OFF") == "1":
         return
     event = json.loads(raw)
@@ -728,11 +741,9 @@ def hook():
     db = connect()
     try:
         with db:
-            result = handle(db, event)
+            return handle(db, event)
     finally:
         db.close()
-    if result:
-        print(json.dumps(result))
 
 
 def normal(text):
@@ -838,6 +849,8 @@ def main(argv):
                             origin=os.environ.get("CLAUDE_CODE_SESSION_ID", "") if inside else "")
                 if not ident:
                     sys.exit("SkillRefit: not saved (empty, too long, unsafe wording or store full)")
+                if source == "user":
+                    skills.uncover(db, ident, project)
                 status = db.execute("SELECT status FROM lessons WHERE id=?", (ident,)).fetchone()[0]
                 if args.replaces and status == "active" and args.replaces != ident:
                     db.execute("UPDATE lessons SET status='held' WHERE id=?", (args.replaces,))
@@ -849,6 +862,9 @@ def main(argv):
                 rows = [dict(r) for r in db.execute(
                     "SELECT id,status,kind,scope,skill,tool,uses,helped,harmed,text FROM lessons "
                     f"{where} ORDER BY created")]
+                quiet, stale = skills.standing(db, project)
+                for row in rows:
+                    row["here"] = "covered" if row["id"] in quiet else "recheck" if row["id"] in stale else ""
                 print(json.dumps(rows, indent=2))
             elif args.action in ("approve", "forget"):
                 for ident in args.id:
@@ -856,6 +872,7 @@ def main(argv):
                         "UPDATE lessons SET status='active',harmed=0 WHERE id=?"
                     if not db.execute(sql, (ident,)).rowcount:
                         sys.exit("SkillRefit: unknown lesson ID")
+                    skills.uncover(db, ident, project if args.action == "approve" else None)
                     if args.action == "approve" and args.everywhere:
                         db.execute("UPDATE lessons SET scope='global' WHERE id=?", (ident,))
                     if args.action == "approve" and args.project:
@@ -886,26 +903,31 @@ def main(argv):
                 print(f"{args.result}: {args.id}")
             elif args.action == "skills":
                 found = skills.sync(db, project, add)[0]
+                quiet, stale = skills.standing(db, project)
                 for name in sorted(found):
-                    count, stale = db.execute("SELECT count(*), coalesce(sum(stale),0) FROM lessons WHERE skill=? "
-                                              "AND status='active' AND scope IN ('global',?)",
-                                              (name, project)).fetchone()
-                    print(f"{name}  {found[name][1] or 'local'}  lessons={count}  to-review={stale}")
+                    ids = {r["id"] for r in db.execute("SELECT id FROM lessons WHERE skill=? AND status='active' "
+                                                       "AND scope IN ('global',?)", (name, project))}
+                    print(f"{name}  {found[name][1] or 'local'}  lessons={len(ids)}  to-review={len(ids & stale)}"
+                          + (f"  covered={len(ids & quiet)}" if ids & quiet else ""))
                 for row in db.execute("SELECT DISTINCT skill FROM lessons WHERE skill!='' AND status='active'"):
                     if not skills.resolve(found, row["skill"]):
                         print(f"{row['skill']}  not installed here (lessons are kept)")
             elif args.action == "review":
                 review(db, project, args.skill)
             elif args.action == "review-result":
-                row = db.execute("SELECT skill FROM lessons WHERE id=?", (args.id,)).fetchone()
+                row = db.execute("SELECT skill,scope FROM lessons WHERE id=?", (args.id,)).fetchone()
                 if not row:
                     sys.exit("SkillRefit: unknown lesson ID")
-                if args.result == "covered":
-                    db.execute("UPDATE lessons SET status='retired',stale=0 WHERE id=?", (args.id,))
-                else:
-                    db.execute("UPDATE lessons SET skill_hash='',stale=0 WHERE id=?", (args.id,))
+                if row["scope"] not in ("global", project):
+                    sys.exit("SkillRefit: this lesson belongs to another project. Run the command there")
+                if row["skill"]:
                     skills.sync(db, project, add, only=row["skill"])
-                print(f"{args.result}: {args.id}")
+                    row = db.execute("SELECT skill FROM lessons WHERE id=?", (args.id,)).fetchone()
+                if not row["skill"] or not skills.answer(db, project, args.id, row["skill"], args.result):
+                    sys.exit("SkillRefit: nothing to compare, because this lesson's skill is not installed in this "
+                             "project. Run the command in the project that uses it, or remove the lesson with forget")
+                print(f"{args.result}: {args.id}" + (" (this project, while the skill keeps its current text)"
+                                                     if args.result == "covered" else ""))
             elif args.action == "adopt":
                 found = skills.sync(db, project, add, only=args.skill)[0]
                 full = skills.resolve(found, args.skill)
@@ -941,7 +963,9 @@ def main(argv):
 if __name__ == "__main__":
     if sys.argv[1:] == ["hook"]:
         try:
-            hook()
+            output = hook(sys.stdin.buffer.read(262145))
+            if output:
+                print(json.dumps(output))
         except Exception:
             pass  # A broken store must never block the user's work.
     else:

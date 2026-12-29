@@ -1,13 +1,13 @@
 # How SkillRefit works in Claude Code
 
-![Claude Code events feed evidence checks and local storage. Later requests pass through a scope check that can suppress a reminder.](../site/architecture.svg)
+![You work as usual. SkillRefit keeps your rules in a local SQLite file. When the skill runs again, Claude gets your rule and the skill line that differs. The installed skill is only read.](../site/architecture.svg)
 
 ## Current alpha
 
 1. **Observe.** The [plugin hooks](../plugins/skillrefit/hooks/hooks.json) receive session, prompt and tool events. In a project that declares pnpm, a failed npm test followed by a successful pnpm test can establish a recovery.
-2. **Store.** SkillRefit keeps local state outside installed skills. Project preferences stay scoped by default. [Shared profiles](usage.md#share-workflows-across-selected-projects) let selected projects reuse supported workflows. Optional reflection can propose lessons for approval.
+2. **Store.** SkillRefit keeps local state outside installed skills. Lessons apply to all projects unless you limit them. [Shared profiles](usage.md#share-workflows-across-selected-projects) let selected projects reuse supported workflows. A lesson that Claude infers is used after a second session shows it again.
 3. **Recall.** On a matching test request, the plugin can supply the project’s package manager as context. An explicit npm request suppresses that reminder. Claude chooses the final action. Session-start lessons can also load before a prompt.
-4. **Review.** An updated skill can make earlier guidance redundant. [Review linked lessons](https://haider1998.github.io/SkillRefit/skill-updates.html) and mark covered ones accordingly.
+4. **Compare.** When a skill runs, SkillRefit reads its current text. It drops a rule the skill already states, and otherwise quotes [the skill's line on the same subject](https://haider1998.github.io/SkillRefit/skill-updates.html) next to your rule. Nothing about this is saved, so a rollback needs no repair.
 
 Run `python3 bench/site_demo.py` to exercise the [interactive examples](https://haider1998.github.io/SkillRefit/#demo?tests=0) against the hooks. These cases test context delivery. See [storage and retention](usage.md#data-and-recovery) before enabling a sensitive project.
 
@@ -165,13 +165,14 @@ user phrase ─────────▶  lessons.db (outside skills) ──�
 end-of-turn reflection ─▶  active / pending / held      prompt and skill match
 failed→worked command ─▶  / retired                     after a failed tool
                                ▲
-installed skills ── read only ─┘ content hash, previous text, stale flag
+installed skills ── read only ─┘ content hash, previous text, review answers
 ```
 
 | Decision | Reason |
 |---|---|
 | Lessons never live in skill files | Updates replace skill files. A separate overlay needs no merge. |
 | Compare content, not version strings | Skills can change without a new version. |
+| Store review answers per lesson, project and skill text | One project's upgrade must not silence another, and a rollback must undo itself. |
 | The host model words lessons and judges staleness | Keyword code cannot do either across domains. |
 | Agent-inferred lessons wait for a second session | Tool output can carry planted instructions. |
 | One item per lesson with its own ID | Updates stay local and reversible, with no rewriting of a whole playbook. |

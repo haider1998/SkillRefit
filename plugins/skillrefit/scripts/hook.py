@@ -1,4 +1,4 @@
-"""Claude Code command hook. A broken or busy store must not block normal work."""
+"""Pattern engine hook. A broken or busy store must not block normal work."""
 import json
 import os
 import sys
@@ -15,9 +15,8 @@ def report_if_configured(base, active, signals):
     schedule(active, signals)
 
 
-def main():
+def main(raw):
     os.umask(0o077)
-    raw = sys.stdin.buffer.read(LIMIT + 1)
     if len(raw) > LIMIT:
         return
     event = json.loads(raw)
@@ -55,15 +54,16 @@ def main():
     except Exception as error:
         report_if_configured(target[1].parent, False, {"store_error" if isinstance(error, sqlite3.Error) else "hook_error"})
         return
-    if result:
-        print(json.dumps(result))
     if active or store.diagnostics:
         report_if_configured(target[1].parent, active, store.diagnostics)
+    return result
 
 
 if __name__ == "__main__":
     try:
-        main()
+        output = main(sys.stdin.buffer.read(LIMIT + 1))
+        if output:
+            print(json.dumps(output))
     except Exception:
         # No event content, tracebacks or file names go back into Claude.
         pass

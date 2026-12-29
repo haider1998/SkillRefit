@@ -149,12 +149,14 @@ Inside a Claude Code session, a lesson counts as yours only if it quotes words y
 | `feedback ID helped\|harmed` | Two harmed votes, outnumbering helped, put a lesson on hold |
 | `skills` | List installed skills, lesson counts and pending rechecks |
 | `review SKILL` | Show a skill's lessons and its latest change |
-| `review-result ID keep\|covered` | Keep a lesson after an update, or retire it |
+| `review-result ID keep\|covered` | Keep a lesson after an update, or silence it in this project while the skill keeps its current text |
 | `adopt SKILL` | Save lines added to a skill file as pending lessons. After an update drops them, this happens by itself |
 | `sync agents-md\|skill` | Write lessons for other agents |
 | `export FILE`, `import FILE` | Share project lessons; imports stay pending |
 
-**Skill tracking.** SkillRefit reads skills from `.claude/skills` and `.agents/skills` in the project and your home, and from installed Claude Code plugins. It never writes to them. It compares content, so a change without a new version number is noticed too. The covered-by-the-skill hint in `review` compares words only, so read both before retiring a lesson.
+**Skill tracking.** SkillRefit reads skills from `.claude/skills` and `.agents/skills` in the project and your home, and from installed Claude Code plugins. It never writes to them. It compares content, so a change without a new version number is noticed too. The covered-by-the-skill hint in `review` compares words only, so read both before marking a lesson covered.
+
+**Covered lessons.** An answer applies to the project you run it in and to the exact skill text installed there. Roll the skill back, remove it, or install an update that touches the same subject, and the lesson returns. A new review is requested only when a changed line shares two words with the lesson. Otherwise your earlier answer carries over. `approve ID`, `review-result ID keep` or stating the instruction again also ends coverage. SkillRefit notices a changed skill file at the next session start or when the skill is used. A covered lesson is still active, so `sync` and `export` include it. Lessons retired by 0.5.0-alpha.3 or earlier stay off until you `approve` them.
 
 ## Local controls
 
