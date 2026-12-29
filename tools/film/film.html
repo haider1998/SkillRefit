@@ -497,14 +497,14 @@ scene(27.9, DURATION - OFF, t => {
   if (t < 34.3) { clock(t < 30.8 ? 'Friday' : 'Monday', 'new project'); show(day, (t < 30.8 ? clamp((t - 27.9) / .4) * (1 - clamp((t - 30.5) / .3)) : clamp((t - 31.2) / .4)) * (1 - clamp((t - 34) / .3))) } else show(day, 0)
   place(giant, [S[1][0] - 60, S[1][1] + L(-250, -560), S[1][2] - 1500], yaw[1], .16 * clamp((t - 30.9) / .5) * clamp((35 - t) / .6))
 }, prompt, term, fixed, kept, rule, day, counter, giant, ...visits.flatMap(v => [v.n, v.ask, v.tag]))
-say('You say it _once.', 29.6, 30.7, CY, CS)
-say(L('SkillRefit keeps it. _Automatically.', 'SkillRefit keeps it.|_Automatically.'), 30.8, 32.15, CY, CS, {gap: .04})
-say(L('New project. _Already _there.', 'New project.|_Already _there.'), 32.3, 34.2, CY, CS)
+say('You say it _once.', 29.5, 30.55, CY, CS)
+say(L('SkillRefit keeps it. _Automatically.', 'SkillRefit keeps it.|_Automatically.'), 30.6, 32.5, CY, CS, {gap: .04})
+say(L('New project. _Already _there.', 'New project.|_Already _there.'), 32.65, 34.6, CY, CS)
 say(L('New budget. _Already _there.', 'New budget.|_Already _there.'), 35.9, 37.1, CY, CS)
 say(L('New letter. _Already _there.', 'New letter.|_Already _there.'), 38.6, 39.8, CY, CS)
-say('It even keeps the fix|_you _never _mentioned.', 41.2, 42.95, CY - L(35, 20), L(76, 84), {gap: .05})
-say(L('The skill updates. _Your _rule _stays.', 'The skill updates.|_Your _rule _stays.'), 44.2, 45.35, CY - L(0, 20), CS, {gap: .05})
-say(L('289 updates. _Nothing _to _redo.', '289 updates.|_Nothing _to _redo.'), 45.35, 46.6, CY - L(0, 20), CS, {gap: .05})
+say('It even keeps the fix|_you _never _mentioned.', 41.15, 43.1, CY - L(35, 20), L(76, 84), {gap: .05})
+say(L('The skill updates. _Your _rule _stays.', 'The skill updates.|_Your _rule _stays.'), 43.95, 45.7, CY - L(0, 20), CS, {gap: .05})
+say(L('289 updates. _Nothing _to _redo.', '289 updates.|_Nothing _to _redo.'), 45.75, 46.95, CY - L(0, 20), CS, {gap: .05})
 say(L('The more you work, _the _less _you _repeat.', 'The more you work,|_the _less _you _repeat.'), 47.1, 49.1, CY, CS)
 
 // ---- 6. The promise.
@@ -516,7 +516,13 @@ scene(51.2, DURATION - OFF, t => put(cmd, (W - L(1560, 920)) / 2, L(715, 1080) +
 say('SkillRefit for Claude Code. Free and open source.', 51.5, DURATION + 1 - OFF, L(850, 1290), L(44, 40), {hold: true, gap: .02})
 say(L('Alpha. Chats and files are examples. SkillRefit gives Claude your rules, and Claude decides how to use them.', 'Alpha. Chats and files are examples. SkillRefit gives|Claude your rules, and Claude decides how to use them.'), 51.7, DURATION + 1 - OFF, L(985, 1740), 28, {hold: true, gap: .008, cls: 'note'})
 
-function draw(t) {
+/** The narrator needs time to explain, so the middle of the film runs slower: [written at, shown at], joined smoothly. */
+const PACE = [[0, 0], [15, 15], [16, 16], [20.1, 23.1], [24.7, 29.7], [27, 34], [30.4, 38.4], [32.4, 42.4], [33, 43], [34, 44], [62, 72]], LENGTH = 71
+const speed = PACE.map((p, i) => { const d = k => (PACE[k + 1][0] - PACE[k][0]) / (PACE[k + 1][1] - PACE[k][1]); return !i ? d(0) : i === PACE.length - 1 ? d(i - 1) : 2 / (1 / d(i - 1) + 1 / d(i)) })
+const story = t => { let i = 0; while (i < PACE.length - 2 && t >= PACE[i + 1][1]) i++; const [[a, x], [b, y]] = [PACE[i], PACE[i + 1]], h = y - x, u = (t - x) / h, v = 1 - u; return a * (1 + 2 * u) * v * v + h * speed[i] * u * v * v + b * u * u * (3 - 2 * u) - h * speed[i + 1] * u * u * v }
+for (const c of cues) { let lo = 0, hi = LENGTH + 1; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; story(m) < c.t ? lo = m : hi = m } c.t = +hi.toFixed(4) }
+function draw(now) {
+  const t = story(now)
   fx.setTransform(1, 0, 0, 1, 0, 0); fx.clearRect(0, 0, W, H); fx.globalAlpha = 1
   number.style.color = '#ffb938'; lamp = [0, 0, 0, 0]
   const on = scenes.filter(s => t >= s.from && t < s.to), live = new Set(on.flatMap(s => s.nodes))
@@ -526,5 +532,5 @@ function draw(t) {
 }
 stage.append($('#front')); for (const n of stage.querySelectorAll(':scope>.line,:scope>.day,:scope>.count,:scope>.cmd,:scope>img')) stage.append(n)
 draw(0)
-if (location.search.includes('play')) { const t0 = performance.now(), start = +(new URLSearchParams(location.search).get('from') || 0); (function go() { draw((start + (performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(go) })() }
+if (location.search.includes('play')) { const t0 = performance.now(), start = +(new URLSearchParams(location.search).get('from') || 0); (function go() { draw((start + (performance.now() - t0) / 1000) % LENGTH); requestAnimationFrame(go) })() }
 </script>
