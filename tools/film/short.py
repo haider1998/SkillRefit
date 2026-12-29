@@ -1,10 +1,10 @@
-"""The 27-second social cut, from the phone cut's frames and sound: python3 short.py FRAMES SOUND OUT_FRAMES OUT_SOUND
+"""The 34-second social cut, from the phone cut's frames and sound: python3 short.py FRAMES SOUND OUT_FRAMES OUT_SOUND
 
 It only picks moments; every picture and note is from the full film. Then run encode.swift on the result."""
 import os, sys, wave
 import numpy as np
 
-KEEP = [(0, 3.5), (10, 15), (23.1, 29.5), (43, 45), (46.4, 51.8), (66.5, 71)]      # seconds of the full film, never mid-phrase
+KEEP = [(0, 4.5), (19.5, 24.4), (63, 76.75), (92, 102.6)]      # seconds of the full film, never mid-phrase
 frames, sound, out, out_sound = sys.argv[1:]
 os.makedirs(out, exist_ok=True)
 picks = [f for a, b in KEEP for f in range(round(a * 60), round(b * 60))]
