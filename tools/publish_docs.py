@@ -16,7 +16,6 @@ HOW = ("Two matching replies can establish a preference. "
        "“From now on” can start a trial after one matching reply.")
 LIMIT = "The offline test checks reminders using sample replies. Claude chooses the final format."
 PAGE = URL + "skills.html"
-FILMS = {"film.mp4", "film-phone.mp4", "film-short.mp4"}  # added from the films branch when the site is published
 
 
 def cards(prefix):
@@ -283,7 +282,7 @@ def validate():
             link = urlsplit(urljoin(url, ref))
             target = link._replace(fragment="", query="").geturl()
             if target.startswith(URL):
-                if target[len(URL):] not in FILMS and not (SITE / target[len(URL):]).exists():
+                if not (SITE / target[len(URL):]).exists():
                     raise ValueError(f"{url} links to missing {ref}")
                 anchor = link.fragment.partition("?")[0]
                 if anchor and target in pages and anchor not in pages[target].ids:

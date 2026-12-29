@@ -39,13 +39,6 @@ jobs:
       - run: python bench/skill_guides.py
       - run: python bench/scenarios.py
       - run: python bench/site_demo.py
-      # The films live on their own branch, so installing the plugin does not download them.
-      - uses: actions/checkout@v7
-        with:
-          ref: films
-          path: films
-          persist-credentials: false
-      - run: mv films/film.mp4 films/film-phone.mp4 films/film-short.mp4 site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
