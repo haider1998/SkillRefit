@@ -1,0 +1,434 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Say it once: the SkillRefit film</title>
+<!-- Every frame is a pure function of time: draw(seconds). ?tall is the phone cut, ?play previews, ?play&from=28 starts later. -->
+<style>
+@font-face{font-family:Geist;src:url(../../site/geist.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+body{background:#050b09;overflow:hidden}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:#050b09;color:#f6faf5;font-family:Geist,Arial,sans-serif;letter-spacing:-.02em;perspective:1500px;perspective-origin:50% 50%}
+.tall #stage{width:1080px;height:1920px}
+#stage>*,.abs{position:absolute}
+canvas{left:0;top:0}
+#world{left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+#world>*{position:absolute;left:0;top:0}
+.panel{width:1240px;height:740px;border-radius:30px;background:#f8faf5;color:#172821;overflow:hidden;box-shadow:0 60px 140px -20px #000d,0 0 0 1px #ffffff22}
+.tall .panel{width:940px;height:840px}
+.panel header{display:flex;align-items:center;gap:18px;height:88px;padding:0 36px;font-size:30px;font-weight:620;border-bottom:1px solid #dbe4db}
+.panel header img,.panel header svg{width:36px;height:36px}.panel header span{margin-left:auto;font-weight:500;color:#5f7469}
+.body{position:absolute;left:0;right:0;top:88px;bottom:0}
+.say{border-radius:34px 34px 8px 34px;padding:30px 46px;font-size:66px;font-weight:640;letter-spacing:-.045em;white-space:nowrap;background:#ffd27a;color:#2b1a00;box-shadow:0 40px 90px -10px #000c}
+.tall .say{font-size:64px;padding:28px 40px}
+.ask{background:#fff;color:#172821}
+.tag{display:flex;align-items:center;gap:18px;border-radius:24px;padding:22px 34px;font-size:44px;font-weight:640;letter-spacing:-.035em;white-space:nowrap;background:#123a2a;color:#f4fbf4;border:2.5px solid #b2fa50;box-shadow:0 0 90px #b2fa5066,0 30px 70px #0009}
+.tag b{color:#b2fa50}
+.line{left:0;right:0;text-align:center;font-weight:620;letter-spacing:-.05em;line-height:1.06;padding:0 60px;text-shadow:0 4px 50px #000a}
+.line span{display:inline-block;white-space:pre}
+.line .em{font:italic 1.05em/1 Georgia,serif;color:#b2fa50;letter-spacing:-.05em}
+.note{font:400 28px Geist;color:#a3b8ad;letter-spacing:0;text-shadow:none}
+.day{text-shadow:0 0 30px #050b09,0 0 30px #050b09,0 0 60px #050b09;left:90px;top:70px;font-size:44px;font-weight:620;letter-spacing:-.035em}.day small{display:block;font-size:28px;font-weight:450;color:#c7b89d;letter-spacing:-.01em;margin-top:4px}
+.count{text-shadow:0 0 40px #050b09,0 0 80px #050b09;right:90px;top:56px;text-align:right;font-size:28px;color:#c7b89d}.count b{display:block;font-size:150px;line-height:.92;font-weight:640;letter-spacing:-.07em;color:#ffb938;font-variant-numeric:tabular-nums}
+.tall .day{left:70px;top:150px;font-size:60px}.tall .day small,.tall .count{font-size:34px}.tall .count{right:70px;top:140px}.tall .count b{font-size:170px}
+.big{font-size:300px;font-weight:650;letter-spacing:-.075em;line-height:.88;color:#ffb938;font-variant-numeric:tabular-nums}
+.code{background:#13201c;color:#cfe3d6;font:500 27px/1.72 ui-monospace,Menlo,monospace;letter-spacing:0;padding:30px 40px;white-space:pre}
+.code i{font-style:normal;color:#7fbf9b}.code u{text-decoration:none;color:#ffb38a}
+.canvas{background:#e6eae5;padding:0}
+.frame{left:210px;right:60px;top:52px;bottom:52px;background:#fff;border-radius:10px;box-shadow:0 0 0 3px #2f8cff}
+.tall .frame{left:60px}.layers{left:34px;top:60px;width:140px}.tall .layers{display:none}
+.layers p{height:16px;border-radius:8px;background:#b9c6bd;margin-bottom:22px}
+.plan{border-radius:18px;border:2px solid #dbe4db;padding:26px 24px;font-size:24px;font-weight:600;top:150px;bottom:44px}
+.plan b{display:block;font-size:52px;letter-spacing:-.05em;margin:8px 0 20px}.plan p{height:12px;border-radius:6px;background:#d8e2da;margin-bottom:14px}.plan em{position:absolute;left:24px;right:24px;bottom:24px;height:46px;border-radius:23px;background:#cfdcd2}
+.plan.hot{background:#13402e;color:#fff;border-color:#13402e}.plan.hot em{background:#b2fa50}.plan.hot p{background:#3b6b55}
+.row{left:36px;right:36px;height:84px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;font-size:36px;font-weight:520;border-bottom:1px solid #dbe4db;background:#f8faf5}
+.row span{font-variant-numeric:tabular-nums}.row.total{background:#123a2a;color:#fff;border-radius:14px;border:0;font-weight:680}
+.letter{padding:46px 70px;font-size:56px;line-height:1.5;font-weight:500;letter-spacing:-.035em}.tall .letter{padding:50px 56px;font-size:56px}
+.word{display:inline-block;position:relative;border-radius:10px;padding:0 8px;margin:0 -3px}
+.deck{padding:40px 64px}.deck h3{font-size:62px;letter-spacing:-.05em}.bul{left:64px;font-size:36px;font-weight:520;display:flex;gap:20px;align-items:center;white-space:nowrap}.bul:before{content:"";width:14px;height:14px;border-radius:7px;background:#1b7a51}
+.col{bottom:60px;width:70px;border-radius:12px 12px 0 0;background:#1b7a51;transform-origin:50% 100%}
+.prompt{display:flex;align-items:center;gap:30px;width:1240px;height:190px;border-radius:44px;background:#f8faf5;color:#172821;padding:0 54px;font-size:62px;font-weight:600;letter-spacing:-.045em;white-space:pre;box-shadow:0 60px 140px -20px #000d}
+.tall .prompt{width:960px;font-size:50px;gap:22px;padding:0 38px}.prompt img{width:62px}.prompt i{width:5px;height:74px;background:#1b7a51;margin-left:-22px}
+.bar{height:26px;border-radius:13px;left:54px;background:#d3ddd4}
+.mine{left:36px;right:36px;height:104px;border-radius:20px;background:#ffd27a;color:#2b1a00;font-size:46px;font-weight:650;display:flex;align-items:center;padding:0 34px;letter-spacing:-.04em}
+.cmd{font:500 34px ui-monospace,Menlo,monospace;letter-spacing:0;background:#0f2b21;border:2px solid #4c8a6c;border-radius:20px;padding:28px 0;white-space:nowrap;text-align:center;width:1560px}
+.tall .cmd{font-size:33px;white-space:normal;line-height:1.5;width:920px}
+</style>
+<body><div id="stage"><canvas id="back"></canvas><div id="world"></div><canvas id="front"></canvas></div>
+<script>
+const tall = location.search.includes('tall')
+if (tall) document.body.classList.add('tall')
+const W = tall ? 1080 : 1920, H = tall ? 1920 : 1080, P = 1500, L = (wide, phone) => tall ? phone : wide
+const $ = q => document.querySelector(q), stage = $('#stage'), world = $('#world'), A = '../../site/'
+const [bg, fx] = ['#back', '#front'].map(q => { const c = $(q); c.width = W; c.height = H; return c.getContext('2d') })
+const clamp = x => Math.max(0, Math.min(1, x)), mix = (a, b, p) => a + (b - a) * p
+const out = x => 1 - (1 - clamp(x)) ** 4
+const both = x => (x = clamp(x), x * x * x * (x * (x * 6 - 15) + 10))          // no jerk at either end
+const spring = x => x <= 0 ? 0 : 1 - Math.exp(-7 * x) * Math.cos(11 * x)          // lands with a little life
+const rnd = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s) }
+const DURATION = 54, FPS = 60, cues = [], cue = (t, sound, v = 1) => cues.push({t, sound, v}), scenes = []
+
+function el(html, parent = stage, css = {}) {
+  const box = document.createElement('div'); box.innerHTML = html.trim()
+  const n = box.firstChild; Object.assign(n.style, css); parent.append(n); return n
+}
+const show = (n, o) => { n.style.visibility = o > .003 ? 'inherit' : 'hidden'; n.style.opacity = o }
+const put = (n, x, y, o = 1, s = 1) => { show(n, o); n.style.transform = `translate(${x}px,${y}px) scale(${s})` }
+/** Put a node's center at a point in the 3D world. */
+const place = (n, [x, y, z], ry = 0, o = 1, s = 1, blur = 0, rx = 0) => {
+  show(n, o)
+  n.style.transform = `translate3d(${x}px,${y}px,${z}px) rotateY(${ry}deg) rotateX(${rx}deg) scale(${s}) translate(-50%,-50%)`
+  n.style.transformOrigin = '0 0'
+  n.style.filter = blur > .3 ? `blur(${blur}px)` : 'none'
+}
+const scene = (from, to, draw, ...nodes) => scenes.push({from, to, draw, nodes})
+
+// ---- Camera: [x, y, z, pitch, yaw, roll]
+let cam = [0, 0, P, 0, 0, 0]
+function look(c, t = 0, hand = 1) {
+  cam = c.map((v, i) => v + hand * [5, 4, 6, .1, .16, .07][i] * (Math.sin(t * (.9 + i * .13) + i * 2) + .5 * Math.sin(t * 2.1 + i)))
+  world.style.transform = `translate3d(${W / 2}px,${H / 2}px,${P}px) rotateZ(${-cam[5]}deg) rotateX(${-cam[3]}deg) rotateY(${-cam[4]}deg) translate3d(${-cam[0]}px,${-cam[1]}px,${-cam[2]}px)`
+}
+function project([x, y, z]) {
+  const r = Math.PI / 180, [a, b, c] = [-cam[4] * r, -cam[3] * r, -cam[5] * r]
+  x -= cam[0]; y -= cam[1]; z -= cam[2]
+  ;[x, z] = [x * Math.cos(a) + z * Math.sin(a), -x * Math.sin(a) + z * Math.cos(a)]
+  ;[y, z] = [y * Math.cos(b) - z * Math.sin(b), y * Math.sin(b) + z * Math.cos(b)]
+  ;[x, y] = [x * Math.cos(c) - y * Math.sin(c), x * Math.sin(c) + y * Math.cos(c)]
+  const s = P / Math.max(1, -z)
+  return {x: W / 2 + x * s, y: H / 2 + y * s, s, near: -z}
+}
+/** Follow key positions, averaged over a short window so no move has a corner. */
+const path = keys => t => {
+  const at = u => {
+    let i = keys.findIndex(k => k[0] > u); if (i < 0) return keys.at(-1).slice(1); if (!i) return keys[0].slice(1)
+    const [a, b] = [keys[i - 1], keys[i]], p = both((u - a[0]) / (b[0] - a[0])); return a.slice(1).map((v, j) => mix(v, b[j + 1], p))
+  }
+  const sum = [0, 0, 0, 0, 0, 0]; let w = 0
+  for (let k = -6; k <= 6; k++) { const g = Math.exp(-k * k / 14); w += g; at(t + k * .06).forEach((v, j) => sum[j] += v * g) }
+  return sum.map(v => v / w)
+}
+
+// ---- Words. "|" breaks a line, "_word" is set in green italics.
+function say(text, from, to, y, size, {hold = false, gap = .06, cls = ''} = {}) {
+  const n = el(`<div class="line ${cls}">${text.split('|').map(l => l.split(' ').map(w => `<span class="${w[0] === '_' ? 'em' : ''}">${w.replace(/^_/, '')} </span>`).join('')).join('<br>')}</div>`, stage, {fontSize: size + 'px'})
+  const words = [...n.querySelectorAll('span')]
+  scene(from, to, t => {
+    const q = hold ? 0 : clamp((t - to + .28) / .28)
+    put(n, 0, y, 1 - q)
+    words.forEach((w, i) => { const p = out((t - from - i * gap) / .65); w.style.opacity = p; w.style.transform = `translateY(${mix(.45, 0, p)}em)`; w.style.filter = p < .97 ? `blur(${(1 - p) * 12}px)` : 'none' })
+  }, n)
+}
+const CY = L(905, 1470), CS = L(88, 88)     // where captions sit, and how big
+
+// ---- Air: light and dust with real depth
+function glow(g, x, y, r, color, o) {
+  if (o <= 0 || r <= 0) return
+  const c = g.createRadialGradient(x, y, 0, x, y, r); c.addColorStop(0, color); c.addColorStop(1, color.slice(0, 7) + '00')
+  g.globalAlpha = o; g.fillStyle = c; g.fillRect(x - r, y - r, 2 * r, 2 * r); g.globalAlpha = 1
+}
+function air(t) {
+  const good = both((t - 27.6) / 2), quiet = t > 13 && t < 15.4 ? .25 : t > 25.4 ? mix(.12, 1, both((t - 27.3) / 1.6)) : 1
+  bg.globalAlpha = 1; bg.fillStyle = '#050b09'; bg.fillRect(0, 0, W, H)
+  const heat = t < 13 ? mix(.5, 1, t / 13) : .6, R = Math.max(W, H)
+  bg.globalCompositeOperation = 'lighter'
+  glow(bg, W * (.28 + .05 * Math.sin(t * .5)), H * .3, R * .62, '#8a3d10', (1 - good) * .62 * heat * quiet)
+  glow(bg, W * .85, H * .95, R * .5, '#5e1c10', (1 - good) * .6 * heat * quiet)
+  glow(bg, W * (.3 + .08 * Math.sin(t * .35)), H * .2, R * .7, '#0f6b48', good * .72)
+  glow(bg, W * (.85 + .05 * Math.cos(t * .4)), H * .85, R * .6, '#0a4f58', good * .6)
+  glow(bg, W * .55, H * 1.1, R * .45, '#4b7a1c', good * .38)
+  for (let i = 0; i < 90; i++) {
+    const span = 5200, wrap = (v, c) => ((v - c) % span + span * 1.5) % span - span / 2 + c
+    const p = project([wrap(rnd(i) * span + t * 14, cam[0]), wrap(rnd(i + 200) * span - t * 9, cam[1]), wrap(rnd(i + 400) * span, cam[2] - 2600)])
+    if (p.near < 120) continue
+    const off = Math.abs(p.near - 1500) / 1500
+    glow(bg, p.x, p.y, (3 + off * 9) * Math.min(4, p.s) + 1.5, good > .5 ? '#d6ffb0' : '#ffc98a', (.55 / (1 + off * 2)) * quiet)
+  }
+  bg.globalCompositeOperation = 'source-over'
+}
+const noise = document.createElement('canvas'); noise.width = noise.height = 256
+{ const g = noise.getContext('2d'), d = g.createImageData(256, 256); for (let i = 0; i < 65536; i++) { d.data.fill(rnd(i) * 255, i * 4, i * 4 + 3); d.data[i * 4 + 3] = 255 } g.putImageData(d, 0, 0) }
+function lens(t) {      // vignette, plus a breath of grain so dark gradients do not band
+  const v = fx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .45, W / 2, H / 2, Math.hypot(W, H) * .56)
+  v.addColorStop(0, '#00000000'); v.addColorStop(1, '#000000a0'); fx.fillStyle = v; fx.fillRect(0, 0, W, H)
+  fx.globalAlpha = .02; fx.fillStyle = fx.createPattern(noise, 'repeat'); fx.save(); const k = Math.floor(t * 12); fx.translate(-rnd(k) * 256, -rnd(k + 9) * 256); fx.fillRect(0, 0, W + 256, H + 256); fx.restore(); fx.globalAlpha = 1
+}
+
+// ---- The work people do. set(p): 0 is the wrong way, 1 is your way. build(q): made right the first time.
+const icon = (color, d) => `<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="${color}"/><path d="${d}" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/></svg>`
+const panel = (head, body, cls = '') => el(`<div class="panel"><header>${head}</header><div class="body ${cls}">${body}</div></div>`, world)
+const kinds = {
+  figma() {
+    const plans = [['Starter', '$9'], ['Team', '$29'], ['Company', '$79']].slice(0, L(3, 2))
+    const n = panel(`<img src="${A}figma.svg"><b></b><span></span>`, `<div class="abs canvas" style="inset:0"><div class="abs layers">${'<p></p>'.repeat(7)}</div><div class="abs frame"><b class="abs" style="left:36px;top:34px;font-size:52px;letter-spacing:-.05em">Simple pricing</b>
+      ${plans.map(([a, b], i) => `<div class="abs plan ${i === 1 ? 'hot' : ''}" style="left:${3.5 + i * 95 / plans.length}%;width:${88 / plans.length}%">${a}<b>${b}</b><p></p><p style="width:70%"></p><p style="width:84%"></p><em></em></div>`).join('')}</div></div>
+      <div class="abs code" style="inset:0"><i>export function</i> Pricing() {\n  <i>return</i> (\n    &lt;<u>div</u> className="grid"&gt;\n      &lt;<u>Card</u> title="Starter" /&gt;\n      &lt;<u>Card</u> title="Team" /&gt;\n      &lt;<u>Card</u> title="Company" /&gt;\n      {/* 214 more lines */}\n    &lt;/<u>div</u>&gt;\n  )\n}</div>`)
+    const [code, img, name, side] = ['.code', 'header img', 'header b', 'header span'].map(q => n.querySelector(q)), parts = [...n.querySelectorAll('.frame>*')]
+    const text = p => { name.textContent = p > .5 ? 'Pricing page' : 'Pricing.tsx'; side.textContent = p > .5 ? 'Figma' : 'code first'; img.style.display = p > .5 ? '' : 'none' }
+    n.set = p => { text(p); code.style.clipPath = `inset(0 0 0 ${both(p) * 100}%)`; parts.forEach(x => x.style.opacity = 1) }
+    n.build = q => { text(1); code.style.clipPath = 'inset(0 0 0 100%)'; parts.forEach((x, i) => { const p = spring(q * 2.2 - i * .28); x.style.opacity = clamp(p * 1.5); x.style.transform = `translateY(${(1 - p) * 60}px) scale(${mix(.86, 1, p)})` }) }
+    return n
+  },
+  sheet() {
+    const rows = [['Design', '12,400'], ['Ads', '8,900'], ['Events', '5,200'], ['Tools', '3,100'], ['Travel', '2,400'], ['Total', '$32,000']]
+    const n = panel(icon('#1b7a51', 'M4 9h16M4 15h16M10 4v16') + 'Q4 budget<span>spreadsheet</span>', rows.map(([a, b], i) => `<div class="abs row ${i > 4 ? 'total' : ''}">${a}<span>${b}</span></div>`).join(''))
+    const r = [...n.querySelectorAll('.row')], step = L(98, 116)
+    n.set = p => r.forEach((x, i) => { const q = both(p), y = i > 4 ? mix(5, 0, q) : i + q; x.style.opacity = 1; x.style.zIndex = i > 4 ? 2 : 1; x.style.transform = `translateY(${30 + y * step}px) scale(${i > 4 ? 1 + .05 * Math.sin(q * Math.PI) : 1})` })
+    n.build = q => r.forEach((x, i) => { const at = i > 4 ? 0 : i + 1, p = spring(q * 2.2 - at * .2); x.style.opacity = clamp(p * 1.5); x.style.transform = `translate(${(1 - p) * -90}px,${30 + at * step}px)` })
+    return n
+  },
+  letter() {
+    const w = (a, b) => `<span class="word" data-a="${a}" data-b="${b}"></span>`
+    const n = panel(icon('#2f6fb0', 'M6 7h12M6 12h12M6 17h7') + 'Launch letter<span>document</span>', `<p>Dear all,</p><p>We’re bringing ${w('color', 'colour')} to the new ${w('center', 'centre')}. Here is how we ${w('organize', 'organise')} it, and what we ${w('realized', 'realised')} along the way.</p>`, 'letter')
+    const words = [...n.querySelectorAll('.word')]
+    n.set = p => words.forEach((x, i) => { const q = clamp(p * 1.6 - i * .2); x.textContent = q > .5 ? x.dataset.b : x.dataset.a; x.style.background = q > .5 ? '#c9f2a0' : '#ffd0b5'; x.style.transform = `scale(${1 + .07 * Math.sin(q * Math.PI)})` })
+    n.build = q => words.forEach((x, i) => { const p = clamp(q * 2.4 - .3 - i * .25); x.textContent = x.dataset.b; x.style.background = `rgba(178,250,80,${.6 * both(p)})`; x.style.transform = `scale(${1 + .06 * Math.sin(p * Math.PI)})` })
+    return n
+  },
+  slides() {
+    const all = ['Revenue up 18%', 'Two new markets', 'Hiring on plan', 'Office move in May', 'Vendor review done', 'New travel policy']
+    const n = panel(icon('#c2622d', 'M5 6h14v9H5zM12 15v4') + 'Board update<span>slides</span>', `<h3>Q4 at a glance</h3>${all.map((b, i) => `<div class="abs bul" style="top:${150 + i * L(74, 84)}px">${b}</div>`).join('')}${[150, 210, 180, 290, 350].map((h, i) => `<div class="abs col" style="height:${h}px;right:${70 + (4 - i) * L(92, 84)}px"></div>`).join('')}`, 'deck')
+    const b = [...n.querySelectorAll('.bul')], c = [...n.querySelectorAll('.col')]
+    n.set = n.build = p => { const q = both(p)
+      b.forEach((x, i) => { x.style.opacity = i > 2 ? 1 - q : 1; x.style.transform = `translate(${i > 2 ? q * -120 : 0}px,${i < 3 ? q * i * 54 + q * 24 : 0}px) scale(${i < 3 ? mix(1, 1.14, q) : 1})`; x.style.transformOrigin = '0 50%' })
+      c.forEach((x, i) => { x.style.opacity = q; x.style.transform = `scaleY(${spring(p * 1.6 - i * .1)})` }) }
+    return n
+  }
+}
+
+// ---- 1. Before. Hard cuts. The same words, again.
+const counter = el('<div class="count">times you’ve said it<b>0</b></div>'), number = counter.querySelector('b')
+const day = el('<div class="day"></div>')
+const shots = [   // from, land, work, words, day, project
+  [0, .5, 'figma', 'Start in Figma, please.', 'Monday', 'shop'],
+  [2.5, 3, 'sheet', 'Totals at the top.', 'Monday', 'budget'],
+  [4.5, 5, 'letter', 'British English.', 'Monday', 'launch'],
+  [6.5, 7, 'figma', 'Start in Figma.', 'Tuesday', 'new project'],
+  [8, 8.25, 'sheet', 'Totals at the top.', 'Tuesday', 'new project'],
+  [9, 9.25, 'letter', 'British English.', 'Wednesday', 'new project'],
+  [9.75, 10, 'slides', 'Three bullets, not six.', 'Wednesday', 'new project'],
+  [10.5, 10.75, 'figma', 'FIGMA. FIRST.', 'Thursday', 'new project']]
+shots.forEach(([from, land, kind, words, when, where], i) => {
+  const to = shots[i + 1]?.[0] ?? 11.25, n = kinds[kind](), b = el(`<div class="say">${words}</div>`, world), side = i % 2 ? -1 : 1
+  if (i) cue(from, 'cut', .4 + i * .07)
+  cue(land, 'say', i)
+  scene(from, to, t => {
+    const u = t - from, a = t - land, hit = a > 0 ? Math.exp(-a * 7) * Math.sin(a * 38) : 0, k = mix(1, 1.5, i / 8)
+    look([side * mix(150, 40, u / 2.5), L(20, 60) + hit * 5 * k, mix(L(1690, 1660), L(1560, 1540), out(u / 3)), 0, side * mix(7, 2.5, u / 2.5), side * .8 + hit * .5 * k], t)
+    n.set(clamp((a - .1) / .5))
+    place(n, [side * L(-90, 0), L(-10, -30), 0], side * L(12, 7) + hit * 1.5 * k)
+    const p = spring(a + .1)
+    place(b, [side * L(330, 20), L(330, 550), mix(900, 210, p)], side * -7, clamp((a + .1) / .1), 1, (1 - clamp(p)) * 14)
+    day.innerHTML = `${when}<small>${where}</small>`; show(day, 1)
+    number.textContent = i + (a >= 0); put(counter, 0, 0, 1, 1 + .22 * Math.exp(-Math.max(0, a) * 9) * (a >= 0)); counter.style.transformOrigin = '100% 40%'
+  }, n, b, day, counter)
+})
+
+// It becomes a storm.
+const small = ['Shorter, please.', 'Start in Figma.', 'Use pnpm.', 'Totals on top.', 'Our green, not blue.', 'British English.', 'No emojis.', 'Three bullets.', 'Add tests first.', 'Cite the source.', 'Like last time.', 'As I said before.', 'Not that font.', 'Keep my format.', 'Again.', 'Figma first.']
+const storm = Array.from({length: 52}, (_, i) => ({t: 11.4 + 1.3 * (i / 51) ** .72, text: small[i % small.length], a: i * 2.4, r: L(330, 270) + rnd(i) * L(420, 260)}))
+cue(11.25, 'riser'); storm.forEach((s, i) => i % 2 || cue(s.t, 'pass', i))
+cue(13, 'stop')
+function bubble(g, text, x, y, s, fill, ink, o = 1) {
+  if (o <= 0 || s < .02) return
+  g.save(); g.globalAlpha = o; g.translate(x, y); g.scale(s, s); g.font = '640 60px Geist'; g.letterSpacing = '-2.6px'
+  const w = g.measureText(text).width + 84
+  g.shadowColor = '#000a'; g.shadowBlur = 50 * s; g.fillStyle = fill; g.beginPath(); g.roundRect(-w / 2, -60, w, 120, [32, 32, 8, 32]); g.fill()
+  g.shadowColor = 'transparent'; g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 0, 3); g.restore()
+}
+scene(11.25, 13, t => {
+  const u = (t - 11.25) / 1.75
+  look([0, 0, P, 0, 0, u * u * 14], t, 1 + u * 3)
+  for (const s of [...storm].sort((a, b) => b.t - a.t)) {
+    const z = 260 + (s.t - t) * 5200; if (z < 270 || z > 9000) continue
+    const p = project([Math.cos(s.a) * s.r, Math.sin(s.a) * s.r * L(.75, 1.5), P - z])
+    bubble(fx, s.text, p.x, p.y, p.s, '#ffd27a', '#2b1a00', clamp((9000 - z) / 5000) * clamp((z - 270) / 180))
+  }
+  const passed = 8 + storm.filter(s => s.t <= t).length
+  day.innerHTML = 'Every day<small>every project</small>'; show(day, 1)
+  number.textContent = passed; put(counter, 0, 0, 1, 1 + .5 * u * u)
+}, day, counter)
+
+say('You’ve said|all this before.', 13.45, 15.3, L(415, 830), L(128, 122))
+cue(13.45, 'alone')
+
+// ---- 2. It is everyone. 200 cards on a floor, 94 of them lit.
+const cols = L(20, 10), rows = 200 / cols, order = [...Array(200).keys()].sort((a, b) => rnd(a) - rnd(b)), rank = []
+order.forEach((c, i) => rank[c] = i)
+cue(15.4, 'open'); for (let i = 0; i < 94; i += 4) cue(17.05 + 1.5 * (i / 94) ** .9, 'light', i); cue(18.6, 'swell')
+const fly = path([[15.2, 0, L(-190, -260), L(620, 700), 26, 0, 0], [15.4, 0, L(-200, -280), L(650, 720), 26, 0, 0], [17.8, 0, L(-1750, -2900), L(2500, 2500), L(26, 39), 0, 0], [20.4, 0, L(-1900, -3150), L(2650, 2650), L(26, 39.5), L(5, 3), 0]])
+scene(15.4, 20.1, t => {
+  look(fly(t), t, 1)
+  const w = L(230, 230), d = L(300, 290), ease = clamp((t - 15.4) / .35) * (1 - clamp((t - 19.8) / .3))
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const i = r * cols + c, on = clamp((t - 17.05 - 1.5 * (rank[i] / 94) ** .9) / .25) * (rank[i] < 94), lift = -60 * spring(on) * (on > 0)
+    const x = (c - (cols - 1) / 2) * w, z = (r - rows + 1.4) * d + L(400, 900), q = (dx, dz) => project([x + dx * w, lift, z + dz * d])
+    const p = [q(-.43, -.42), q(.43, -.42), q(.43, .42), q(-.43, .42)]
+    if (p.some(v => v.near < 60)) continue
+    const poly = (g, k) => { g.beginPath(); k.forEach((v, j) => j ? g.lineTo(v.x, v.y) : g.moveTo(v.x, v.y)); g.closePath(); g.fill() }
+    if (on) glow(fx, (p[0].x + p[2].x) / 2, (p[0].y + p[2].y) / 2, 190 * p[0].s, '#ff9a1f', .5 * on * ease)
+    fx.globalAlpha = ease * clamp(1.25 - p[0].near / 7000); fx.fillStyle = on > .5 ? '#ffc04a' : '#c5d0c6'; poly(fx, p)
+    fx.fillStyle = on > .5 ? '#7a4a00' : '#7f9387'
+    for (const [k, len] of [[-.24, .5], [-.02, .66], [.2, .4]]) poly(fx, [q(-.33, k), q(-.33 + len, k), q(-.33 + len, k + .07), q(-.33, k + .07)])
+  }
+  fx.globalAlpha = 1
+  const s = fx.createLinearGradient(0, 0, 0, H * L(.64, .55)); s.addColorStop(0, '#050b09f2'); s.addColorStop(L(.8, .7), '#050b09d8'); s.addColorStop(1, '#050b0900')
+  fx.globalAlpha = both((t - 15.9) / .9); fx.fillStyle = s; fx.fillRect(0, 0, W, H); fx.globalAlpha = 1
+})
+say('It isn’t just you.', 15.85, 17.05, L(215, 430), L(128, 118))
+const share = el('<div class="line big"></div>')
+scene(17.05, 20.1, t => { share.textContent = Math.round(47 * both((t - 16.9) / 1.7)) + '%'; put(share, 0, L(92, 300), clamp((t - 17.05) / .25) * (1 - clamp((t - 19.8) / .3))) }, share)
+say('of reused skills get changed|by the people who use them', 17.4, 20.1, L(372, 600), L(62, 62), {gap: .035})
+say('1,167 of 2,462 public skills · arXiv 2607.00911, 2026', 17.9, 20.1, L(525, 755), 28, {gap: .01, cls: 'note'})
+
+// ---- 3. You fix the skill. It updates.
+function skill(name = 'frontend-design') {
+  const n = panel(`<img src="${A}claude.svg">${name}<span></span>`, `${[44, 100, 156, 350, 406, 462, 518].slice(0, L(7, 7)).map((y, i) => `<div class="abs bar" style="top:${y + L(0, 30)}px;width:${[74, 62, 80, 70, 84, 58, 66][i]}%"></div>`).join('')}<div class="abs mine" style="top:${L(214, 244)}px"><span></span></div>`)
+  n.mine = n.querySelector('.mine'); n.words = n.mine.firstChild; n.version = n.querySelector('header span'); n.bars = [...n.querySelectorAll('.bar')]
+  /** A bright edge crosses the skill and rewrites every line it passes. */
+  n.wave = (t, at) => { const x = (t - at) / .9; n.edge = x; n.bars.forEach(b => b.style.background = `linear-gradient(90deg,#9fd0b2 ${x * 140 - 20}%,#d3ddd4 ${x * 140}%)`); n.version.textContent = x > .5 ? 'new version' : 'installed' }
+  return n
+}
+const mended = skill(), ME = 'Start in Figma.'
+cue(20.1, 'cut', .4); for (let i = 0; i < ME.length; i++) cue(20.55 + i * .05, 'key', .8)
+cue(22, 'wave'); cue(22.15, 'dust'); for (let i = 0; i < 24; i++) cue(23.55 + .75 * (i / 24) ** .8, 'tick', .4 + i / 50); cue(24.35, 'thud')
+const M = L([0, -60, 0], [0, -120, 0])
+scene(20.1, 23.6, t => {
+  look([mix(-170, 60, both((t - 20.1) / 3.4)), L(10, 40), mix(L(1500, 1560), L(1760, 1700), both((t - 20.1) / 3.4)), 0, mix(-9, 4, both((t - 20.1) / 3.4)), 0], t)
+  const gone = clamp((t - 23.3) / .3)
+  mended.wave(t, 22); place(mended, M, 6, clamp((t - 20.1) / .15) * (1 - gone))
+  const p = spring(t - 20.4); show(mended.mine, clamp((t - 20.4) / .1)); mended.mine.style.transform = `scale(${mix(.9, 1, p)})`
+  mended.words.textContent = ME.slice(0, Math.max(0, Math.floor((t - 20.55) / .05)))
+  const x = mended.edge * 1.4 - .2; mended.mine.style.clipPath = `inset(-20px ${-20}px -20px ${clamp(x) * 100}%)`
+  // Your line turns to dust where the update passes.
+  if (t > 21.9) {
+    const box = mended.mine.getBoundingClientRect(), base = stage.getBoundingClientRect()
+    if (x > 0 && x < 1.15) glow(fx, box.left - base.left + box.width * x, box.top - base.top + box.height / 2, 420, '#ffffff', .5 * Math.sin(clamp(x / 1.15) * 3.14))
+    for (let i = 0; i < 1500; i++) {
+      const u = rnd(i), age = t - (22 + .9 * (u + .2) / 1.4); if (age < 0) continue
+      const life = .7 + rnd(i + 5000) * .8, k = age / life; if (k > 1) continue
+      const e = out(k * .8), a = rnd(i + 9000) * 6.28
+      const px = box.left - base.left + u * box.width + e * (150 + 260 * rnd(i + 3000)) + Math.sin(a + age * 3) * 26 * k, py = box.top - base.top + rnd(i + 7000) * box.height - e * (40 + 230 * rnd(i + 4000)) + Math.cos(a + age * 2) * 22 * k
+      fx.globalAlpha = (1 - k) ** 1.5; fx.fillStyle = i % 4 ? '#ffc65c' : '#fff1cf'; const s = (1 + rnd(i + 100) * 4) * (1 - k * .5); fx.fillRect(px, py, s, s)
+    }
+    fx.globalAlpha = 1
+  }
+}, mended)
+say(L('So you fix the skill yourself.', 'So you fix|the skill yourself.'), 20.3, 21.9, CY, CS)
+say('Then it updates.', 22, 23.45, CY, CS)
+const redo = el('<div class="line big"></div>')
+scene(23.5, 25.4, t => { redo.textContent = Math.round(289 * clamp((t - 23.55) / .75) ** 1.2); put(redo, 0, L(270, 630), clamp((t - 23.5) / .15), 1 + .06 * Math.exp(-Math.max(0, t - 24.35) * 8) * (t > 24.35)) }, redo)
+say('real skill updates.|Your edit was gone after every one.', 23.8, 25.4, L(570, 930), L(70, 60), {hold: true, gap: .04})
+say('27 popular skills, replayed from their public history', 24.2, 25.4, L(745, 1080), 28, {hold: true, gap: .01, cls: 'note'})
+
+// ---- 4. Dark. One question.
+scene(23.6, 27.9, t => look([0, 0, P, 0, 0, 0], t, .5))
+say('What if you only|had to _say _it _once?', 26, 27.9, L(415, 830), L(132, 120), {gap: .1})
+cue(26.5, 'bell')
+
+// ---- 5. After. One camera move, no cuts. A light carries what you said.
+const S = [[0, 0, 0], [2500, -420, -900], [5000, 260, -200], [7500, -340, -1000], [10000, 260, -250], [12500, -200, -900]], yaw = [0, -11, 10, -10, 9, -8]
+const from = (i, d, dx = 0) => [S[i][0] + Math.sin(yaw[i] * .5 * Math.PI / 180) * d + dx, S[i][1] + L(62, 110), S[i][2] + d, 0, yaw[i] * .5, 0]
+const far = L(1900, 1700), near = L(1790, 1620)
+const mid = (i, j, up) => [(S[i][0] + S[j][0]) / 2, (S[i][1] + S[j][1]) / 2 - 60, Math.max(S[i][2], S[j][2]) + up, 0, 0, i % 2 ? -2.5 : 2.5]
+const journey = path([[27.6, ...from(0, 1900)], [30, ...from(0, near)], [30.9, ...mid(0, 1, 1900)], [31.7, ...from(1, far)], [34, ...from(1, near)], [34.9, ...mid(1, 2, 1850)], [35.6, ...from(2, far)], [36.8, ...from(2, near)], [37.6, ...mid(2, 3, 1850)], [38.3, ...from(3, far)], [39.5, ...from(3, near)],
+  [40.3, ...mid(3, 4, 1850)], [41, ...from(4, far)], [42.7, ...from(4, near)], [43.3, ...mid(4, 5, 1850)], [44, ...from(5, far)], [46.4, ...from(5, near)], [48.6, 6300, L(0, -200), L(11500, 17500), 0, 0, L(-3, 0)], [51, 6300, L(0, -200), L(12600, 19000), 0, 0, L(2, 0)]])
+const prompt = el(`<div class="prompt"><img src="${A}claude.svg"><span></span><i></i></div>`, world), SAID = 'From now on, start in Figma.'
+for (let i = 0; i < SAID.length; i++) cue(28.2 + i * .042, 'key', .55)
+cue(27.9, 'dawn'); cue(29.5, 'say', 100); cue(30, 'lift')
+const visits = [   // station, light arrives, work, what you ask, the rule
+  [1, 31.75, 'figma', 'Build a pricing page.', 'Start in Figma'],
+  [2, 35.5, 'sheet', 'Make the Q4 budget.', 'Totals at the top'],
+  [3, 38.25, 'letter', 'Write the launch letter.', 'British English'],
+].map(([i, at, kind, ask, rule], k) => { cue(at - .1, 'arrive', k); cue(at + .5, 'build', k); return {i, at, n: kinds[kind](), ask: el(`<div class="say ask">${ask}</div>`, world), tag: el(`<div class="tag"><b>✓</b>${rule}</div>`, world)} })
+const term = panel('Terminal<span>any project</span>', `<div class="abs code" style="inset:0;font-size:${L(38, 31)}px;line-height:2">$ pip install acme\n<u>timed out</u>\n\n<span>$ pip install --proxy proxy.corp:8080 acme\n<i>installed</i></span></div>`), fixed = el('<div class="tag"><b>✓</b>Use the company proxy</div>', world)
+cue(41, 'fail'); cue(41.6, 'build', 3); cue(42, 'arrive', 3)
+const kept = skill(), rule = el('<div class="tag"><b>✓</b>Start in Figma</div>', world)
+cue(43.7, 'arrive', 4); cue(44.4, 'wave'); cue(45.2, 'arrive', 5)
+const at3 = (i, dx, dy, dz) => { const a = yaw[i] * Math.PI / 180; return [S[i][0] + dx * Math.cos(a) + dz * Math.sin(a), S[i][1] + dy, S[i][2] - dx * Math.sin(a) + dz * Math.cos(a)] }
+const TAG = L([40, -378, 130], [130, -432, 120]), ASK = L([380, 318, 170], [60, 425, 170])
+const light = path([[29.7, ...S[0], 0, 0, 0], [30.05, 0, -150, 150, 0, 0, 0], [31.75, ...at3(1, ...TAG), 0, 0, 0], [33.9, ...at3(1, ...TAG), 0, 0, 0], [35.5, ...at3(2, ...TAG), 0, 0, 0], [36.7, ...at3(2, ...TAG), 0, 0, 0], [38.25, ...at3(3, ...TAG), 0, 0, 0], [39.4, ...at3(3, ...TAG), 0, 0, 0], [41, ...at3(4, 0, -520, 200), 0, 0, 0], [42, ...at3(4, ...TAG), 0, 0, 0], [42.6, ...at3(4, ...TAG), 0, 0, 0], [43.7, ...at3(5, 0, L(-40, -20), 260), 0, 0, 0], [60, ...at3(5, 0, L(-40, -20), 260), 0, 0, 0]])
+
+// Everything it has learned, as a sky.
+const RULES = ['Start in Figma', 'Totals at the top', 'British English', 'Company proxy', 'Three bullets', 'pnpm, not npm', 'Our green', 'Tests first', 'Cite the source', 'No emojis', 'Dates as 2026-12-29', 'Short pull requests', 'Speaker notes', 'BrandButton', 'Ask before new packages', 'Two-line summaries']
+const stars = Array.from({length: 64}, (_, i) => i < 5 ? {p: at3(i + 1, 0, 0, 300)} : {p: tall ? [6300 + (rnd(i) - .5) * 11500, -200 + (rnd(i + 70) - .5) * 19000, -500 + (rnd(i + 140) - .5) * 4000] : [6300 + (rnd(i) - .5) * 15500, (rnd(i + 70) - .5) * 8000, -500 + (rnd(i + 140) - .5) * 4000]})
+stars.forEach((s, i) => { s.t = i < 5 ? 46.2 : 46.5 + 2.4 * ((i - 5) / 59) ** .8; s.near = stars.map((o, j) => [Math.hypot(...o.p.map((v, k) => v - s.p[k])), j]).filter(o => o[1] !== i).sort((a, b) => a[0] - b[0]).slice(0, 2).map(o => o[1]) })
+stars.forEach((s, i) => i > 4 && i % 3 === 0 && cue(s.t, 'star', i))
+const chevron = Array.from({length: 64}, (_, i) => { const row = i % 3, u = Math.floor(i / 3) / 21, x = 4 + 32 * u; return [x, 13.7 - 9.2 * (1 - Math.abs(u * 2 - 1)) + row * 11] })
+const LOGO = L(150, 190), LY = L(150, 500), home = i => [W / 2 + (chevron[i][0] / 40 - .5) * LOGO, LY + chevron[i][1] / 40 * LOGO]
+cue(46.4, 'rise'); cue(49.4, 'gather'); cue(50, 'finale')
+
+scene(27.9, DURATION, t => {
+  look(journey(t), t, t > 46 ? .4 : 1)
+  const away = 1 - clamp((t - 47.8) / 1.2), focus = i => Math.min(9, Math.abs(cam[0] - S[i][0]) / 330) * clamp((46.4 - t) / .4)
+  // You say it.
+  const sent = t - 29.5, typed = clamp((t - 28.2) / (SAID.length * .042))
+  prompt.children[1].textContent = SAID.slice(0, Math.round(typed * SAID.length)); prompt.lastChild.style.opacity = sent > 0 || typed === 1 && t % .6 < .25 ? 0 : 1
+  prompt.style.background = sent > 0 ? '#c9f77f' : '#f8faf5'
+  place(prompt, S[0], 0, out((t - 27.9) / .5) * (1 - clamp((sent - .3) / .3)), (1 + .05 * Math.sin(clamp(sent / .3) * 3.14)) * mix(1, .12, both((sent - .15) / .45)), 0)
+  for (const v of visits) {
+    const q = t - v.at, seen = clamp((t - v.at + 2.2) / .6) * away, b = focus(v.i)
+    v.n.build(clamp(q - .45) / 1.0 * .98 + Math.max(0, q - 1.45) * .5)
+    place(v.n, S[v.i], yaw[v.i] + 2 * Math.sin(t * .6), seen, 1, b)
+    const p = spring(q + .75); place(v.ask, at3(v.i, ...ASK), yaw[v.i], clamp((q + .75) / .15) * away, mix(.7, 1, p), b)
+    const r = spring(q); place(v.tag, at3(v.i, ...TAG), yaw[v.i], clamp(q / .12) * away, mix(.4, 1, r), b)
+  }
+  const code = term.querySelector('.code'); code.children[0].style.opacity = clamp((t - 41) / .1); code.children[1].style.opacity = clamp((t - 41.6) / .15)
+  place(term, S[4], yaw[4] + 2 * Math.sin(t * .6), clamp((t - 39.2) / .6) * away, 1, focus(4))
+  place(fixed, at3(4, ...TAG), yaw[4], clamp((t - 42) / .12) * away, mix(.4, 1, spring(t - 42)), focus(4))
+  kept.wave(t, 44.4); kept.mine.style.visibility = 'hidden'
+  place(kept, S[5], yaw[5] + 2 * Math.sin(t * .6), clamp((t - 42) / .6) * away, 1, focus(5))
+  const near5 = 1 - Math.min(1, Math.abs(t - 44.75) / .35)
+  place(rule, at3(5, 0, L(-40, -20), 260), yaw[5], clamp((t - 43.7) / .12) * away, mix(.4, 1.12, spring(t - 43.7)) + .05 * near5, focus(5))
+  if (kept.edge > -.1 && kept.edge < 1.1) { const e = project(at3(5, (kept.edge - .5) * L(1300, 980), 0, 40)); for (const k of [-2, -1, 0, 1, 2]) glow(fx, e.x, e.y + k * 130, 250, '#eaffd0', .34 * Math.sin(clamp(kept.edge) * 3.14)) }
+  // The light and its tail.
+  if (t > 29.75 && t < 46.6) {
+    const [a, b] = [light(t), light(t - .06)], going = mix(.1, 1, both(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) / 45))
+    fx.globalCompositeOperation = 'lighter'
+    for (let k = 26; k >= 0; k--) { const u = t - k * .016; if (u < 29.75) continue; const p = project(light(u)); if (p.near > 80) glow(fx, p.x, p.y, (k ? 70 - k * 2 : 210) * Math.min(1.6, p.s), k ? '#a8f04a' : '#d9ff9a', (k ? .3 * (1 - k / 27) : .8) * going * clamp((t - 29.75) / .2) * clamp((46.6 - t) / .4)) }
+    for (const v of [31.75, 35.5, 38.25, 42, 43.7]) { const q = (t - v) / .7; if (q > 0 && q < 1) { const p = project(light(v)); fx.globalAlpha = (1 - q) * .8; fx.strokeStyle = '#c8ff7a'; fx.lineWidth = 5 * (1 - q); fx.beginPath(); fx.arc(p.x, p.y, out(q) * 420 * p.s, 0, 7); fx.stroke() } }
+    fx.globalAlpha = 1; fx.globalCompositeOperation = 'source-over'
+  }
+  // The sky, then the mark.
+  if (t > 46.1) {
+    const pull = i => both((t - 49.1 - rnd(i) * .2) / .65), pos = stars.map((s, i) => { const p = project(s.p), q = pull(i), [hx, hy] = home(i), a = Math.sin(q * 3.14) * 160 * (i % 2 ? 1 : -1); return {q, x: mix(p.x, hx, q) + a * .6, y: mix(p.y, hy, q) + a, on: out((t - s.t) / .5)} })
+    const fade = 1 - clamp((t - 49.1) / .4), end = 1 - clamp((t - 50.1) / .35)
+    fx.globalCompositeOperation = 'lighter'; fx.lineWidth = 2; fx.strokeStyle = '#9fe85a'
+    stars.forEach((s, i) => s.near.forEach(j => { const o = Math.min(pos[i].on, pos[j].on) * fade * .5; if (o > .01) { fx.globalAlpha = o; fx.beginPath(); fx.moveTo(pos[i].x, pos[i].y); fx.lineTo(mix(pos[i].x, pos[j].x, pos[i].on), mix(pos[i].y, pos[j].y, pos[i].on)); fx.stroke() } }))
+    fx.globalCompositeOperation = 'source-over'; fx.save(); fx.translate(W / 2, CY + L(45, 95)); fx.scale(L(4.2, 2.3), 1); glow(fx, 0, 0, L(210, 330), '#06150f', .92 * clamp((t - 46.9) / .4) * fade); fx.restore(); fx.globalCompositeOperation = 'lighter'
+    pos.forEach((p, i) => { if (Math.abs(p.y - CY - L(45, 95)) < L(90, 150) && Math.abs(p.x - W / 2) < L(800, 500)) p.on *= mix(.12, 1, p.q); glow(fx, p.x, p.y, (46 + 30 * Math.exp(-Math.max(0, t - stars[i].t) * 4)) * mix(1, .36, p.q), '#b2fa50', p.on * .75 * end); glow(fx, p.x, p.y, mix(13, 7, p.q), '#ffffff', p.on * end) })
+    fx.globalCompositeOperation = 'source-over'; fx.font = `560 ${L(27, 30)}px Geist`; fx.letterSpacing = '-.6px'; fx.textAlign = 'center'; fx.fillStyle = '#eaf7e6'
+    const used = []; pos.forEach((p, i) => { const k = i - 5; if (k < 0 || k >= RULES.length * 2 || k % 2 || p.x < 170 || p.x > W - 170 || p.y > CY - 90 && p.y < CY + L(130, 210) || p.y < 60 || p.y > H - 70 || used.some(u => Math.abs(u.x - p.x) < 330 && Math.abs(u.y - p.y) < 50)) return; used.push(p); fx.globalAlpha = p.on * fade * clamp((t - 47.2) / .6); fx.fillText(RULES[k / 2], p.x, p.y + 44) })
+    fx.globalAlpha = 1
+  }
+  const once = clamp((t - 29.5) / .1) * (1 - clamp((t - 34) / .3)); number.textContent = 1; put(counter, 0, 0, once, 1 + .25 * Math.exp(-Math.max(0, t - 29.5) * 7) * (t > 29.5)); number.style.color = '#b2fa50'
+  if (t < 34.3) { day.innerHTML = t < 30.8 ? 'Monday<small>shop</small>' : 'Friday<small>new project</small>'; show(day, (t < 30.8 ? clamp((t - 27.9) / .4) * (1 - clamp((t - 30.5) / .3)) : clamp((t - 31.2) / .4)) * (1 - clamp((t - 34) / .3))) } else show(day, 0)
+}, prompt, term, fixed, kept, rule, day, counter, ...visits.flatMap(v => [v.n, v.ask, v.tag]))
+say('You say it _once.', 29.6, 30.9, CY, CS)
+say(L('New project. _Already _there.', 'New project.|_Already _there.'), 32.3, 34.2, CY, CS)
+say(L('New budget. _Already _there.', 'New budget.|_Already _there.'), 35.9, 37.1, CY, CS)
+say(L('New letter. _Already _there.', 'New letter.|_Already _there.'), 38.6, 39.8, CY, CS)
+say('It even keeps the fix|_you _never _mentioned.', 41.2, 42.95, CY - L(35, 20), L(76, 84), {gap: .05})
+say(L('The skill updates. _Your _rule _stays.', 'The skill updates.|_Your _rule _stays.'), 44.2, 45.35, CY - L(0, 20), CS, {gap: .05})
+say(L('289 updates. _Nothing _to _redo.', '289 updates.|_Nothing _to _redo.'), 45.35, 46.6, CY - L(0, 20), CS, {gap: .05})
+say(L('The more you work, _the _less _you _repeat.', 'The more you work,|_the _less _you _repeat.'), 47.1, 49.1, CY, CS)
+
+// ---- 6. The promise.
+const mark = el(`<img src="${A}logo.svg" style="width:${LOGO}px">`)
+scene(50, DURATION, t => { put(mark, W / 2 - LOGO / 2, LY, clamp((t - 50) / .3)); fx.globalCompositeOperation = 'lighter'; glow(fx, W / 2, LY + LOGO / 2, 700, '#b2fa50', .5 * Math.exp(-(t - 50) * 2.2)); fx.globalCompositeOperation = 'source-over' }, mark)
+say('Correct Claude once.|_Your _skills _remember.', 50.25, DURATION + 1, L(345, 750), L(136, 100), {hold: true, gap: .08})
+const cmd = el('<div class="cmd">claude plugin install skillrefit <span style="white-space:nowrap">--marketplace haider1998/SkillRefit</span></div>')
+scene(51.2, DURATION, t => put(cmd, (W - L(1560, 920)) / 2, L(715, 1080) + 24 * (1 - out((t - 51.2) / .6)), out((t - 51.2) / .5)), cmd)
+say('SkillRefit · Free and open source, for Claude Code', 51.5, DURATION + 1, L(850, 1290), L(38, 38), {hold: true, gap: .02})
+say(L('Alpha. Chats and files are examples. SkillRefit gives Claude your rules, and Claude decides how to use them.', 'Alpha. Chats and files are examples. SkillRefit gives|Claude your rules, and Claude decides how to use them.'), 51.7, DURATION + 1, L(985, 1740), 28, {hold: true, gap: .008, cls: 'note'})
+
+function draw(t) {
+  fx.setTransform(1, 0, 0, 1, 0, 0); fx.clearRect(0, 0, W, H); fx.globalAlpha = 1
+  number.style.color = '#ffb938'
+  const on = scenes.filter(s => t >= s.from && t < s.to), live = new Set(on.flatMap(s => s.nodes))
+  for (const s of scenes) for (const n of s.nodes) if (!live.has(n)) n.style.visibility = 'hidden'
+  for (const s of on) s.draw(t)
+  air(t); lens(t)
+}
+stage.append($('#front')); for (const n of stage.querySelectorAll(':scope>.line,:scope>.day,:scope>.count,:scope>.cmd,:scope>img')) stage.append(n)
+draw(0)
+if (location.search.includes('play')) { const t0 = performance.now(), start = +(new URLSearchParams(location.search).get('from') || 0); (function go() { draw((start + (performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(go) })() }
+</script>
