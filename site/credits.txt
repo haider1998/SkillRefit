@@ -7,6 +7,13 @@ Geist font license: geist-license.txt
 Film music: original, played on recordings by Versilian Studios (CC0 1.0).
 https://github.com/sgossner/VSCO-2-CE
 https://github.com/sgossner/VCSL
-Film narration: a synthetic voice made with Qwen3-TTS VoiceDesign (Apache 2.0).
+Film narration: a synthetic voice made with Qwen3-TTS (Apache 2.0).
 It was designed from a written description and is not based on a real person.
 https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign
+Film footage: Mixkit, Stock Video Free License (clips 4953, 12158, 43025, 43048,
+43055 and 43059). https://mixkit.co/license/
+Film research page: Baumann et al., SWE-chat, arXiv 2604.20779, CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/ Highlights and a circle were added.
+Film 3D: three.js (MIT). https://github.com/mrdoob/three.js/blob/dev/LICENSE
+Film lettering: Newsreader and Caveat (SIL Open Font License 1.1).
+https://openfontlicense.org

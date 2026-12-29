@@ -1,157 +1,208 @@
 WEBVTT
 
-00:00.500 --> 00:01.860
+00:01.040 --> 00:03.610
+Imagine you hire a wonderful cook.
+
+00:03.660 --> 00:05.490
+Fast. Friendly.
+
+00:05.540 --> 00:07.540
+Knows every recipe in the world.
+
+00:08.660 --> 00:11.590
+On Monday, the soup is too salty.
+
+00:11.640 --> 00:14.550
+So you say: less salt, please.
+
+00:14.600 --> 00:16.750
+“Of course,” says the cook.
+
+00:16.800 --> 00:18.160
+And it’s perfect.
+
+00:19.760 --> 00:22.160
+On Tuesday, it’s salty again.
+
+00:22.210 --> 00:23.700
+So you say it again.
+
+00:23.750 --> 00:25.750
+“Of course,” says the cook.
+
+00:26.600 --> 00:29.870
+Wednesday. Salty.
+
+00:29.920 --> 00:31.650
+It’s a great cook.
+
+00:31.700 --> 00:34.340
+It just forgets you, every single night.
+
+00:36.320 --> 00:39.120
+Working with AI can feel just like that.
+
+00:40.100 --> 00:41.780
 This is Claude.
 
-00:01.910 --> 00:05.000
+00:41.830 --> 00:44.810
 You tell it what you need, and it builds it.
 
-00:05.850 --> 00:08.840
-To do a job well, it can read a skill:
+00:46.000 --> 00:48.990
+For each kind of job, Claude can follow a skill.
 
-00:08.890 --> 00:12.620
-instructions written by someone who knows that job.
+00:49.040 --> 00:50.720
+Think of it as a recipe.
 
-00:13.350 --> 00:15.140
-And skills work.
-
-00:15.190 --> 00:19.810
-In one test, agents passed about a third of the tasks on their own,
-
-00:19.860 --> 00:22.370
-and about half with skills.
-
-00:23.350 --> 00:25.680
+00:52.000 --> 00:54.700
 But that skill was written for everyone.
 
-00:25.730 --> 00:27.200
+00:54.750 --> 00:56.640
 It doesn’t know you.
 
-00:27.250 --> 00:29.340
+00:56.690 --> 00:59.270
 So you tell Claude the rest.
 
-00:29.390 --> 00:30.970
+00:59.320 --> 01:01.340
 Start in Figma.
 
-00:31.020 --> 00:32.680
+01:01.390 --> 01:03.410
 Use our green.
 
-00:32.730 --> 00:35.430
+01:03.460 --> 01:06.030
 Three plans, not four.
 
-00:36.350 --> 00:40.200
+01:07.500 --> 01:11.910
 Next week, a new project. The same skill.
 
-00:40.250 --> 00:42.510
+01:11.960 --> 01:14.060
 And you say it all again.
 
-00:45.000 --> 00:48.520
-Stanford studied thousands of real coding sessions.
+01:16.900 --> 01:18.920
+It’s not just you.
 
-00:48.570 --> 00:53.590
-In half of all turns, people were correcting the agent, or stopping it.
+01:20.760 --> 01:24.390
+Researchers at Stanford studied thousands of real coding sessions.
 
-00:54.350 --> 00:56.110
-So why doesn’t it learn?
+01:24.440 --> 01:27.910
+In half of all messages, people were correcting the AI,
 
-00:56.160 --> 00:58.690
-A new chat starts without the last one.
+01:27.960 --> 01:30.440
+reporting a problem, or stopping it.
 
-00:58.740 --> 01:01.480
-Claude’s own notes stay with one project.
+01:32.740 --> 01:34.950
+It happens with mistakes, too.
 
-01:01.530 --> 01:04.230
-And the skill is the same file for everybody.
+01:35.000 --> 01:37.930
+Your oven runs hot, so the bread burns.
 
-01:04.280 --> 01:07.930
-Edit your copy, and the next update writes over it.
+01:37.980 --> 01:39.910
+The cook works it out.
 
-01:09.600 --> 01:11.400
+01:39.960 --> 01:41.800
+Next week, it burns again.
+
+01:43.760 --> 01:45.790
 Fixes get lost too.
 
-01:11.450 --> 01:14.860
-At Harvard, agents had already fixed a problem,
+01:45.840 --> 01:50.090
+At Harvard, people’s AI had already fixed a problem.
 
-01:14.910 --> 01:18.700
-and more than half of their users hit it again in a later session.
+01:50.140 --> 01:53.470
+Later, more than half of them hit it again.
 
-01:18.750 --> 01:22.500
+01:53.520 --> 01:56.560
 For people working by hand, it was one in five.
 
-01:23.350 --> 01:25.850
-It’s like working with a brilliant engineer,
+01:58.840 --> 02:01.190
+So why doesn’t it learn?
 
-01:25.900 --> 01:28.640
-and every project is their first day.
+02:01.240 --> 02:04.430
+A new chat starts without the last one.
 
-01:29.350 --> 01:32.190
-What if the first day only happened once?
+02:04.480 --> 02:07.990
+Claude’s own notes stay with one project.
 
-01:33.500 --> 01:35.330
-Harvard’s team worked it out.
+02:08.040 --> 02:11.480
+And if you edit the skill, the next update writes over it.
 
-01:35.380 --> 01:40.330
-Keep each person’s fixes, and up to two thirds of those repeats could stop.
+02:14.160 --> 02:18.190
+Now open a cookbook that a family has used for years.
 
-01:41.700 --> 01:43.300
-This is SkillRefit.
+02:18.240 --> 02:20.490
+Less salt, for Dad.
 
-01:43.350 --> 01:46.160
+02:20.540 --> 02:23.150
+Our oven: ten minutes less.
+
+02:23.200 --> 02:25.360
+The most useful part is in pencil.
+
+02:27.760 --> 02:30.890
+SkillRefit gives Claude that pencil.
+
+02:30.940 --> 02:33.340
 It’s a free plugin for Claude Code.
 
-01:46.850 --> 01:48.280
+02:35.000 --> 02:36.600
 You just work.
 
-01:48.330 --> 01:51.720
+02:36.650 --> 02:40.520
 When you correct Claude, it keeps the correction.
 
-01:51.770 --> 01:56.110
+02:40.570 --> 02:44.830
 When a failed command finally works, it keeps the fix.
 
-01:56.850 --> 02:00.480
-The skill isn’t edited. The model doesn’t change.
+02:46.800 --> 02:50.710
+Never mushrooms? That stays.
 
-02:00.530 --> 02:03.400
-But next time, Claude reads the skill,
+02:50.760 --> 02:54.370
+Extra chili tonight? That’s only for tonight.
 
-02:03.450 --> 02:05.750
-and what it has learned from you.
+02:54.420 --> 02:56.820
+A small Claude model tells them apart.
 
-02:06.850 --> 02:09.350
+02:59.000 --> 03:01.570
 So the next project starts in Figma.
 
-02:09.400 --> 02:10.790
-In your green.
+03:01.620 --> 03:05.170
+In your green. With three plans.
 
-02:10.840 --> 02:12.330
-With three plans.
-
-02:12.380 --> 02:14.540
+03:05.220 --> 03:07.310
 And you didn’t have to ask.
 
-02:15.350 --> 02:19.010
+03:08.910 --> 03:12.860
 When the skill is updated, your rules are still there.
 
-02:19.850 --> 02:23.010
-Say you have five rules, and twenty projects.
-
-02:23.060 --> 02:24.910
-That was a hundred reminders.
-
-02:24.960 --> 02:26.650
-Now it’s five.
-
-02:27.350 --> 02:30.120
+03:14.500 --> 03:17.640
 Day thirty knows things that day one didn’t.
 
-02:30.170 --> 02:33.110
+03:17.690 --> 03:20.360
 And by day three hundred, you have an engineer
 
-02:33.160 --> 02:35.680
+03:20.410 --> 03:22.590
 who knows how you like things done.
 
-02:36.300 --> 02:38.070
+03:24.500 --> 03:28.150
+We haven’t measured whether Claude’s answers get better.
+
+03:28.200 --> 03:31.010
+The code, and every result, are public.
+
+03:31.060 --> 03:32.580
+So check our work.
+
+03:34.200 --> 03:37.490
+Sunday. The soup arrives.
+
+03:37.540 --> 03:39.350
+Less salt.
+
+03:39.400 --> 03:41.080
+And you didn’t say a word.
+
+03:44.000 --> 03:45.840
 Correct Claude once.
 
-02:38.120 --> 02:40.140
+03:45.890 --> 03:47.730
 Your skills remember.
