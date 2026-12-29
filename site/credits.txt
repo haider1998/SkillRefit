@@ -7,3 +7,6 @@ Geist font license: geist-license.txt
 Film music: original, played on recordings by Versilian Studios (CC0 1.0).
 https://github.com/sgossner/VSCO-2-CE
 https://github.com/sgossner/VCSL
+Film narration: a synthetic voice made with Qwen3-TTS VoiceDesign (Apache 2.0).
+It was designed from a written description and is not based on a real person.
+https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign

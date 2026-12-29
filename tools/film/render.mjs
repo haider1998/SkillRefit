@@ -38,7 +38,7 @@ async function open() {
     close: () => new Promise(done => { app.on('exit', () => { rmSync(home, {recursive: true, force: true, maxRetries: 5}); done() }); ws.close(); app.kill() })}
 }
 const first = await open()
-const {cues, duration} = await first.run('({cues, duration: DURATION})')
+const {cues, duration} = await first.run('({cues, duration: LENGTH})')
 writeFileSync(join(out, 'cues.json'), JSON.stringify({duration, cues: cues.sort((a, b) => a.t - b.t)}))
 const only = flags.includes('--only') && flags[flags.indexOf('--only') + 1].split('-').map(Number)   // redraw a few seconds of a finished render
 const times = at || Array.from({length: duration * FPS}, (_, i) => i / FPS)

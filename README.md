@@ -14,7 +14,7 @@ Then use Claude as usual. You need Claude Code 2.1.292 or newer and Python 3.11+
 >
 > **Friday, your blog project, new chat.** You say “Build a pricing page.” Claude already has both: start in Figma, use the company proxy.
 
-`python3 bench/keep_demo.py` runs this example without an account. [Watch the one-minute film](https://haider1998.github.io/SkillRefit/film.mp4).
+`python3 bench/keep_demo.py` runs this example without an account. [Watch the 71-second film](https://haider1998.github.io/SkillRefit/film.mp4).
 
 [![You work as usual. SkillRefit keeps your rules in a local SQLite file. When the skill runs again, Claude gets your rule and the skill line that differs. The installed skill is only read.](site/architecture.svg)](docs/architecture.md)
 
