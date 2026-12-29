@@ -24,6 +24,23 @@ UNSAFE = re.compile(
     r"just this|for now|one.off|this time|this session|this task|this run)\b|n['’]t\b", re.I)
 
 
+# Claude Code runs the prompt hook for these too, with no field that says a person did not type them.
+MACHINE = re.compile(r"\s*(?:<(?:task-notification|agent-message|teammate-message|cross-session-message|channel)\b|"
+                     r"Another Claude session sent a message:|# Autonomous loop check|<<autonomous-loop)")
+# Claude Code marks what was pasted, and adds notes of its own, inside a typed message.
+INSERTED = re.compile(r"<(pasted_content|system-reminder)\b[^>]*>.*?(?:</\1\b[^>]*>|\Z)", re.S)
+
+
+def typed_text(event):
+    """The part of a prompt the user typed, or None when no person wrote it."""
+    prompt = event.get("prompt", "")
+    if (not isinstance(prompt, str) or event.get("is_meta") or MACHINE.match(prompt)
+            or event.get("origin") in ("scheduled", "agent", "task", "system")):
+        return None
+    typed = INSERTED.sub(" ", prompt)
+    return prompt if typed == prompt else typed.strip()
+
+
 def durable(text):
     return (len(text) <= 350 and not UNSAFE.search(text)
             and bool(DURABLE.search(text)))

@@ -1,0 +1,22 @@
+{
+ "about": "Messages in which a person states a lasting rule, as the first 16 digits of the SHA-256 of the message. Labeled by Claude from the text alone, before the plugin saw the project. The words stay in the public source.",
+ "git-sync": [],
+ "entire-brain": [
+  "1203dae97e91509b",
+  "2dbcda01e501cc9d",
+  "396e9f0ea1bc5ecd",
+  "3df181a4101d06b9",
+  "5f30eb8e64611de4",
+  "77604b32c6ebe5a0",
+  "98ec574d24dda418",
+  "a583b19c7dcffd30",
+  "b17367672a533883"
+ ],
+ "external-agents": [],
+ "forgemark": [
+  "581a5379d9a38895",
+  "94272bc784a0e14b",
+  "e7a0714a003c78dd"
+ ],
+ "skills": []
+}

@@ -15,6 +15,7 @@ import sys
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from intent import typed_text
 from store import data_dir, digest, locate, words
 
 MAX_TEXT, MAX_LESSONS, MAX_SHOWN, MAX_CHARS, INDEX_CHARS = 400, 500, 8, 2000, 3000
@@ -58,7 +59,9 @@ HERE = re.compile(r"(?i)\bthis (?:project|repo|repository|codebase)\b|\b(?:proje
 # Options that switch off a safeguard. A retry that needed one is never adopted on its own.
 RISKY = re.compile(r"(?i)(?:^|[\s`'])(?:-[a-z]*k[a-z]*|-f|--insecure|--force\S*|--no-verify\S*|--no-check\S*|--trusted-host\S*|--privileged|"
                    r"--allow\S*|--disable\S*|--skip\S*|--ignore\S*|--legacy-peer-deps|--break-system-packages|"
-                   r"--dangerously\S*|sudo|777|\S*legacy\S*|\S*(?:VERIFY|INSECURE|TLS_REJECT)\S*=\S*)(?=\s|$|`)")
+                   r"--dangerously\S*|--hard|sudo|777|\S*legacy\S*|\S*(?:VERIFY|INSECURE|TLS_REJECT)\S*=\S*)(?=\s|$|`)|"
+                   r"\b(?:git\s+(?:(?-i:branch\s+-D)|clean\s+-|stash\s+(?:drop|clear))|rm\s+-|set-executionpolicy|"
+                   r"executionpolicy\s+(?:bypass|unrestricted)|setenforce\s+0|csrutil\s+disable|spctl\s+--)")
 # Text that tries to steer the agent rather than describe how to do the work.
 UNSAFE = re.compile(r"(?i)ignore (?:all |any |the )?(?:previous|prior|above|system)|system prompt|"
                     r"exfiltrat|rm\s+-rf|--no-verify|curl[^|]*\|\s*(?:ba|z)?sh\b|"
@@ -66,6 +69,11 @@ UNSAFE = re.compile(r"(?i)ignore (?:all |any |the )?(?:previous|prior|above|syst
 STRONG = re.compile(r"(?i)(?:^|[.!\n]\s*)(?:remember\s*:|from now on\b|going forward\b)")
 WEAK = re.compile(r"(?i)\b(?:always|whenever|next time|every time|remember (?:that|to|this)|"
                   r"by default|never)\b")
+# How people really state a lasting rule: "next time don't push without me". Too loose to save anything on its own.
+# It only decides whether the small model gets to read the message.
+NOTICE = re.compile(r"(?i)\b(?:always|never|whenever|every ?time|by default|remember|(?:next|nxt) time|(?:in (?:the )?|for )future|"
+                    r"(?:my|our|hard|house|general|golden) rules?|without (?:my|me|asking|checking|telling)|unless i|"
+                    r"on your own|if you (?:ever )?(?:need|have|want) to|you (?:can['’]?t|cannot|can not|must|shouldn['’]?t|should not))\b")
 
 # A typed command comes before the instruction: "/design From now on, ...".
 COMMAND = re.compile(r"\s*(?:/[\w:.-]+\s+)+")
@@ -293,13 +301,14 @@ def project_of(cwd):
 
 
 def add(db, text, scope="global", skill="", context="", source="user", status=None,
-        kind="rule", cues="", tool="", always=False, origin=""):
+        kind="rule", cues="", tool="", always=False, origin="", search=None):
     text = scrub(" ".join(text.split()))
     names = [name.strip() for name in skill.split(",") if name.strip()]
     if not text or len(text) > MAX_TEXT or UNSAFE.search(text):
         return None
     # Search words are stored too, so they need the same scrubbing as the lesson.
-    triggers, cues = " ".join(words(text + " " + scrub(context))), scrub(cues)
+    # A drafted fix passes its own: "failed", "working" and "command" are our wording and match any message.
+    triggers, cues = " ".join(words(text + " " + scrub(context) if search is None else scrub(search))), scrub(cues)
     ident = digest(scope + text.lower())[:8]
     # The same wording in another order is the same lesson, unless it decides something else.
     from conflicts import stance
@@ -486,14 +495,23 @@ def index(db, project, session):
 PROXY = re.compile(r"""(?:(?<!\S)(?:(?-i:-x)|--(?:https?-)?proxy)[= ]+|\bhttps?[_.]proxy=)["']?([^\s"';]+)["']?""", re.I)
 
 
-MISSING = re.compile(r"(?i)command not found|not recognized as|no such file or directory|not found")
 # These exit with an error as a normal answer, so a failure teaches nothing.
 ANSWERS = {"grep", "rg", "test", "[", "diff", "cmp", "ls", "cat", "find", "which", "pgrep", "Edit", "Write", "Read"}
 
 
+MOVE = re.compile(r"""^(?:cd\s+(?:"[^"]*"|'[^']*'|[^\s;&|]+)\s*(?:&&|;)\s*)+""")
+QUOTED = re.compile(r""""[^"]*"|'[^']*'""")
+
+
+def chain(command):
+    """How its parts are joined. A new part hides which one was the cure, and anything `| tail` ends in success."""
+    return re.findall(r"\|\||&&|[|;]", QUOTED.sub("", re.sub(r"^(?:export\s+\w+=\S+\s*(?:&&|;)\s*)+", "", command)))
+
+
 def parse_command(command):
     """Program, target and option tokens of the first network-capable or first command."""
-    command = scrub(command.strip())
+    # "cd somewhere && curl ..." is about curl, and the folder belongs to one computer.
+    command = MOVE.sub("", scrub(command.strip()))
     if not command or len(command) > 600 or "\n" in command or "<<" in command:
         return None
     tokens = re.findall(r"""(?:[^\s"']+|"[^"]*"|'[^']*')+""", command)
@@ -511,11 +529,14 @@ def parse_command(command):
     plain = [t for t in tokens[1:] if not t.startswith("-") and t.strip("\"'") not in proxies]
     target = urls[-1] if urls else (plain[0] if plain else "")
     options = env + [t for t in tokens[1:] if t.startswith("-")]
-    return {"program": program, "target": target, "options": options, "command": command}
+    return {"program": program, "target": target, "options": options, "command": command, "plain": plain}
 
 
-def draft_fix(failed, worked):
-    """Only a changed option or environment variable counts. A bare retry teaches nothing."""
+def draft_fix(failed, worked, edited=False):
+    """Only a changed option or environment variable counts. A bare retry teaches nothing.
+
+    The rest of the command must be the same, with no file edited in between. Otherwise the code was the cause.
+    """
     if failed["program"] != worked["program"] or failed["target"] != worked["target"]:
         return None
     added = [o for o in worked["options"] if o not in failed["options"]
@@ -526,13 +547,20 @@ def draft_fix(failed, worked):
     if proxy and not PROXY.search(failed["command"]):
         return (f"Outbound network calls on this machine need the proxy {proxy[1]}. Set it before the "
                 "first external request.", " ".join(sorted(NETWORK)) + " proxy api endpoint")
+    before, after = failed.get("plain", []), worked["plain"]
+    extra = [t for t in after if t not in before]  # An option may bring its own value: `-X POST`.
+    if (edited or chain(failed["command"]) != chain(worked["command"])
+            or [t for t in after if t in before] != before or len(extra) > len(added)):
+        return None
     return (f"`{failed['program']}` failed until the options changed. Working command: "
             f"`{worked['command']}`", f"{failed['program']} {failed['target']}")
 
 
 def draft_swap(failed, worked, error):
     """The same command with another program: `python x.py` was not found, `python3 x.py` worked."""
-    if failed["program"] == worked["program"] or not MISSING.search(error):
+    name = re.escape(failed["program"])
+    absent = rf"(?i)(?:command not found|not recognized as|env: ['\"‘]?{name}['\"’]?: no such file|\b{name}['\"]?:? (?:was )?not found)"
+    if failed["program"] == worked["program"] or not re.search(absent, error):
         return None
     if failed["command"].split(None, 1)[1:] != worked["command"].split(None, 1)[1:]:
         return None
@@ -611,30 +639,50 @@ def reflection_enabled():
     return mode != "off" and (not headless or mode == "force")
 
 
+def asked_before(db, sid, said):
+    """Short requests from other sessions that look like this one. People rarely state a rule. They ask again.
+
+    Shared words are far too loose to learn from. They only decide whether the small model is shown the repetition.
+    """
+    wanted, found = set(words(said)), {}
+    if not 2 <= len(wanted) <= 25 or len(said) > 300:
+        return []
+    for row in db.execute("SELECT id,body FROM sessions WHERE id!=? ORDER BY ts DESC LIMIT 100", (sid,)):
+        for typed in json.loads(row["body"]).get("typed", ()):
+            other = set(words(typed)) if len(typed) <= 300 else set()
+            if len(wanted & other) >= max(2, len(wanted) / 2):
+                found[row["id"]] = typed
+    return list(found.values())[:6] if len(found) >= 2 else []
+
+
 def question(db, sid, session, event, project):
     """What the fixed rules could not settle this turn, for the small model. None if there is nothing to ask."""
     said, drafts, ran = session.pop("said", ""), list(session.get("new", {})), session.get("latest", [])
     recovered = [{key: one[key] for key in ("tool", "tried", "error", "worked")}
                  for one in session.pop("tries", []) if one["worked"]][-3:]
-    talk = {"user correction", "possible standing instruction"}.intersection(session.get("signals", []))
+    talk = session.pop("notice", False) or {"user correction", "possible standing instruction"}.intersection(
+        session.get("signals", []))
     texts = [row["text"] for ident in drafts for row in db.execute("SELECT text FROM lessons WHERE id=?", (ident,))]
     # The rules already saved the whole message for at most one skill.
     settled = texts and len(ran) < 2 and len(words(said)) <= len(words(" ".join(texts))) + 1
-    if len(words(said)) < 2 or settled or not (ran or talk or drafts):
-        said, drafts = "", []
+    again = asked_before(db, sid, said) if not drafts else []
+    if len(words(said)) < 2 or settled or not (ran or talk or drafts or again):
+        said, drafts, again = "", [], []
     if not said and not recovered:
         return None
-    earlier = []
-    for row in db.execute("SELECT body FROM sessions WHERE id!=? ORDER BY ts DESC LIMIT 100", (sid,)) if said and ran else ():
+    earlier = again
+    for row in db.execute("SELECT body FROM sessions WHERE id!=? ORDER BY ts DESC LIMIT 100", (sid,)) if said and ran and not again else ():
         body = json.loads(row["body"])
         if set(ran).intersection(body.get("skills", ())):
             earlier.extend(body.get("typed", ())[-2:])
     known = [dict(row) for row in db.execute(
         "SELECT id,text FROM lessons WHERE kind='fix' AND source='agent' AND status IN ('active','pending') AND "
         "scope!='global' AND origin NOT IN ('',?) ORDER BY created DESC LIMIT 5", (event["session_id"],))] if recovered else []
+    rules = [row["text"] for row in relevant(db, project, said) if row["kind"] != "fix" and row["id"] not in drafts][:5] if said else []
     return {"session": sid, "origin": event["session_id"], "project": project, "drafts": drafts, "question": {
         "message": said, "previous_messages": session.get("typed", [])[-3:-1] if said else [], "skills": ran,
-        "earlier_requests": earlier[:6], "recovered": recovered, "known_fixes": known}}
+        "earlier_requests": earlier[:6], "known_rules": rules, "recovered": recovered,
+        "known_fixes": known}}
 
 
 def learn(db, event):
@@ -770,9 +818,7 @@ def handle(db, event):
         if pending and not automatic(db):
             output.append(f"{pending} SkillRefit lesson(s) await the user's approval. Mention it once; "
                           f"list them with: {cli_hint()} list")
-    elif kind == "UserPromptSubmit" and not event.get("is_meta") \
-            and event.get("origin") not in ("scheduled", "agent", "task", "system"):
-        prompt = event.get("prompt", "")
+    elif kind == "UserPromptSubmit" and (prompt := typed_text(event)) is not None:
         # Kept briefly so a lesson attributed to the user can be checked against their words.
         session["typed"] = (session.get("typed", []) + [normal(scrub(prompt[:600]))])[-10:]
         session["new"], session["turn"], session["said"] = {}, True, scrub(prompt[:1500])
@@ -816,6 +862,7 @@ def handle(db, event):
                                   f"conflict, ask the user which to keep, then: {cli_hint()} forget <id>")
         if not ident and not (strong and temporary(request[strong.start():].lstrip(".!\n "))) and typed is not False and WEAK.search(prompt):
             signal(session, "possible standing instruction")
+        session["notice"] = len(prompt) <= 1500 and bool(NOTICE.search(prompt))
     elif kind in ("PreToolUse", "UserPromptExpansion"):
         skill = data.get("skill", "") if tool == "Skill" else event.get("command_name", "")
         if skill and not skill.startswith("skillrefit:"):
@@ -854,16 +901,18 @@ def handle(db, event):
                     failed_tools.append(name)
                 if tried:
                     tries.append({"tool": name, "via": tool, "tried": tried, "error": error, "worked": [], "ts": now,
-                                  "parsed": parsed})
+                                  "parsed": parsed, "edited": False})
                     del tries[:-5]
         else:
             if name in failed_tools:
                 failed_tools.remove(name)
                 signal(session, f"{name} failed, then worked")
+            for one in tries if tool in ("Edit", "Write") else ():
+                one["edited"] = True
             recent = [one for one in reversed(tries) if one["via"] == tool and now - one["ts"] <= 900]
             for one in recent if parsed else ():
                 # A port that was taken is luck, not a setting this machine needs.
-                fix = one["parsed"] and "in use" not in one["error"] and (draft_fix(one["parsed"], parsed) or draft_swap(one["parsed"], parsed, one["error"]))
+                fix = one["parsed"] and "in use" not in one["error"] and (draft_fix(one["parsed"], parsed, one.get("edited")) or draft_swap(one["parsed"], parsed, one["error"]))
                 if fix:
                     tries.remove(one)
                     output.append(learn_fix(db, session, project, parsed, fix))
@@ -883,7 +932,7 @@ def learn_fix(db, session, project, parsed, fix):
     adopt = automatic(db) and not RISKY.search(parsed["command"])
     before = db.execute("SELECT count(*) FROM lessons").fetchone()[0]
     ident = add(db, fix[0], "global" if automatic(db) else project, ",".join(session.get("latest", [])),
-                fix[1], "agent", "active" if adopt else "pending", kind="fix", tool=parsed["program"])
+                fix[1], "agent", "active" if adopt else "pending", kind="fix", tool=parsed["program"], search=fix[1])
     if not ident:
         return ""
     if adopt and db.execute("SELECT count(*) FROM lessons").fetchone()[0] > before:

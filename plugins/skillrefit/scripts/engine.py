@@ -1,7 +1,7 @@
 """Event processing. No network calls, model calls or command execution."""
 import re
 
-from intent import durable
+from intent import durable, typed_text
 from signals import FACTS, UI, PM, classify, manager, test_kind, ui_result
 from store import digest, locate
 
@@ -294,7 +294,8 @@ def process(store, event):
     sid = digest(event["session_id"])
     if actor:
         sid = digest("agent:" + sid + ":" + actor)
-    if event.get("is_meta") or event.get("origin") in ("scheduled", "agent", "task", "system"):
+    if (event.get("is_meta") or event.get("origin") in ("scheduled", "agent", "task", "system")
+            or event["hook_event_name"] == "UserPromptSubmit" and typed_text(event) is None):
         # Never attach the next tool call to a stale prompt.
         store.sql("DELETE FROM sessions WHERE id=?", (sid,))
         return

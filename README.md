@@ -74,7 +74,7 @@ Think about the knowledge developers accumulate during normal work: component co
 | You say “From now on…” or “Remember:” | The rule is saved at once for all projects, without the job in the same message. Say “in this project” to limit it. |
 | You change your mind | A newer instruction puts the one it clearly contradicts on hold. |
 | You say “in this chat only” or “for now” | Nothing is saved. |
-| You state a rule in everyday words | Claude Haiku decides in the background whether it should last, and for which skill. |
+| You state a rule in everyday words, or keep asking for the same thing | Claude Haiku decides in the background whether it should last, and for which skill. |
 | A failed command works with another option or program | The fix is saved. If it weakens a safeguard (`--force`, `-k`, `sudo`), you are asked first. |
 | Claude finds another way round after a failure | Haiku decides whether it is worth keeping. It is used in this project, and everywhere once a second session shows it again. |
 | You prefer to approve | Run `python3 skillrefit.py lesson autonomy ask`. |
@@ -127,7 +127,7 @@ python3 skillrefit.py lesson adopt my-skill       # keep lines you typed into a 
 **What to know.**
 
 - Haiku runs through your own Claude account and counts toward your usage. `lesson judge off` stops it. If it cannot run, Claude takes an extra turn instead, at most three per session. Projects that opt into an isolated [workflow profile](docs/usage.md#share-workflows-across-selected-projects) use deterministic profile learning without global lesson hooks. Both are skipped in scripted `claude -p` runs. `SKILLREFIT_REFLECT=off` disables both.
-- Lessons are stored locally. Your last ten prompts per session are kept, scrubbed and truncated, for up to seven days to check that a lesson quoted as yours is really yours.
+- Lessons are stored locally. Your last ten prompts per session are kept, scrubbed and truncated, for up to seven days to check that a lesson quoted as yours is really yours and to notice requests you repeat.
 - Secret scrubbing, contradiction and temporary-request checks are pattern based and work in English, so review your lessons now and then.
 - Local cue matching can still miss paraphrases (8 of 14 recalled in the authored `bench/lessons_recall.py` cases, up from 2 of 14). The session index provides additional coverage while your lessons fit in about 3,000 characters.
 - SkillRefit keeps a local copy of each installed skill's text to detect changes.

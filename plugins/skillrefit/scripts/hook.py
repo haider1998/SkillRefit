@@ -48,8 +48,8 @@ def main(raw):
             if (curl or event.get("tool_name", "").startswith("mcp__")) and not store.get("profile"):
                 return
             result = process(store, event)
-            active = (event.get("hook_event_name") == "UserPromptSubmit" and not event.get("is_meta")
-                      and event.get("origin") not in ("scheduled", "agent", "task", "system")
+            from intent import typed_text
+            active = (event.get("hook_event_name") == "UserPromptSubmit" and typed_text(event) is not None
                       and store.get("mode") and not store.get("paused"))
     except Exception as error:
         report_if_configured(target[1].parent, False, {"store_error" if isinstance(error, sqlite3.Error) else "hook_error"})

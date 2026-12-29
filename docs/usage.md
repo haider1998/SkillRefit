@@ -142,7 +142,7 @@ A lesson is one instruction in any domain: a preference, rule, fix, pitfall, rec
 
 - A message with a sentence starting “From now on”, “Going forward” or “Remember:” saves the rule at once, for all projects. This also works after a slash command. The job in the same message is left out. Say “in this project” in the same instruction to limit it, or run `approve ID --project` later.
 - An instruction limited to the moment, such as “in this chat only”, “for now” or “until I say otherwise”, is not saved.
-- A command that fails and then works after a changed option or environment variable is saved as a fix for all projects. So is a missing program with a replacement, such as `python3` for `python`. A fix that uses an option such as `--force`, `-k`, `--no-verify` or `sudo` stays pending until you approve it.
+- A command that fails and then works with an added option or environment variable is saved as a fix for all projects. So is a missing program with a replacement, such as `python3` for `python`. A fix that uses an option such as `--force`, `-k`, `--no-verify` or `sudo`, or discards work, such as `git reset --hard`, stays pending until you approve it.
 - Anything else that may be worth keeping goes to Claude Haiku, described below.
 - You add one: `python3 skillrefit.py remember "..." --when "words" --skill name`. For several skills, use `--skill a,b`.
 
@@ -156,11 +156,11 @@ A lesson is one instruction in any domain: a preference, rule, fix, pitfall, rec
 2. **Claude Haiku** decides the rest in the background, after Claude has answered. It is on by default.
 3. **Claude itself** gets one extra turn if Haiku cannot run, at most three per session. Haiku is then left alone for a day.
 
-**When Haiku is asked.** After a message when a skill has run in the session or the message looks like a correction, and after a command or tool failed before something else worked. One call per turn at most. None in `claude -p` runs.
+**When Haiku is asked.** After a message when a skill has run in the session, when the message looks like a correction or a rule, or when it is short and resembles requests from two earlier sessions. Also after a command or tool failed before something else worked. One call per turn at most. None in `claude -p` runs.
 
-**What Haiku gets.** Your message, the names of the skills, your two previous messages and up to six earlier requests to the same skills, which can come from other projects. After a failure: what was tried, the start of the error, up to three commands that worked, and up to five earlier fixes. Known passwords and keys are removed first, by pattern, so one can be missed. The call runs through your own Claude Code sign-in and counts toward your usage. SkillRefit names the model only as `haiku`, so Claude Code picks the newest one.
+**What Haiku gets.** Your message, without pasted text, the names of the skills, your two previous messages, up to five rules already saved, and up to six earlier requests that resemble it or went to the same skills. Those can come from other projects. After a failure: what was tried, the start of the error, up to three commands that worked, and up to five earlier fixes. Known passwords and keys are removed first, by pattern, so one can be missed. The call runs through your own Claude Code sign-in and counts toward your usage. SkillRefit names the model only as `haiku`, so Claude Code picks the newest one.
 
-**What its answer can do.** A rule you stated is used at once. A fix is used at once in this project only if every command it quotes was really run and one of them worked. It applies everywhere when a second session shows it again. Anything else waits.
+**What its answer can do.** A rule you stated is used at once. One answer can hold up to three fixes. A fix is used at once in this project only if every command it quotes was really run and one of them worked. It applies everywhere when a second session shows it again. Anything else waits.
 
 **Turn it off.** `lesson judge off`, or ask Claude to do it. `lesson judge` shows whether the last call worked. `SKILLREFIT_REFLECT=off` stops steps 2 and 3. A message that was not answered yet is kept locally for up to seven days and then removed.
 

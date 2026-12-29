@@ -9,6 +9,9 @@
 - One lesson can belong to several skills: `--skill pptx,brand`. When several skills ran, a rule you state is linked to each of them.
 - A rule typed after a slash command, such as `/design From now on…`, is saved.
 
+- A request you keep repeating is noticed. When a short message looks like requests from two earlier sessions, Haiku sees them together and decides whether there is a rule in it. People rarely state a rule. They ask again.
+- `bench/real_sessions.py` replays real Claude Code sessions, published by the company Entire, through the plugin. [Results and limits](docs/results.md#on-real-sessions)
+
 ### Improved
 
 - Learning no longer holds up the end of a turn, and usually takes no extra turn by the main model. Tools that teach nothing no longer start a hook.
@@ -22,6 +25,14 @@
 - `bench/skill_history.py` replays the published history of popular skills. No account or model calls.
 
 ### Fixed
+
+- Reports from background agents, timers and other sessions are no longer taken for your words, and pasted text is left out. Claude Code sends all of these to plugins as if you had typed them.
+- After a failed command, the next one that worked is saved as its fix only if it is the same command with an option added. Before, unrelated commands were saved for all projects. On real sessions, 49 such fixes became 2.
+- Commands that discard work, such as `git reset --hard`, are never saved without your approval.
+- A lesson about a failed command no longer appears because your message contains a word such as “failed”.
+- Haiku sees the rules already saved, so it writes fewer duplicates.
+- When several things fail in one turn, each can be learned. Before, Haiku had room for one fix.
+- Commands that lower a system protection, such as `Set-ExecutionPolicy Unrestricted`, are never used without your approval.
 
 - A retry such as `curl -sk`, which switches off certificate checks, is no longer saved without your approval. The option was missed when joined to another one.
 - The end-of-turn question to Claude contained an unfilled `{ask}`.
