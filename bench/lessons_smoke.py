@@ -67,7 +67,7 @@ def main():
         check("a correction triggers one reflection", "SkillRefit reflection" in seen)
 
         seen = run("tax", "Actually, round GST to two decimals on each invoice line", [
-            ("Bash", {"command": f'python3 {script} add "Round GST to two decimals per invoice line." '
+            ("Bash", {"command": f'python3 "{script}" add "Round GST to two decimals per invoice line." '
                                  '--when "gst invoice" --quote "round GST to two decimals on each invoice line"'})])
         rows = json.loads(subprocess.check_output([*cli, "list"], env=env))
         check("a lesson quoted from the user saves as active inside Claude Code",

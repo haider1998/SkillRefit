@@ -1,4 +1,19 @@
-# SkillRefit MVP architecture
+# How SkillRefit works in Claude Code
+
+![Claude Code events feed evidence checks and local storage. Later requests pass through a scope check that can suppress a reminder.](../site/architecture.svg)
+
+## Current alpha
+
+1. **Observe.** The [plugin hooks](../plugins/skillrefit/hooks/hooks.json) receive session, prompt and tool events. In a project that declares pnpm, a failed npm test followed by a successful pnpm test can establish a recovery.
+2. **Store.** SkillRefit keeps local state outside installed skills. Project preferences stay scoped by default. [Shared profiles](usage.md#share-workflows-across-selected-projects) let selected projects reuse supported workflows. Optional reflection can propose lessons for approval.
+3. **Recall.** On a matching test request, the plugin can supply the project’s package manager as context. An explicit npm request suppresses that reminder. Claude chooses the final action. Session-start lessons can also load before a prompt.
+4. **Review.** An updated skill can make earlier guidance redundant. [Review linked lessons](https://haider1998.github.io/SkillRefit/skill-updates.html) and mark covered ones accordingly.
+
+Run `python3 bench/site_demo.py` to exercise the [interactive examples](https://haider1998.github.io/SkillRefit/#demo?tests=0) against the hooks. These cases test context delivery. See [storage and retention](usage.md#data-and-recovery) before enabling a sensitive project.
+
+---
+
+## Original MVP proposal
 
 **Proposed design • 25 December 2026 • Target release v0.1**
 

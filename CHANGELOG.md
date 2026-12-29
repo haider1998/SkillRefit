@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.5.0-alpha.3
+
+### Added
+
+- Everyday corrections such as “you keep forgetting…”, “we don't use…” or “use … please” after earlier work now trigger a reflection. The limit of three per session is unchanged.
+- When several skills run in one session, reflection lists them, and an instruction is no longer credited to only one of them.
+- `bench/live_learning.py` tests the whole promise with a real model: correct once, open a fresh session, compare with native memory. No live results are published yet.
+- [Roadmap](docs/skillrefit-next.md) with the gates for continuing.
 
 ### Changed
 

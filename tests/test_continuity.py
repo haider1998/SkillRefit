@@ -110,6 +110,10 @@ class Continuity(RefitFixture, unittest.TestCase):
         self.assertFalse(self.prompt("Run npm test", "override"))
         self.assertFalse(self.prompt("Draft a release summary", "other"))
         self.assertEqual(self.rule("pnpm")["support"], 1)
+        # A previously successful recovery should not outlive the manifest.
+        (self.project / "package.json").write_text('{"packageManager":"npm@10.0.0"}')
+        self.assertFalse(self.prompt("Run the tests", "changed"))
+        self.assertEqual(self.rule("pnpm")["state"], "held")
 
     def recovery(self, second=None, mismatch=False, stop="Stop", skill=SKILL):
         path = self.project / "example-file.txt"

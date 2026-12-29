@@ -126,7 +126,7 @@ A lesson is one instruction in any domain: a preference, rule, fix, pitfall, rec
 
 - A message with a sentence starting “From now on”, “Going forward” or “Remember:” saves that sentence at once, for the current project. Say “in all projects” in the same instruction to save it everywhere, or promote it later with `approve ID --global`.
 - An instruction limited to the moment, such as “in this chat only”, “for now” or “until I say otherwise”, is not saved.
-- After a correction, or a tool that failed and then worked, Claude gets one reflection turn to decide whether anything is worth keeping. At most three per session, none in `claude -p` runs. `SKILLREFIT_REFLECT=off` disables it.
+- After a correction in ordinary words (“we don't use…”, “you keep forgetting…”), or a tool that failed and then worked, Claude gets one reflection turn to decide whether anything is worth keeping. At most three per session, none in `claude -p` runs. `SKILLREFIT_REFLECT=off` disables it.
 - A command that fails and then works after a changed option or environment variable produces a pending draft.
 - You add one: `python3 skillrefit.py remember "..." --when "words" --skill name`.
 

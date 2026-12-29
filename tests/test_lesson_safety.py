@@ -1,5 +1,6 @@
 """A lesson must stay in its project, replace what it contradicts, expire when asked and hold no secrets."""
 from contextlib import closing
+import json
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -136,6 +137,39 @@ class Safety(LessonsFixture, unittest.TestCase):
         self.assertIn("Use npm", out)
         self.assertNotIn("pnpm", out)
         self.assertIn("pnpm", self.hook(self.b, "1", "SessionStart"))
+
+    def reflects(self, *prompts):
+        session = "|".join(prompts)
+        for prompt in prompts:
+            self.say(self.a, session, prompt)
+        event = {"cwd": str(self.a), "session_id": session, "hook_event_name": "Stop"}
+        out = subprocess.run([sys.executable, str(SCRIPT), "hook"], input=json.dumps(event), text=True, check=True,
+                             env={**self.env, "SKILLREFIT_REFLECT": "force"}, capture_output=True).stdout
+        return json.loads(out).get("reason", "") if out else ""
+
+    def test_everyday_corrections_ask_for_a_reflection(self):
+        for text in ("I told you already, don't mock the database", "we don't use default exports",
+                     "can you use the existing Button component instead", "use British spelling please",
+                     "hmm that's not how we name branches", "you keep forgetting to update the changelog"):
+            self.assertIn("user correction", self.reflects("Build the page", text), text)
+
+    def test_ordinary_requests_do_not(self):
+        for prompts in (("we don't use default exports, build a page",), ("Build it", "looks good, commit it"),
+                        ("Build it", "now add a login page"), ("Build it", "what does this function do"),
+                        ("Build it", "use the new endpoint and add tests"), ("Build it", "please run the tests")):
+            self.assertEqual("", self.reflects(*prompts), prompts)
+
+    def test_lesson_is_not_pinned_on_one_of_several_skills(self):
+        self.say(self.a, "1", "From now on, use rounded buttons")
+        self.hook(self.a, "1", "PreToolUse", tool_name="Skill", tool_input={"skill": "design"})
+        self.assertEqual("design", self.lessons()[0]["skill"])
+        self.hook(self.a, "1", "PreToolUse", tool_name="Skill", tool_input={"skill": "testing"})
+        self.assertEqual("", self.lessons()[0]["skill"])
+        self.say(self.a, "1", "No, the buttons need more contrast")
+        event = {"cwd": str(self.a), "session_id": "1", "hook_event_name": "Stop"}
+        out = subprocess.run([sys.executable, str(SCRIPT), "hook"], input=json.dumps(event), text=True, check=True,
+                             env={**self.env, "SKILLREFIT_REFLECT": "force"}, capture_output=True).stdout
+        self.assertIn("design, testing", json.loads(out)["reason"])
 
     def test_similar_lesson_is_reported_and_kept(self):
         self.say(self.a, "1", "From now on, use Figma for design")

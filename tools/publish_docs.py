@@ -113,7 +113,7 @@ def html():
 <meta property="og:image" content="{URL}skillrefit-social.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=signal">
+<link rel="stylesheet" href="style.css?v=repair">
 <script src="guide.js" defer></script>
 <script type="application/ld+json">{data}</script>
 </head><body>
@@ -167,7 +167,9 @@ def build():
     home = replace_block(home, "replays", demo_cards())
     pattern = r'(<script type="application/ld\+json">)(.*?)(</script>)'
     data = json.loads(re.search(pattern, home, re.S)[2])
-    data.update({"@id": URL + "#plugin", "softwareVersion": VERSION, "isAccessibleForFree": True,
+    data.update({"codeRepository": REPO, "@type": ["SoftwareApplication", "SoftwareSourceCode"],
+                 "programmingLanguage": "Python", "description": "Open-source Claude Code plugin that learns from supported corrections and verified fixes, keeping local lessons separate from installed skills.",
+                 "@id": URL + "#plugin", "softwareVersion": VERSION, "isAccessibleForFree": True,
                  "subjectOf": {"@type": "TechArticle", "url": PAGE, "name": TITLE}})
     home = re.sub(pattern, lambda m: m[1] + "\n" + json.dumps(data, ensure_ascii=False, indent=2) + "\n" + m[3], home, flags=re.S)
     pages = sorted({p.name for p in SITE.glob("*.html")} | {"skills.html"})
@@ -180,6 +182,8 @@ def build():
 
 ## Documentation
 
+- [How SkillRefit learns and when it stays silent]({URL}#architecture)
+- [Architecture diagram]({URL}architecture.svg)
 - [Project and interactive demo]({URL}#demo)
 - [Replay the eighteen demo cases with local hooks]({REPO}/blob/main/bench/site_demo.py)
 - [Install SkillRefit in one project]({URL}#start)
@@ -193,12 +197,17 @@ def build():
 
 ## Claude Code auto memory comparison
 
+SkillRefit can store a verified test recovery as a project rule in local SQLite. An explicit npm request skips the pnpm reminder once. A switch to npm in package.json puts the rule on hold on the next matching request.
+
 - In scripted follow-ups, SkillRefit supplied the right context before a linked note was read in 4 of 4 cases. Native memory supplied it in 0 of 4 before the read and 4 of 4 afterward.
 - The test covers meeting headings and a checkout file path. It measures context delivery.
 
 ## Evidence and limitations
 
-- [When to use SkillRefit with native memory]({URL}memory-comparison.html) — practical alternatives and trade-offs.
+- [Retry experiment]({URL}#retry-results) — SkillRefit on both sides, simulated tool events. A pnpm reminder appeared on 3/6 test requests after a verified retry versus 0/6 after failure alone. No reminders on 9 controls. Live command success and time savings are unknown.
+- [Reproduce all 15 pairs]({REPO}/blob/main/bench/retry_matrix.py)
+
+- [CLAUDE.md, MEMORY.md, SkillRefit and other memory tools]({URL}memory-comparison.html) — practical alternatives and trade-offs.
 - [Test results and native memory comparison]({RAW}docs/results.md) — context delivery only. Live answer quality remains unmeasured.
 - [Offline replay]({REPO}/blob/main/bench/skill_guides.py) — real hooks with synthetic replies. No public skills or live models are run.
 - [Four interactive scenarios]({REPO}/blob/main/bench/scenarios.py)
@@ -212,9 +221,12 @@ class Links(HTMLParser):
     def __init__(self):
         super().__init__()
         self.links, self.ids, self.canonical = [], set(), []
+        self.anchors = []
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if tag == "a" and "href" in a:
+            self.anchors.append(a["href"])
         if "id" in a:
             if a["id"] in self.ids:
                 raise ValueError("Duplicate ID " + a["id"])
@@ -241,6 +253,17 @@ def validate():
         for data in re.findall(r'<script type="application/ld\+json">(.*?)</script>', content, re.S):
             json.loads(data)
         pages[url] = page
+    # Pages should remain discoverable even when a crawler misses the sitemap.
+    reachable, queue = {URL}, [URL]
+    while queue:
+        current = queue.pop()
+        for href in pages[current].anchors:
+            target = urlsplit(urljoin(current, href))._replace(fragment="", query="").geturl()
+            if target in pages and target not in reachable:
+                reachable.add(target)
+                queue.append(target)
+    if missing := pages.keys() - reachable:
+        raise ValueError(f"Pages unreachable from homepage links: {sorted(missing)}")
     for url, page in pages.items():
         for ref in page.links:
             link = urlsplit(urljoin(url, ref))

@@ -1,14 +1,26 @@
-[![SkillRefit for Claude Code — Stop repeating yourself. Local learning and reversible preferences.](site/skillrefit.svg)](https://haider1998.github.io/SkillRefit/)
-
 # SkillRefit · Self-improving AI skills for Claude Code
 
-**Stop repeating the same corrections to Claude Code.** SkillRefit is a self-learning layer that learns supported preferences, corrections and verified fixes from everyday work and recalls relevant lessons in future sessions. Your installed skills stay untouched. A lesson stays in its project unless you ask to use it in all projects.
+**Claude finds a fix. SkillRefit rechecks it.**
+
+SkillRefit automatically learns from successful retries. Next time, it checks your project before suggesting the fix. No extra prompt needed.
+
+`npm test` fails → `pnpm test` passes → `package.json` confirms pnpm.
+
+| Next request or change | SkillRefit |
+|---|---|
+| [“Run the tests”](https://haider1998.github.io/SkillRefit/#demo?tests=0) | Suggest pnpm |
+| [“Run npm test”](https://haider1998.github.io/SkillRefit/#demo?tests=1) | Skip this reminder once |
+| [Project switches to npm](tests/test_continuity.py) | Pause the pnpm rule on the next matching request |
+
+**[15 paired offline checks](docs/results.md#does-a-successful-retry-change-the-next-reminder)** · The pnpm reminder appeared for 3 of 6 test requests after a successful retry, up from 0 of 6 after failure alone. It stayed silent on all 9 controls. “Run all tests before merging” was one of three misses.
+
+Your installed skills stay untouched. A lesson stays in its project unless you ask to use it in all projects.
 
 [**Try the interactive demo ↗**](https://haider1998.github.io/SkillRefit/#demo)  ·  [Skill examples](docs/skills.md)  ·  [Installation](#use-it-in-one-project)  ·  [Benchmarks](docs/results.md)  ·  [Feedback](https://github.com/haider1998/SkillRefit/issues/new?template=feedback.md)  ·  [Privacy](docs/usage.md#data-and-recovery)
 
 <!-- sync:release -->
 
-**0.5.0-alpha.2** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · Optional end-of-turn reflection
+**0.5.0-alpha.3** · Windows, macOS and Linux · Python 3.11+ · Apache 2.0 · Optional end-of-turn reflection
 
 <!-- /sync:release -->
 
@@ -33,6 +45,14 @@ On Windows, use `py -3 bench/demo.py`. The demo runs in a disposable project and
 
 **Measured offline:** 14/14 direct cues recalled, 8/14 paraphrases recalled (up from 2/14), and 0/10 unrelated prompts triggered a reminder in the authored recall suite. A separate follow-up suite recalled 6/11 with 0/11 triggered controls. These are synthetic tests, not live-model performance or cost savings. [Results and reproduction commands](docs/results.md).
 
+## How SkillRefit works
+
+[![Claude Code hooks check evidence and store local lessons in SQLite. The plugin checks scope before adding or skipping a reminder.](site/architecture.svg)](docs/architecture.md)
+
+**What does SkillRefit add to auto memory?** A hook checks the current package manager before sending a reminder. It can pause the old rule automatically, without asking Claude to revisit a note. [See how the check works](https://haider1998.github.io/SkillRefit/memory-comparison.html).
+
+Local SQLite storage is unencrypted. Reminders enter Claude’s context. [Review data retention and controls](docs/usage.md#data-and-recovery).
+
 ## Skills that improve through everyday work
 
 SkillRefit saves **lessons**: preferences, rules, fixes, pitfalls, recipes and facts. Lessons can capture knowledge from any domain, including engineering, data, design and operations. Supported corrections and verified recoveries can be learned automatically. Optional reflection proposes broader lessons from ordinary work without a separate training session. Inferred lessons require approval before reuse. Public skills are never edited.
@@ -53,7 +73,7 @@ Think about the knowledge developers accumulate during normal work: component co
 
 ## Your skills update. Your lessons stay.
 
-Public skills keep improving, and a plugin update replaces the old files. Lessons are stored outside every skill, so **no update can overwrite them**.
+Public skills keep improving, and a plugin update replaces the old files. Lessons are stored outside every skill, so replacing installed skill files leaves local lessons intact.
 
 | When a skill changes | What SkillRefit does |
 |---|---|
@@ -223,4 +243,4 @@ Five repeats gave the same counts. [See the timing, test design and raw results 
 - **Scoped to your work.** The engine can automatically learn output formats and code identifier preferences from English prompts and matching results. The engine can miss paraphrases. Lessons can hold any short instruction. Neither part trains a model or rewrites a public skill.
 - **Reversible as tools change.** Conflicting evidence can suspend a rule. Supply paired scores to skip advice for a model that no longer benefits. [Compare four workflows](https://haider1998.github.io/SkillRefit/examples.html) or run `python3 bench/scenarios.py`.
 
-[Website](https://haider1998.github.io/SkillRefit/) · [Short summaries](https://haider1998.github.io/SkillRefit/short-summaries.html) · [Architecture target](docs/architecture.md) · [Validation plan](docs/validation.md) · [Contribute](CONTRIBUTING.md) · [Apache 2.0](LICENSE)
+[Website](https://haider1998.github.io/SkillRefit/) · [Short summaries](https://haider1998.github.io/SkillRefit/short-summaries.html) · [Architecture](docs/architecture.md) · [Validation plan](docs/validation.md) · [Contribute](CONTRIBUTING.md) · [Apache 2.0](LICENSE)

@@ -1,5 +1,7 @@
 # SkillRefit implementation plan
 
+[Next release strategy and implementation gates](skillrefit-next.md) · The original MVP backlog follows.
+
 **Start with the hardest uncertainty.** Can the plugin detect enough genuine corrections to help without a second model or repeated user confirmations? Measure that before building a general rule editor or distribution service.
 
 ## 1. Alpha status

@@ -90,6 +90,30 @@ Publish a versioned UTF-8 results file with one row per run and a concise Markdo
 
 Not yet measured: whether a live model writes useful lessons, follows them, or judges a stale one correctly. Run 20 or more real tasks with SkillRefit on and off. Count repeated instructions, failed tool calls, lessons you would keep and extra tokens. Publish misses along with wins.
 
+### Live learning test
+
+`python3 bench/live_learning.py` prints the cases. With `--execute` it corrects a real model once, opens a fresh session and checks whether the correction holds, with and without SkillRefit. It uses your signed-in Claude Code account, temporary projects and separate memory folders. `--budget-usd` defaults to 2. A single repeat is a screening, not evidence of a general effect.
+
+### Local Claude account screening
+
+The runner can use a dedicated signed-in Claude Code configuration without exporting credentials. In a normal terminal, using the same Claude subscription account, run:
+
+```sh
+CLAUDE_CONFIG_DIR="$HOME/.claude-skillrefit-eval" claude auth login
+CLAUDE_CONFIG_DIR="$HOME/.claude-skillrefit-eval" claude auth status --json
+```
+
+Once the dedicated configuration reports a first-party Claude subscription login, begin with three paired cases:
+
+```sh
+python3 bench/live_outcomes.py --execute \
+  --account-config "$HOME/.claude-skillrefit-eval" \
+  --model sonnet --repeats 1 --cases meeting package exception \
+  --budget-usd 1.5 --output results/local-screening.jsonl
+```
+
+The CLI cap and reported USD are nominal cost measures, not a guarantee of billing or subscription quota. This screening uses a fresh temporary project, seeded memory, separate SkillRefit storage, restricted tools, no session persistence and no extra MCP configurations. Use a clean dedicated configuration without other installed plugins or custom instructions. Account metadata and usage can still be written by Claude Code to its own config. The package task grades command text; it does not execute a real test runner. Only complete pairs are compared, and any inference error remains visible. A no-credential response is not a failed task outcome.
+
 ### Seeded paid outcome comparison (0.5 alpha)
 
 `python3 bench/live_outcomes.py` prints a six-family, 30-pair plan without inference. The optional live runner compares native memory with native memory plus a pre-seeded SkillRefit lesson in separate disposable projects. Both arms receive identical linked native notes and Read access. The fixed scorer checks required formats and fixture facts, not general prose quality or nuanced correctness. It tests reuse, not whether a live model can discover or write a lesson automatically.

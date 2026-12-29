@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="426" viewBox="0 0 960 426" role="img" aria-labelledby="title desc">
+<title id="title">How SkillRefit recalls a project preference</title>
+<desc id="desc">Claude Code hooks observe a supported correction or recovery. SkillRefit checks evidence and stores a local lesson. On a new request it checks scope and exceptions before adding context or staying silent.</desc>
+<defs>
+  <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1" fill="#dce3dc"/></pattern>
+  <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#316550"/></marker>
+</defs>
+<rect width="960" height="426" rx="16" fill="#f6f8f3"/>
+<rect width="960" height="426" rx="16" fill="url(#dots)"/>
+<g font-family="Arial, sans-serif" font-size="21" fill="#18342b">
+  <g font-family="monospace" font-weight="bold" font-size="16" fill="#367358" letter-spacing="1">
+    <text x="36" y="47">01 / LEARN</text><text x="36" y="254">02 / RECALL</text>
+  </g>
+  <path d="M36 202H924" stroke="#b9c9bd" stroke-dasharray="5 5"/>
+  <g stroke="#316550" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M274 120H354"/><path d="M594 120H684"/>
+    <path d="M274 326H354"/><path d="M804 172V208Q804 222 790 222H490Q475 222 475 237V275"/>
+    <path d="M594 326H624Q640 326 640 310V285H684"/>
+    <path d="M594 326H624Q640 326 640 342V367H684"/>
+  </g>
+  <g fill="white" stroke="#9aafa3" stroke-width="1.5">
+    <rect x="36" y="70" width="238" height="100" rx="12"/>
+    <rect x="36" y="276" width="238" height="100" rx="12"/>
+    <rect x="356" y="70" width="238" height="100" rx="12" fill="#dff3e4"/>
+    <rect x="356" y="276" width="238" height="100" rx="12" fill="#dff3e4"/>
+    <rect x="686" y="254" width="238" height="62" rx="12" fill="#c6f699"/>
+    <rect x="686" y="336" width="238" height="62" rx="12"/>
+  </g>
+  <rect x="686" y="70" width="238" height="100" rx="12" fill="#153b31"/>
+  <g text-anchor="middle" font-weight="bold">
+    <text x="155" y="115">Claude Code hooks</text>
+    <text x="475" y="115">Check evidence</text>
+    <text x="805" y="115" fill="white">Local lessons</text>
+    <text x="155" y="321">New request</text>
+    <text x="475" y="321">Check scope</text>
+    <text x="805" y="292">Add reminder</text>
+    <text x="805" y="374">Stay silent</text>
+    <g font-weight="normal" font-size="18" fill="#425e51">
+      <text x="155" y="144">Correction or recovery</text>
+      <text x="475" y="144">Supported pattern?</text>
+      <text x="805" y="144" fill="#c6f699">SQLite · outside skills</text>
+      <text x="155" y="350">Prompt or skill event</text>
+      <text x="475" y="350">Relevant and allowed?</text>
+      <text x="611" y="283">Yes</text><text x="611" y="372">No</text>
+    </g>
+  </g>
+</g>
+</svg>
