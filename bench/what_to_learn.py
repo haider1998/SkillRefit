@@ -193,7 +193,43 @@ def fixes(verbose, answers=None, show=False):
     return counts
 
 
+def live(questions, target):
+    """Ask Haiku one question at a time through the plugin's own call. This uses your Claude account."""
+    from concurrent.futures import ThreadPoolExecutor
+    import statistics
+    import subprocess
+    import time
+    import judge
+    replies, real = [], subprocess.run
+
+    def watched(*args, **kwargs):
+        began = time.time()
+        result = real(*args, **kwargs)
+        reply = json.loads(result.stdout or "{}")
+        replies.append((time.time() - began, reply[-1] if isinstance(reply, list) else reply))
+        return result
+
+    subprocess.run = watched
+    asked = {q["id"]: {k: v for k, v in q.items() if k != "id"} for q in questions}
+    first = next(iter(asked))
+    answers = {first: judge.decide(asked[first])}
+    if answers[first] is None:  # Do not repeat a call that cannot work.
+        sys.exit("Haiku could not be asked: " + str(replies[-1][1].get("result") if replies else "no reply")[:200])
+    with ThreadPoolExecutor(4) as pool:
+        answers.update(zip(list(asked)[1:], pool.map(judge.decide, list(asked.values())[1:])))
+    subprocess.run = real
+    failed = [ident for ident, answer in answers.items() if answer is None]
+    target.write_text(json.dumps({k: v or {} for k, v in answers.items()}, ensure_ascii=False, indent=1), encoding="utf-8")
+    seconds, cost = [s for s, _ in replies], sum(d.get("total_cost_usd") or 0 for _, d in replies)
+    print(f"{len(answers)} live calls to {sorted({m for _, d in replies for m in d.get('modelUsage', {})})}, {len(failed)} failed. "
+          f"Median {statistics.median(seconds):.1f} s, slowest {max(seconds):.1f} s. "
+          f"${cost:.4f} in all, ${cost / len(replies):.5f} each, as Claude Code estimates it")
+
+
 def main():
+    if "--live" in sys.argv:  # Questions from --print, answers for --answers.
+        source, target = map(Path, sys.argv[sys.argv.index("--live") + 1:][:2])
+        return live(json.loads(source.read_text(encoding="utf-8")), target)
     path = Path(sys.argv[sys.argv.index("--answers") + 1]) if "--answers" in sys.argv else None
     if "--fixes" in sys.argv:
         given = json.loads(path.read_text(encoding="utf-8")) if path else None
