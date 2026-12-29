@@ -21,11 +21,11 @@ with tempfile.TemporaryDirectory() as tmp:
     def event(project, session, kind, **data):
         out = subprocess.run([sys.executable, "-I", "-S", str(HOOK), "hook"], text=True, check=True, env=env, capture_output=True,
                              input=json.dumps(dict(cwd=str(root / project), session_id=session, hook_event_name=kind, **data))).stdout
-        return json.loads(out)["hookSpecificOutput"].get("additionalContext", "") if out else ""
+        return json.loads(out).get("hookSpecificOutput", {}).get("additionalContext", "") if out else ""
 
     def work(project, session, skill, ask):
         told = event(project, session, "SessionStart", source="startup") + event(project, session, "UserPromptSubmit", prompt=ask)
-        return told + event(project, session, "PreToolUse", tool_name="Skill", tool_input={"skill": skill})
+        return told + event(project, session, "PostToolUse", tool_name="Skill", tool_input={"skill": skill})
 
     for skill, *_ in EXAMPLES:
         path = root / "config/skills" / skill / "SKILL.md"

@@ -32,7 +32,7 @@ class LessonsFixture:
         event = dict(cwd=str(project), session_id=session, hook_event_name=kind, **data)
         out = subprocess.run([sys.executable, "-I", "-S", str(SCRIPT), "hook"], input=json.dumps(event),
                              env=self.env, capture_output=True, text=True, check=True).stdout
-        return json.loads(out)["hookSpecificOutput"]["additionalContext"] if out else ""
+        return json.loads(out).get("hookSpecificOutput", {}).get("additionalContext", "") if out else ""
 
     def say(self, project, session, prompt):
         return self.hook(project, session, "UserPromptSubmit", prompt=prompt)
@@ -65,9 +65,9 @@ class LessonsFixture:
 class Lessons(LessonsFixture, unittest.TestCase):
     def test_preference_follows_the_user_to_another_project_and_skill(self):
         self.say(self.a, "1", "Build me a website. From now on, always use Figma or Google Stitch for design.")
-        self.hook(self.a, "1", "PreToolUse", tool_name="Skill", tool_input={"skill": "frontend-design"})
+        self.hook(self.a, "1", "PostToolUse", tool_name="Skill", tool_input={"skill": "frontend-design"})
         self.assertIn("Stitch", self.say(self.b, "2", "Create a landing page website"))
-        self.assertIn("Stitch", self.hook(self.b, "3", "PreToolUse", tool_name="Skill",
+        self.assertIn("Stitch", self.hook(self.b, "3", "PostToolUse", tool_name="Skill",
                                           tool_input={"skill": "frontend-design"}))
         self.assertEqual("", self.say(self.b, "4", "Explain this SQL deadlock"))
 
@@ -129,10 +129,10 @@ class Lessons(LessonsFixture, unittest.TestCase):
 
     def test_unrelated_plugin_with_same_skill_name_does_not_trigger_lesson(self):
         self.cli("add", "Include an appendix.", "--skill", "alpha:report")
-        unrelated = self.hook(self.a, "other", "PreToolUse", tool_name="Skill",
+        unrelated = self.hook(self.a, "other", "PostToolUse", tool_name="Skill",
                               tool_input={"skill": "beta:report"})
         self.assertNotIn("appendix", unrelated)
-        matching = self.hook(self.a, "match", "PreToolUse", tool_name="Skill",
+        matching = self.hook(self.a, "match", "PostToolUse", tool_name="Skill",
                              tool_input={"skill": "alpha:report"})
         self.assertIn("appendix", matching)
 

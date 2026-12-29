@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 PATTERN_TOOLS = {"PostToolUse": r"Skill|Edit|Write|AskUserQuestion|Bash|mcp__.+",
-                 "PostToolUseFailure": r"Bash|PowerShell|Skill|Edit|Write|Read|mcp__.+", "PreToolUse": r"(?!)"}
+                 "PostToolUseFailure": r"Bash|PowerShell|Skill|Edit|Write|Read|mcp__.+"}
 
 
 def main(raw):

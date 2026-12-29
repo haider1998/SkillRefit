@@ -6,24 +6,26 @@
 
 ## Installation
 
-Requirements: Git, Python 3.11 or newer, and Claude Code. Start in a disposable or trusted project. For a first run, use the launcher, which activates adaptive learning and preserves existing project settings:
+You need Claude Code 2.1.292 or newer and `python3` 3.9 or newer.
+
+```sh
+claude plugin install skillrefit --marketplace haider1998/SkillRefit
+```
+
+Open a new Claude Code session and work as usual. The first one says “SkillRefit is on”. Type `/skillrefit:manage` to check it and see what it learned. Add `--scope local` for one project only. [Update, remove and fix problems](https://github.com/haider1998/SkillRefit#install-check-update-remove).
+
+This covers lessons and skill updates. The optional pattern engine needs more setup. To try it without installing, use the launcher from a clone. It activates adaptive learning and preserves existing project settings:
 
 ```sh
 git clone https://github.com/haider1998/SkillRefit.git ~/SkillRefit
 python3 ~/SkillRefit/skillrefit.py quickstart
 ```
 
-On Windows PowerShell, clone to `"$HOME/SkillRefit"` and use `py -3 "$HOME/SkillRefit/skillrefit.py" quickstart`.
-
-To use your lessons in all projects with Claude Code 2.1.292 or newer:
-
-```sh
-claude plugin install skillrefit --marketplace haider1998/SkillRefit
-```
-
-Add `--scope local` for one project only. This covers lessons and skill updates. The optional pattern engine needs more setup. Follow the [project-local marketplace setup](https://github.com/haider1998/SkillRefit#load-automatically-in-this-project) to enable the adaptive engine and configure Claude's Python executable. Do not load both the marketplace installation and the launcher in the same session.
+On Windows PowerShell, clone to `"$HOME/SkillRefit"` and use `py -3 "$HOME/SkillRefit/skillrefit.py" quickstart`. Follow the [project-local marketplace setup](https://github.com/haider1998/SkillRefit#load-automatically-in-this-project) to enable the adaptive engine and configure Claude's Python executable. Do not load both the marketplace installation and the launcher in the same session.
 
 ## Usage
+
+Say “From now on, …” once. It is saved for every project, and Claude confirms it in one line. The steps below use the optional pattern engine, so enable that first.
 
 1. During normal work, ask Claude to use three headings for a meeting recap: Decisions, Next Steps and Owners. Confirm the result uses them.
 2. Start a fresh Claude session in the same project and ask for another meeting recap without repeating the convention. SkillRefit can supply the relevant reminder.
@@ -31,7 +33,7 @@ Add `--scope local` for one project only. This covers lessons and skill updates.
 
 SkillRefit can also capture supported corrections and successful recoveries, such as switching from a failed test command to the package manager declared by the project. It does not guarantee that every preference or paraphrase will be captured or recalled.
 
-Use the plugin's `manage` skill to inspect local decisions and its `remember` skill to save or manage reusable lessons. You can also run `python3 ~/SkillRefit/skillrefit.py status`, `lesson list` or `pause` from the project. [Full command reference and removal instructions](https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md).
+Use `/skillrefit:manage` to check that it runs and see your lessons, and the `remember` skill to save or manage reusable lessons. From a clone you can also run `python3 ~/SkillRefit/skillrefit.py status`, `lesson list` or `pause` from the project. [Full command reference and removal instructions](https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md).
 
 ## Demo and visuals
 
@@ -50,7 +52,7 @@ The demo uses sample replies in a disposable project and undoes the learned conv
 ## Local data, hooks and safety
 
 - Usage and diagnostics reporting are off for new installations; existing settings are preserved. To explicitly disable reporting, run `python3 ~/SkillRefit/skillrefit.py analytics off` before setup.
-- Hooks run local Python scripts in response to Claude lifecycle and tool events. They observe supported Bash, file-edit and other events to capture verified workflow experience; inspect the [hook manifest](https://github.com/haider1998/SkillRefit/blob/main/plugins/skillrefit/hooks/hooks.json) before installation.
+- Hooks never approve, block or rewrite a tool call. They run local Python scripts in response to Claude lifecycle and tool events. They observe supported Bash, file-edit and other events to capture verified workflow experience; inspect the [hook manifest](https://github.com/haider1998/SkillRefit/blob/main/plugins/skillrefit/hooks/hooks.json) before installation.
 - Lessons, installed skill text and scrubbed recent prompts are stored locally. Relevant reminders enter the normal Claude context. Scrubbing is pattern-based; review stored lessons and avoid using sensitive real data in examples.
 - Optional end-of-turn reflection can require extra model turns. `SKILLREFIT_REFLECT=off` disables reflection; `SKILLREFIT_OFF=1` disables SkillRefit hooks. Inferred lessons are used once a second session shows them again. Fixes that weaken a safeguard need your approval.
 - SkillRefit is an alpha project. Offline tests do not establish live-model accuracy, token savings or production security. [Privacy, retention and recovery](https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#data-and-recovery).

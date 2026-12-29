@@ -1,6 +1,6 @@
 # Contributing to SkillRefit
 
-Use Python 3.11 or later. On Windows use py -3 in place of python3. The engine and tests use the standard library.
+Use Python 3.11 or later for the development tools. The plugin itself must keep working on Python 3.9. On Windows use py -3 in place of python3. The engine and tests use the standard library.
 
 ```sh
 python3 -m unittest discover -s tests -v

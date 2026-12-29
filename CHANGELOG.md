@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Easier to install
+
+- Claude Code no longer warns at install that SkillRefit “may approve or rewrite” skill calls. Skill lessons now arrive through `PostToolUse`, which cannot do either.
+- The first session after a fresh install says that SkillRefit is on. It is shown once.
+- `/skillrefit:manage` shows whether SkillRefit runs and what it learned. Before, it reported `"enabled": false` after a normal install, because it only looked at the optional pattern engine. `lesson status` prints the same check.
+- Python 3.9 is enough, so the `python3` from Apple's developer tools works. Before, the docs asked for 3.11.
+- README has one place to check, update and remove the plugin, and to fix a missing `python3`.
+
 ### Improved
 
 - A one-minute film, *Say it once*, replaces the short workflow video on the homepage. It shows why built-in memory and edited skills still leave you repeating yourself. There is also a 25-second cut to share. Its source is in `tools/film`.
@@ -12,6 +20,7 @@
 
 ### Fixed
 
+- The end-of-turn reflection showed a literal `{ask}` instead of telling Claude how to save a lesson it worked out itself.
 - A retry that worked through a company proxy is now learned from `pip`, `npm`, `docker`, `uv` and similar tools. Before, only `curl`, `wget` and `git` worked, because the proxy address was mistaken for the destination.
 - Skills between 64 KB and 256 KB, such as `claude-api`, are now tracked. They were silently ignored.
 - Marking a lesson `covered` now silences it only in the current project, and only while the skill keeps that text. Before, it turned the lesson off in every project, and rolling the skill back did not bring it back.
