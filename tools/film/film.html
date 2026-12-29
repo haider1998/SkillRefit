@@ -12,7 +12,8 @@ body{background:#050b09;overflow:hidden}
 canvas{left:0;top:0}
 #world{left:0;top:0;width:0;height:0;transform-style:preserve-3d}
 #world>*{position:absolute;left:0;top:0}
-.panel{width:1240px;height:740px;border-radius:30px;background:#f8faf5;color:#172821;overflow:hidden;box-shadow:0 60px 140px -20px #000d,0 0 0 1px #ffffff22}
+.panel{width:1240px;height:740px;border-radius:30px;background:#f8faf5;color:#172821;overflow:hidden;box-shadow:0 60px 140px -20px #000d,0 0 0 2px #ffffff40,0 0 90px -10px var(--rim,#ffb93855);-webkit-box-reflect:below 200px linear-gradient(transparent 72%,#ffffff1c)}
+.panel:after{content:"";position:absolute;inset:-20%;background:linear-gradient(112deg,transparent 44%,#ffffff55 50%,transparent 56%);transform:translateX(var(--s,-100%));pointer-events:none;mix-blend-mode:soft-light}
 .tall .panel{width:940px;height:840px}
 .panel header{display:flex;align-items:center;gap:18px;height:88px;padding:0 36px;font-size:30px;font-weight:620;border-bottom:1px solid #dbe4db}
 .panel header img,.panel header svg{width:36px;height:36px}.panel header span{margin-left:auto;font-weight:500;color:#5f7469}
@@ -20,16 +21,23 @@ canvas{left:0;top:0}
 .say{border-radius:34px 34px 8px 34px;padding:30px 46px;font-size:66px;font-weight:640;letter-spacing:-.045em;white-space:nowrap;background:#ffd27a;color:#2b1a00;box-shadow:0 40px 90px -10px #000c}
 .tall .say{font-size:64px;padding:28px 40px}
 .ask{background:#fff;color:#172821}
+.got{display:flex;align-items:center;gap:18px;border-radius:34px 34px 34px 8px;padding:24px 38px;font-size:52px;font-weight:600;letter-spacing:-.04em;white-space:nowrap;background:#fdf3e4;color:#3a2a18;box-shadow:0 40px 90px -10px #000c}.got img{width:48px}
+.giant{font-size:640px;font-weight:700;letter-spacing:-.07em;line-height:1;white-space:nowrap;color:#fff}
+.tall .giant{font-size:430px}
+.room{border:3px solid #ffcf7a;border-radius:46px;width:1560px;height:940px;box-shadow:0 0 90px #ff9a1f44,inset 0 0 120px #ff9a1f22}.tall .room{width:1040px;height:1060px}
+.memo{left:40px;right:40px;height:104px;border-radius:20px;display:flex;align-items:center;padding:0 34px;font-size:46px;font-weight:600;letter-spacing:-.04em;background:#e9eee8}.memo.key{background:#ffd27a}
+.none{left:0;right:0;top:36%;text-align:center;font-size:58px;font-weight:560;letter-spacing:-.04em;color:#8a9a90}
 .tag{display:flex;align-items:center;gap:18px;border-radius:24px;padding:22px 34px;font-size:44px;font-weight:640;letter-spacing:-.035em;white-space:nowrap;background:#123a2a;color:#f4fbf4;border:2.5px solid #b2fa50;box-shadow:0 0 90px #b2fa5066,0 30px 70px #0009}
 .tag b{color:#b2fa50}
 .line{left:0;right:0;text-align:center;font-weight:620;letter-spacing:-.05em;line-height:1.06;padding:0 60px;text-shadow:0 4px 50px #000a}
 .line span{display:inline-block;white-space:pre}
 .line .em{font:italic 1.05em/1 Georgia,serif;color:#b2fa50;letter-spacing:-.05em}
 .note{font:400 28px Geist;color:#a3b8ad;letter-spacing:0;text-shadow:none}
-.day{text-shadow:0 0 30px #050b09,0 0 30px #050b09,0 0 60px #050b09;left:90px;top:70px;font-size:44px;font-weight:620;letter-spacing:-.035em}.day small{display:block;font-size:28px;font-weight:450;color:#c7b89d;letter-spacing:-.01em;margin-top:4px}
+.day{text-shadow:0 0 30px #050b09,0 0 30px #050b09,0 0 60px #050b09;left:90px;top:70px;font-size:44px;font-weight:620;letter-spacing:-.035em}.day tt{display:block;font:600 1.9em/1 Geist;letter-spacing:-.06em;font-variant-numeric:tabular-nums;margin-bottom:8px}.day small{display:block;font-size:28px;font-weight:450;color:#c7b89d;letter-spacing:-.01em;margin-top:4px}
 .count{text-shadow:0 0 40px #050b09,0 0 80px #050b09;right:90px;top:56px;text-align:right;font-size:28px;color:#c7b89d}.count b{display:block;font-size:150px;line-height:.92;font-weight:640;letter-spacing:-.07em;color:#ffb938;font-variant-numeric:tabular-nums}
 .tall .day{left:70px;top:150px;font-size:60px}.tall .day small,.tall .count{font-size:34px}.tall .count{right:70px;top:140px}.tall .count b{font-size:170px}
 .big{font-size:300px;font-weight:650;letter-spacing:-.075em;line-height:.88;color:#ffb938;font-variant-numeric:tabular-nums}
+.cover{left:0;right:0;bottom:0;background:#13201c}
 .code{background:#13201c;color:#cfe3d6;font:500 27px/1.72 ui-monospace,Menlo,monospace;letter-spacing:0;padding:30px 40px;white-space:pre}
 .code i{font-style:normal;color:#7fbf9b}.code u{text-decoration:none;color:#ffb38a}
 .canvas{background:#e6eae5;padding:0}
@@ -52,7 +60,7 @@ canvas{left:0;top:0}
 .cmd{font:500 34px ui-monospace,Menlo,monospace;letter-spacing:0;background:#0f2b21;border:2px solid #4c8a6c;border-radius:20px;padding:28px 0;white-space:nowrap;text-align:center;width:1560px}
 .tall .cmd{font-size:33px;white-space:normal;line-height:1.5;width:920px}
 </style>
-<body><div id="stage"><canvas id="back"></canvas><div id="world"></div><canvas id="front"></canvas></div>
+<body><div id="stage"><canvas id="space"></canvas><canvas id="back"></canvas><div id="world"></div><canvas id="front"></canvas></div>
 <script>
 const tall = location.search.includes('tall')
 if (tall) document.body.classList.add('tall')
@@ -64,7 +72,8 @@ const out = x => 1 - (1 - clamp(x)) ** 4
 const both = x => (x = clamp(x), x * x * x * (x * (x * 6 - 15) + 10))          // no jerk at either end
 const spring = x => x <= 0 ? 0 : 1 - Math.exp(-7 * x) * Math.cos(11 * x)          // lands with a little life
 const rnd = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s) }
-const DURATION = 54, FPS = 60, cues = [], cue = (t, sound, v = 1) => cues.push({t, sound, v}), scenes = []
+let OFF = 0          // each act is written on its own clock and moved into place
+const DURATION = 61, FPS = 60, cues = [], cue = (t, sound, v = 1) => cues.push({t: +(t + OFF).toFixed(4), sound, v}), scenes = []
 
 function el(html, parent = stage, css = {}) {
   const box = document.createElement('div'); box.innerHTML = html.trim()
@@ -78,8 +87,9 @@ const place = (n, [x, y, z], ry = 0, o = 1, s = 1, blur = 0, rx = 0) => {
   n.style.transform = `translate3d(${x}px,${y}px,${z}px) rotateY(${ry}deg) rotateX(${rx}deg) scale(${s}) translate(-50%,-50%)`
   n.style.transformOrigin = '0 0'
   n.style.filter = blur > .3 ? `blur(${blur}px)` : 'none'
+  n.style.setProperty('--s', `${(cam[0] - x) / 14 + ry * 4}%`)
 }
-const scene = (from, to, draw, ...nodes) => scenes.push({from, to, draw, nodes})
+const scene = (from, to, draw, ...nodes) => { const o = OFF; scenes.push({from: from + o, to: to + o, draw: t => draw(t - o), nodes}) }
 
 // ---- Camera: [x, y, z, pitch, yaw, roll]
 let cam = [0, 0, P, 0, 0, 0]
@@ -125,16 +135,69 @@ function glow(g, x, y, r, color, o) {
   const c = g.createRadialGradient(x, y, 0, x, y, r); c.addColorStop(0, color); c.addColorStop(1, color.slice(0, 7) + '00')
   g.globalAlpha = o; g.fillStyle = c; g.fillRect(x - r, y - r, 2 * r, 2 * r); g.globalAlpha = 1
 }
+const gl = (() => { const c = $('#space'); c.width = W; c.height = H; return c.getContext('webgl2', {preserveDrawingBuffer: true, antialias: false}) })()
+const sky = (() => {
+  const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s }
+  const p = gl.createProgram()
+  gl.attachShader(p, make(gl.VERTEX_SHADER, `#version 300 es
+    void main() { vec2 v = vec2(gl_VertexID % 2, gl_VertexID / 2) * 4. - 1.; gl_Position = vec4(v, 0., 1.); }`))
+  gl.attachShader(p, make(gl.FRAGMENT_SHADER, `#version 300 es
+    precision highp float; out vec4 o;
+    uniform vec2 R; uniform float t, good, level, ground, fy; uniform vec3 ro, ang; uniform vec4 orb;
+    float h2(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+    float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+    float fbm(vec2 p) { float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a * vn(p); p = p * 2.03 + 17.; a *= .5; } return s; }
+    vec3 warm(float k) { return mix(vec3(.55, .12, .03), vec3(1., .52, .14), k); }
+    vec3 cool(float k) { return mix(vec3(.01, .30, .24), vec3(.62, 1., .30), k); }
+    vec3 sky(vec3 p, vec3 d) {
+      float up = -d.y, a = atan(d.x, -d.z), n = fbm(vec2(a * 2.6 + t * .03, up * 3. - t * .05)), m = fbm(vec2(a * 5. - t * .05, up * 1.3) + n * 2.);
+      vec3 c = mix(vec3(.020, .010, .008), vec3(.004, .030, .026), good);
+      c += mix(warm(.25), cool(.25), good) * exp(-abs(up) * 5.) * (.20 + .35 * n);
+      c += mix(warm(.0), vec3(.02, .22, .30), good) * smoothstep(.35, .95, m) * exp(-abs(up - .22) * 3.) * .9;
+      float curtain = pow(.5 + .5 * sin(a * 11. + m * 7. + t * .22), 4.) * smoothstep(-.02, .16, up) * exp(-up * 3.2);
+      c += cool(.55 + .4 * sin(a * 3. + t * .1)) * curtain * .75 * good;
+      for (int k = 0; k < 2; k++) {                                   // pillars of light, far enough to drift slowly
+        float z = k == 0 ? -4.6 : -9., q = (z - p.z) / d.z; if (q < 0.) continue;
+        vec2 w = p.xy + d.xy * q; float s = k == 0 ? 3.4 : 2.7, id = floor(w.x / s), x = (fract(w.x / s) - .5) * s + (h2(vec2(id, z)) - .5) * 1.1;
+        float b = exp(-x * x * 900.) * .9 + exp(-x * x * 9.) * .10; b *= smoothstep(-3.8, .4, w.y) * (.35 + .65 * h2(vec2(id, z + 3.))) * (.8 + .2 * sin(t * 1.3 + id * 2.));
+        c += mix(warm(.7), cool(.8), good) * b * (k == 0 ? .42 : .25);
+      }
+      return c;
+    }
+    mat3 X(float a) { float c = cos(a), s = sin(a); return mat3(1, 0, 0, 0, c, s, 0, -s, c); }
+    mat3 Y(float a) { float c = cos(a), s = sin(a); return mat3(c, 0, -s, 0, 1, 0, s, 0, c); }
+    mat3 Z(float a) { float c = cos(a), s = sin(a); return mat3(c, s, 0, -s, c, 0, 0, 0, 1); }
+    void main() {
+      vec2 f = vec2(gl_FragCoord.x, R.y - gl_FragCoord.y);
+      vec3 d = normalize(Y(ang.y) * X(ang.x) * Z(ang.z) * vec3((f - R * .5) / 1500., -1.)), c;
+      float q = (fy - ro.y) / d.y;
+      if (d.y > 0.001 && ground > .01) {
+        vec3 w = ro + d * q, e = vec3(d.x, -d.y, d.z); float far = exp(-q * .13);
+        e.x += (vn(w.xz * 9.) - .5) * .02; vec3 m = sky(w, normalize(e));
+        vec2 g = abs(fract(w.xz / .62) - .5), aa = fwidth(w.xz / .62) * 1.3; float line = max(smoothstep(aa.x, 0., .5 - g.x), smoothstep(aa.y, 0., .5 - g.y));
+        c = m * (.45 + .4 * exp(-d.y * 5.)) + mix(warm(.6), cool(.6), good) * line * far * .16;
+        float r = length(w.xz - orb.xz); c += cool(.75) * orb.w * (exp(-r * r * 2.2) * .85 + exp(-r * 1.6) * .22) * (1. + line * 1.5);
+        c = mix(sky(ro, d), c, ground * smoothstep(0.001, .03, d.y));
+      } else c = sky(ro, d);
+      vec3 v = orb.xyz - ro; float along = max(dot(v, d), 0.), near = length(v - d * along); c += cool(.85) * orb.w * (exp(-near * 5.) * .35 + exp(-near * 1.5) * .10);
+      c *= level; c = 1. - exp(-c * 1.35); c += (h2(f + fract(t) * 91.) - .5) / 200.;
+      o = vec4(c, 1.);
+    }`))
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); gl.useProgram(p); gl.bindVertexArray(gl.createVertexArray()); gl.viewport(0, 0, W, H)
+  const u = n => gl.getUniformLocation(p, n), at = Object.fromEntries(['R', 't', 'good', 'level', 'ground', 'fy', 'ro', 'ang', 'orb'].map(n => [n, u(n)]))
+  return (t, good, level, ground, orb) => {
+    const k = Math.PI / 180; gl.uniform2f(at.R, W, H); gl.uniform1f(at.t, t); gl.uniform1f(at.good, good); gl.uniform1f(at.level, level); gl.uniform1f(at.ground, ground); gl.uniform1f(at.fy, L(.47, .54))
+    gl.uniform3f(at.ro, cam[0] / 1000, cam[1] / 1000, cam[2] / 1000); gl.uniform3f(at.ang, cam[3] * k, cam[4] * k, cam[5] * k); gl.uniform4f(at.orb, orb[0] / 1000, orb[1] / 1000, orb[2] / 1000, orb[3])
+    gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish()
+  }
+})()
+let lamp = [0, 0, 0, 0]
 function air(t) {
-  const good = both((t - 27.6) / 2), quiet = t > 13 && t < 15.4 ? .25 : t > 25.4 ? mix(.12, 1, both((t - 27.3) / 1.6)) : 1
-  bg.globalAlpha = 1; bg.fillStyle = '#050b09'; bg.fillRect(0, 0, W, H)
-  const heat = t < 13 ? mix(.5, 1, t / 13) : .6, R = Math.max(W, H)
-  bg.globalCompositeOperation = 'lighter'
-  glow(bg, W * (.28 + .05 * Math.sin(t * .5)), H * .3, R * .62, '#8a3d10', (1 - good) * .62 * heat * quiet)
-  glow(bg, W * .85, H * .95, R * .5, '#5e1c10', (1 - good) * .6 * heat * quiet)
-  glow(bg, W * (.3 + .08 * Math.sin(t * .35)), H * .2, R * .7, '#0f6b48', good * .72)
-  glow(bg, W * (.85 + .05 * Math.cos(t * .4)), H * .85, R * .6, '#0a4f58', good * .6)
-  glow(bg, W * .55, H * 1.1, R * .45, '#4b7a1c', good * .38)
+  const dark = (a, b, low) => t > a && t < b ? mix(1, low, Math.min(both((t - a) / .15), both((b - t) / .5))) : 1
+  const good = both((t - 34.6) / 2.2), quiet = Math.min(dark(13, 15.9, .12), dark(32.4, 35.4, .05))
+  stage.style.setProperty('--rim', good > .5 ? '#b2fa5055' : '#ff9a1f55')
+  sky(t, good, quiet * (t < 13 ? mix(.75, 1.25, t / 13) : 1), 1 - Math.min(both((t - 11) / .5), both((20.3 - t) / .3)), lamp)
+  bg.globalAlpha = 1; bg.clearRect(0, 0, W, H); bg.globalCompositeOperation = 'lighter'
   for (let i = 0; i < 90; i++) {
     const span = 5200, wrap = (v, c) => ((v - c) % span + span * 1.5) % span - span / 2 + c
     const p = project([wrap(rnd(i) * span + t * 14, cam[0]), wrap(rnd(i + 200) * span - t * 9, cam[1]), wrap(rnd(i + 400) * span, cam[2] - 2600)])
@@ -160,10 +223,10 @@ const kinds = {
     const plans = [['Starter', '$9'], ['Team', '$29'], ['Company', '$79']].slice(0, L(3, 2))
     const n = panel(`<img src="${A}figma.svg"><b></b><span></span>`, `<div class="abs canvas" style="inset:0"><div class="abs layers">${'<p></p>'.repeat(7)}</div><div class="abs frame"><b class="abs" style="left:36px;top:34px;font-size:52px;letter-spacing:-.05em">Simple pricing</b>
       ${plans.map(([a, b], i) => `<div class="abs plan ${i === 1 ? 'hot' : ''}" style="left:${3.5 + i * 95 / plans.length}%;width:${88 / plans.length}%">${a}<b>${b}</b><p></p><p style="width:70%"></p><p style="width:84%"></p><em></em></div>`).join('')}</div></div>
-      <div class="abs code" style="inset:0"><i>export function</i> Pricing() {\n  <i>return</i> (\n    &lt;<u>div</u> className="grid"&gt;\n      &lt;<u>Card</u> title="Starter" /&gt;\n      &lt;<u>Card</u> title="Team" /&gt;\n      &lt;<u>Card</u> title="Company" /&gt;\n      {/* 214 more lines */}\n    &lt;/<u>div</u>&gt;\n  )\n}</div>`)
+      <div class="abs code" style="inset:0"><i>export function</i> Pricing() {\n  <i>return</i> (\n    &lt;<u>div</u> className="grid"&gt;\n      &lt;<u>Card</u> title="Starter" /&gt;\n      &lt;<u>Card</u> title="Team" /&gt;\n      &lt;<u>Card</u> title="Company" /&gt;\n      {/* 214 more lines */}\n    &lt;/<u>div</u>&gt;\n  )\n}<div class="abs cover"></div></div>`)
     const [code, img, name, side] = ['.code', 'header img', 'header b', 'header span'].map(q => n.querySelector(q)), parts = [...n.querySelectorAll('.frame>*')]
     const text = p => { name.textContent = p > .5 ? 'Pricing page' : 'Pricing.tsx'; side.textContent = p > .5 ? 'Figma' : 'code first'; img.style.display = p > .5 ? '' : 'none' }
-    n.set = p => { text(p); code.style.clipPath = `inset(0 0 0 ${both(p) * 100}%)`; parts.forEach(x => x.style.opacity = 1) }
+    n.set = (p, typed = 1) => { text(p); n.querySelector('.cover').style.height = (1 - typed) * 100 + '%'; code.style.clipPath = `inset(0 0 0 ${both(p) * 100}%)`; parts.forEach(x => x.style.opacity = 1) }
     n.build = q => { text(1); code.style.clipPath = 'inset(0 0 0 100%)'; parts.forEach((x, i) => { const p = spring(q * 2.2 - i * .28); x.style.opacity = clamp(p * 1.5); x.style.transform = `translateY(${(1 - p) * 60}px) scale(${mix(.86, 1, p)})` }) }
     return n
   },
@@ -197,35 +260,38 @@ const kinds = {
 // ---- 1. Before. Hard cuts. The same words, again.
 const counter = el('<div class="count">times you’ve said it<b>0</b></div>'), number = counter.querySelector('b')
 const day = el('<div class="day"></div>')
-const shots = [   // from, land, work, words, day, project
-  [0, .5, 'figma', 'Start in Figma, please.', 'Monday', 'shop'],
-  [2.5, 3, 'sheet', 'Totals at the top.', 'Monday', 'budget'],
-  [4.5, 5, 'letter', 'British English.', 'Monday', 'launch'],
-  [6.5, 7, 'figma', 'Start in Figma.', 'Tuesday', 'new project'],
-  [8, 8.25, 'sheet', 'Totals at the top.', 'Tuesday', 'new project'],
-  [9, 9.25, 'letter', 'British English.', 'Wednesday', 'new project'],
-  [9.75, 10, 'slides', 'Three bullets, not six.', 'Wednesday', 'new project'],
-  [10.5, 10.75, 'figma', 'FIGMA. FIRST.', 'Thursday', 'new project']]
-shots.forEach(([from, land, kind, words, when, where], i) => {
-  const to = shots[i + 1]?.[0] ?? 11.25, n = kinds[kind](), b = el(`<div class="say">${words}</div>`, world), side = i % 2 ? -1 : 1
-  if (i) cue(from, 'cut', .4 + i * .07)
-  cue(land, 'say', i)
+const giant = el('<div class="giant"></div>', world)
+/** The same nine o'clock, every day. */
+const clock = (when, where, u = 1) => { day.innerHTML = `<tt>${u < .13 ? '8:59' : '9:00'}</tt>${when}<small>${where}</small>`; giant.textContent = when.toUpperCase() }
+const PAGE = 'Build a pricing page.', shots = [   // from, correction lands, work, request, correction, day, project, "Got it."
+  [0, 1.5, 'figma', PAGE, 'Start in Figma first.', 'Monday', 'new project', 2.25],
+  [3.5, 4.5, 'figma', PAGE, 'Start in Figma first.', 'Tuesday', 'new project', 5],
+  [6, 6.5, 'figma', PAGE, 'Start in Figma first.', 'Wednesday', 'new project', 7],
+  [7.5, 8, 'sheet', 'Make the Q4 budget.', 'Totals at the top.', 'Thursday', 'new project', 9],
+  [8.5, 8.75, 'letter', 'Write the launch letter.', 'British English.', 'Thursday', 'new project', 9],
+  [9.25, 9.5, 'slides', 'Make the board deck.', 'Three bullets, not six.', 'Thursday', 'new project', 11],
+  [10, 10.25, 'figma', PAGE, 'FIGMA. FIRST.', 'Friday', 'new project', 11]]
+shots.forEach(([from, land, kind, request, words, when, where, got], i) => {
+  const to = shots[i + 1]?.[0] ?? 11, n = kinds[kind](), b = el(`<div class="say">${words}</div>`, world), q = el(`<div class="say ask">${request}</div>`, world), g = el(`<div class="got"><img src="${A}claude.svg">Got it.</div>`, world)
+  if (i) cue(from, 'cut', .5 + i * .07); cue(i ? from + .13 : 0, 'nine')
+  cue(land, 'say', i); if (got < to) cue(got, 'got', i)
   scene(from, to, t => {
-    const u = t - from, a = t - land, hit = a > 0 ? Math.exp(-a * 7) * Math.sin(a * 38) : 0, k = mix(1, 1.5, i / 8)
-    look([side * mix(150, 40, u / 2.5), L(20, 60) + hit * 5 * k, mix(L(1690, 1660), L(1560, 1540), out(u / 3)), 0, side * mix(7, 2.5, u / 2.5), side * .8 + hit * .5 * k], t)
-    n.set(clamp((a - .1) / .5))
-    place(n, [side * L(-90, 0), L(-10, -30), 0], side * L(12, 7) + hit * 1.5 * k)
-    const p = spring(a + .1)
-    place(b, [side * L(330, 20), L(330, 550), mix(900, 210, p)], side * -7, clamp((a + .1) / .1), 1, (1 - clamp(p)) * 14)
-    day.innerHTML = `${when}<small>${where}</small>`; show(day, 1)
-    number.textContent = i + (a >= 0); put(counter, 0, 0, 1, 1 + .22 * Math.exp(-Math.max(0, a) * 9) * (a >= 0)); counter.style.transformOrigin = '100% 40%'
-  }, n, b, day, counter)
+    const u = t - from, a = t - land, hit = a > 0 ? Math.exp(-a * 7) * Math.sin(a * 38) : 0, k = mix(1, 1.7, i / 7), D = Math.min(u, 3.5)
+    look([mix(190, 40, D / 3.5), L(-20, -45) + hit * 5 * k, L(1760, 1700) - 60 * D, 0, mix(8.5, 2.5, D / 3.5), .8 + hit * .6 * k], t)
+    n.set(clamp((a - .1) / .5), i ? clamp((u + .3) / .5) : clamp((u - .25) / .9))
+    place(giant, [-60, L(-250, -560), -1500], 5, .13 * clamp(u / .08), 1); clock(when, where, i ? u : 1); show(day, 1)
+    place(n, [L(-70, 0), L(0, -20), 0], L(12, 7) + hit * 1.6 * k)
+    place(q, [L(-170, -60), L(-425, -455), 170], 9, 1, i ? mix(.8, 1, spring(u + .08)) : 1)
+    const p = spring(a + .1); place(b, [L(350, 60), L(325, 440), mix(900, 210, p)], -7, clamp((a + .1) / .1), 1, (1 - clamp(p)) * 14)
+    const s = spring(t - got); place(g, [L(-430, -230), L(335, 610), 200], 9, clamp((t - got) / .08), mix(.6, 1, s))
+    number.textContent = i + (a >= 0); put(counter, 0, 0, 1, 1 + .24 * Math.exp(-Math.max(0, a) * 9) * (a >= 0)); counter.style.transformOrigin = '100% 40%'
+  }, n, b, q, g, day, counter, giant)
 })
 
 // It becomes a storm.
 const small = ['Shorter, please.', 'Start in Figma.', 'Use pnpm.', 'Totals on top.', 'Our green, not blue.', 'British English.', 'No emojis.', 'Three bullets.', 'Add tests first.', 'Cite the source.', 'Like last time.', 'As I said before.', 'Not that font.', 'Keep my format.', 'Again.', 'Figma first.']
-const storm = Array.from({length: 52}, (_, i) => ({t: 11.4 + 1.3 * (i / 51) ** .72, text: small[i % small.length], a: i * 2.4, r: L(330, 270) + rnd(i) * L(420, 260)}))
-cue(11.25, 'riser'); storm.forEach((s, i) => i % 2 || cue(s.t, 'pass', i))
+const storm = Array.from({length: 53}, (_, i) => ({t: 11.2 + 1.5 * (i / 52) ** .72, text: small[i % small.length], a: i * 2.4, r: L(330, 270) + rnd(i) * L(420, 260)}))
+cue(11, 'riser'); storm.forEach((s, i) => i % 2 || cue(s.t, 'pass', i))
 cue(13, 'stop')
 function bubble(g, text, x, y, s, fill, ink, o = 1) {
   if (o <= 0 || s < .02) return
@@ -234,16 +300,16 @@ function bubble(g, text, x, y, s, fill, ink, o = 1) {
   g.shadowColor = '#000a'; g.shadowBlur = 50 * s; g.fillStyle = fill; g.beginPath(); g.roundRect(-w / 2, -60, w, 120, [32, 32, 8, 32]); g.fill()
   g.shadowColor = 'transparent'; g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 0, 3); g.restore()
 }
-scene(11.25, 13, t => {
-  const u = (t - 11.25) / 1.75
+scene(11, 13, t => {
+  const u = (t - 11) / 2
   look([0, 0, P, 0, 0, u * u * 14], t, 1 + u * 3)
   for (const s of [...storm].sort((a, b) => b.t - a.t)) {
     const z = 260 + (s.t - t) * 5200; if (z < 270 || z > 9000) continue
     const p = project([Math.cos(s.a) * s.r, Math.sin(s.a) * s.r * L(.75, 1.5), P - z])
-    bubble(fx, s.text, p.x, p.y, p.s, '#ffd27a', '#2b1a00', clamp((9000 - z) / 5000) * clamp((z - 270) / 180))
+    bubble(fx, s.text, p.x, p.y, p.s, '#ffd27a', '#2b1a00', clamp((9000 - z) / 5000) * clamp((z - 270) / 180) * clamp(Math.hypot(Math.max(0, Math.min(p.x, W - p.x) - L(250, 200)) / 260, Math.max(0, p.y - L(170, 470)) / 200)))
   }
-  const passed = 8 + storm.filter(s => s.t <= t).length
-  day.innerHTML = 'Every day<small>every project</small>'; show(day, 1)
+  const passed = 7 + storm.filter(s => s.t <= t).length
+  day.innerHTML = '<tt>9:00</tt>Every day<small>every project</small>'; show(day, 1)
   number.textContent = passed; put(counter, 0, 0, 1, 1 + .5 * u * u)
 }, day, counter)
 
@@ -279,7 +345,33 @@ scene(17.05, 20.1, t => { share.textContent = Math.round(47 * both((t - 16.9) / 
 say('of reused skills get changed|by the people who use them', 17.4, 20.1, L(372, 600), L(62, 62), {gap: .035})
 say('1,167 of 2,462 public skills · arXiv 2607.00911, 2026', 17.9, 20.1, L(525, 755), 28, {gap: .01, cls: 'note'})
 
-// ---- 3. You fix the skill. It updates.
+// ---- 3. "But Claude Code has memory." Three honest answers.
+const notes = (project, lines) => panel(`<img src="${A}claude.svg">Claude’s memory<span>${project}</span>`, lines.map((l, i) => `<div class="abs memo ${i ? '' : 'key'}" style="top:${44 + i * 132}px">${l}</div>`).join('') || '<div class="abs none">Nothing here yet</div>')
+const roomA = el('<div class="room"></div>', world), roomB = el('<div class="room"></div>', world), memA = notes('shop', ['Start in Figma first', 'Prices live in plans.ts', 'Staging is on port 4000', 'Ship on Thursdays']), memB = notes('blog', [])
+const RB = [L(2500, 1700), 0, -500], walk = path([[20, L(-160, -60), L(110, 150), L(2050, 1900), 0, -5, 0], [22.5, 0, L(110, 150), L(1900, 1780), 0, -2, 0], [23.4, RB[0], L(110, 150), RB[2] + L(1950, 1800), 0, 4, 0], [25, RB[0] + 60, L(110, 150), RB[2] + L(1850, 1730), 0, 1, 0]])
+cue(20.1, 'cut', .5); cue(20.5, 'memo'); cue(22.55, 'whoosh'); cue(23.5, 'empty')
+scene(20.1, 24.7, t => {
+  look(walk(t), t); const o = clamp((t - 20.1) / .2) * (1 - clamp((t - 24.5) / .2))
+  for (const [room, mem, at] of [[roomA, memA, [0, 0, 0]], [roomB, memB, RB]]) { const b = Math.min(10, Math.abs(cam[0] - at[0]) / 170); place(room, [at[0], at[1], at[2] - 60], 4, o * .9, 1, b); place(mem, at, 4, o, L(1, .94), b) }
+  memA.querySelectorAll('.memo').forEach((m, i) => { const p = spring(t - 20.4 - i * .12); m.style.opacity = clamp(p * 1.4); m.style.transform = `translateX(${(1 - p) * -70}px)` })
+}, roomA, roomB, memA, memB)
+say(L('“But Claude Code has memory.”', '“But Claude Code|has memory.”'), 20.25, 21.6, CY, L(88, 72))
+say(L('It does. For this project.', 'It does.|For this project.'), 21.7, 23.05, CY, CS)
+say('Not for the next one.', 23.3, 24.6, CY, CS)
+const LIST = ['- Start in Figma before writing code', '- Totals at the top of every sheet', '- British English in letters', '- Three bullets per slide', '- pnpm, not npm', '- Use the company proxy for pip', '- Our green, not blue', '- Tests before merge', '- Dates as 2026-12-29', '- No emojis in docs', '- Cite the source', '- (old) Two-column pricing', '- (still true?) Ship on Fridays', '- Ask before new packages', '- BrandButton for checkout', '- Short pull requests', '- Speaker notes on slides', '- Keep summaries to two lines']
+const hand = panel('~/.claude/CLAUDE.md<span></span>', '<div class="abs code" style="inset:0;line-height:1.86"></div>')
+for (let x = 24.9; x < 26.7; x += .055) cue(x, 'key', .5 + .4 * (x - 24.9) / 1.8)
+cue(24.7, 'cut', .5)
+scene(24.7, 27, t => {
+  const u = t - 24.7; look([mix(150, -20, u / 2.3), L(100, 130), L(1720, 1760) - u * 50, 0, mix(8, 2, u / 2.3), 0], t)
+  place(hand, [0, L(-20, -60), 0], 6, clamp(u / .12) * (1 - clamp((t - 26.85) / .15)))
+  const all = LIST.join('\n').slice(0, Math.floor(LIST.join('\n').length * clamp(u / 2.05) ** 1.15)).split('\n'), fit = L(11, 13)
+  hand.querySelector('.code').textContent = all.slice(-fit).join('\n') + '▌'; hand.querySelector('header span').textContent = `line ${all.length}`; hand.querySelector('.code').style.fontSize = L('31px', '30px')
+}, hand)
+say('You can write it all down.|And keep it up to date yourself.', 24.85, 26.9, CY - L(40, 20), L(74, 62), {gap: .045})
+
+// You fix the skill. It updates.
+OFF = 6.9
 function skill(name = 'frontend-design') {
   const n = panel(`<img src="${A}claude.svg">${name}<span></span>`, `${[44, 100, 156, 350, 406, 462, 518].slice(0, L(7, 7)).map((y, i) => `<div class="abs bar" style="top:${y + L(0, 30)}px;width:${[74, 62, 80, 70, 84, 58, 66][i]}%"></div>`).join('')}<div class="abs mine" style="top:${L(214, 244)}px"><span></span></div>`)
   n.mine = n.querySelector('.mine'); n.words = n.mine.firstChild; n.version = n.querySelector('header span'); n.bars = [...n.querySelectorAll('.bar')]
@@ -288,7 +380,7 @@ function skill(name = 'frontend-design') {
   return n
 }
 const mended = skill(), ME = 'Start in Figma.'
-cue(20.1, 'cut', .4); for (let i = 0; i < ME.length; i++) cue(20.55 + i * .05, 'key', .8)
+cue(20.1, 'cut', .5); for (let i = 0; i < ME.length; i++) cue(20.55 + i * .05, 'key', .8)
 cue(22, 'wave'); cue(22.15, 'dust'); for (let i = 0; i < 24; i++) cue(23.55 + .75 * (i / 24) ** .8, 'tick', .4 + i / 50); cue(24.35, 'thud')
 const M = L([0, -60, 0], [0, -120, 0])
 scene(20.1, 23.6, t => {
@@ -312,15 +404,16 @@ scene(20.1, 23.6, t => {
     fx.globalAlpha = 1
   }
 }, mended)
-say(L('So you fix the skill yourself.', 'So you fix|the skill yourself.'), 20.3, 21.9, CY, CS)
+say('You can edit the skill.', 20.3, 21.9, CY, CS)
 say('Then it updates.', 22, 23.45, CY, CS)
+OFF = 7
 const redo = el('<div class="line big"></div>')
-scene(23.5, 25.4, t => { redo.textContent = Math.round(289 * clamp((t - 23.55) / .75) ** 1.2); put(redo, 0, L(270, 630), clamp((t - 23.5) / .15), 1 + .06 * Math.exp(-Math.max(0, t - 24.35) * 8) * (t > 24.35)) }, redo)
+scene(23.5, 25.4, t => { look([0, 0, P, 0, 0, 0], t, .5); redo.textContent = Math.round(289 * clamp((t - 23.55) / .75) ** 1.2); put(redo, 0, L(270, 630), clamp((t - 23.5) / .15), 1 + .06 * Math.exp(-Math.max(0, t - 24.35) * 8) * (t > 24.35)) }, redo)
 say('real skill updates.|Your edit was gone after every one.', 23.8, 25.4, L(570, 930), L(70, 60), {hold: true, gap: .04})
 say('27 popular skills, replayed from their public history', 24.2, 25.4, L(745, 1080), 28, {hold: true, gap: .01, cls: 'note'})
 
 // ---- 4. Dark. One question.
-scene(23.6, 27.9, t => look([0, 0, P, 0, 0, 0], t, .5))
+scene(25.4, 27.9, t => look([0, 0, P, 0, 0, 0], t, .5))
 say('What if you only|had to _say _it _once?', 26, 27.9, L(415, 830), L(132, 120), {gap: .1})
 cue(26.5, 'bell')
 
@@ -333,7 +426,7 @@ const journey = path([[27.6, ...from(0, 1900)], [30, ...from(0, near)], [30.9, .
   [40.3, ...mid(3, 4, 1850)], [41, ...from(4, far)], [42.7, ...from(4, near)], [43.3, ...mid(4, 5, 1850)], [44, ...from(5, far)], [46.4, ...from(5, near)], [48.6, 6300, L(0, -200), L(11500, 17500), 0, 0, L(-3, 0)], [51, 6300, L(0, -200), L(12600, 19000), 0, 0, L(2, 0)]])
 const prompt = el(`<div class="prompt"><img src="${A}claude.svg"><span></span><i></i></div>`, world), SAID = 'From now on, start in Figma.'
 for (let i = 0; i < SAID.length; i++) cue(28.2 + i * .042, 'key', .55)
-cue(27.9, 'dawn'); cue(29.5, 'say', 100); cue(30, 'lift')
+cue(31.2, 'nine'); cue(27.9, 'dawn'); cue(29.5, 'say', 100); cue(30, 'lift')
 const visits = [   // station, light arrives, work, what you ask, the rule
   [1, 31.75, 'figma', 'Build a pricing page.', 'Start in Figma'],
   [2, 35.5, 'sheet', 'Make the Q4 budget.', 'Totals at the top'],
@@ -356,7 +449,7 @@ const chevron = Array.from({length: 64}, (_, i) => { const row = i % 3, u = Math
 const LOGO = L(150, 190), LY = L(150, 500), home = i => [W / 2 + (chevron[i][0] / 40 - .5) * LOGO, LY + chevron[i][1] / 40 * LOGO]
 cue(46.4, 'rise'); cue(49.4, 'gather'); cue(50, 'finale')
 
-scene(27.9, DURATION, t => {
+scene(27.9, DURATION - OFF, t => {
   look(journey(t), t, t > 46 ? .4 : 1)
   const away = 1 - clamp((t - 47.8) / 1.2), focus = i => Math.min(9, Math.abs(cam[0] - S[i][0]) / 330) * clamp((46.4 - t) / .4)
   // You say it.
@@ -379,6 +472,7 @@ scene(27.9, DURATION, t => {
   const near5 = 1 - Math.min(1, Math.abs(t - 44.75) / .35)
   place(rule, at3(5, 0, L(-40, -20), 260), yaw[5], clamp((t - 43.7) / .12) * away, mix(.4, 1.12, spring(t - 43.7)) + .05 * near5, focus(5))
   if (kept.edge > -.1 && kept.edge < 1.1) { const e = project(at3(5, (kept.edge - .5) * L(1300, 980), 0, 40)); for (const k of [-2, -1, 0, 1, 2]) glow(fx, e.x, e.y + k * 130, 250, '#eaffd0', .34 * Math.sin(clamp(kept.edge) * 3.14)) }
+  lamp = [...light(t).slice(0, 3), .9 * clamp((t - 29.75) / .3) * clamp((46.8 - t) / .5)]
   // The light and its tail.
   if (t > 29.75 && t < 46.6) {
     const [a, b] = [light(t), light(t - .06)], going = mix(.1, 1, both(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) / 45))
@@ -400,9 +494,11 @@ scene(27.9, DURATION, t => {
     fx.globalAlpha = 1
   }
   const once = clamp((t - 29.5) / .1) * (1 - clamp((t - 34) / .3)); number.textContent = 1; put(counter, 0, 0, once, 1 + .25 * Math.exp(-Math.max(0, t - 29.5) * 7) * (t > 29.5)); number.style.color = '#b2fa50'
-  if (t < 34.3) { day.innerHTML = t < 30.8 ? 'Monday<small>shop</small>' : 'Friday<small>new project</small>'; show(day, (t < 30.8 ? clamp((t - 27.9) / .4) * (1 - clamp((t - 30.5) / .3)) : clamp((t - 31.2) / .4)) * (1 - clamp((t - 34) / .3))) } else show(day, 0)
-}, prompt, term, fixed, kept, rule, day, counter, ...visits.flatMap(v => [v.n, v.ask, v.tag]))
-say('You say it _once.', 29.6, 30.9, CY, CS)
+  if (t < 34.3) { clock(t < 30.8 ? 'Friday' : 'Monday', 'new project'); show(day, (t < 30.8 ? clamp((t - 27.9) / .4) * (1 - clamp((t - 30.5) / .3)) : clamp((t - 31.2) / .4)) * (1 - clamp((t - 34) / .3))) } else show(day, 0)
+  place(giant, [S[1][0] - 60, S[1][1] + L(-250, -560), S[1][2] - 1500], yaw[1], .16 * clamp((t - 30.9) / .5) * clamp((35 - t) / .6))
+}, prompt, term, fixed, kept, rule, day, counter, giant, ...visits.flatMap(v => [v.n, v.ask, v.tag]))
+say('You say it _once.', 29.6, 30.7, CY, CS)
+say(L('SkillRefit keeps it. _Automatically.', 'SkillRefit keeps it.|_Automatically.'), 30.8, 32.15, CY, CS, {gap: .04})
 say(L('New project. _Already _there.', 'New project.|_Already _there.'), 32.3, 34.2, CY, CS)
 say(L('New budget. _Already _there.', 'New budget.|_Already _there.'), 35.9, 37.1, CY, CS)
 say(L('New letter. _Already _there.', 'New letter.|_Already _there.'), 38.6, 39.8, CY, CS)
@@ -413,16 +509,16 @@ say(L('The more you work, _the _less _you _repeat.', 'The more you work,|_the _l
 
 // ---- 6. The promise.
 const mark = el(`<img src="${A}logo.svg" style="width:${LOGO}px">`)
-scene(50, DURATION, t => { put(mark, W / 2 - LOGO / 2, LY, clamp((t - 50) / .3)); fx.globalCompositeOperation = 'lighter'; glow(fx, W / 2, LY + LOGO / 2, 700, '#b2fa50', .5 * Math.exp(-(t - 50) * 2.2)); fx.globalCompositeOperation = 'source-over' }, mark)
-say('Correct Claude once.|_Your _skills _remember.', 50.25, DURATION + 1, L(345, 750), L(136, 100), {hold: true, gap: .08})
+scene(50, DURATION - OFF, t => { put(mark, W / 2 - LOGO / 2, LY, clamp((t - 50) / .3)); fx.globalCompositeOperation = 'lighter'; glow(fx, W / 2, LY + LOGO / 2, 700, '#b2fa50', .5 * Math.exp(-(t - 50) * 2.2)); fx.globalCompositeOperation = 'source-over' }, mark)
+say('Correct Claude once.|_Your _skills _remember.', 50.25, DURATION + 1 - OFF, L(345, 750), L(136, 100), {hold: true, gap: .08})
 const cmd = el('<div class="cmd">claude plugin install skillrefit <span style="white-space:nowrap">--marketplace haider1998/SkillRefit</span></div>')
-scene(51.2, DURATION, t => put(cmd, (W - L(1560, 920)) / 2, L(715, 1080) + 24 * (1 - out((t - 51.2) / .6)), out((t - 51.2) / .5)), cmd)
-say('SkillRefit · Free and open source, for Claude Code', 51.5, DURATION + 1, L(850, 1290), L(38, 38), {hold: true, gap: .02})
-say(L('Alpha. Chats and files are examples. SkillRefit gives Claude your rules, and Claude decides how to use them.', 'Alpha. Chats and files are examples. SkillRefit gives|Claude your rules, and Claude decides how to use them.'), 51.7, DURATION + 1, L(985, 1740), 28, {hold: true, gap: .008, cls: 'note'})
+scene(51.2, DURATION - OFF, t => put(cmd, (W - L(1560, 920)) / 2, L(715, 1080) + 24 * (1 - out((t - 51.2) / .6)), out((t - 51.2) / .5)), cmd)
+say('SkillRefit for Claude Code. Free and open source.', 51.5, DURATION + 1 - OFF, L(850, 1290), L(44, 40), {hold: true, gap: .02})
+say(L('Alpha. Chats and files are examples. SkillRefit gives Claude your rules, and Claude decides how to use them.', 'Alpha. Chats and files are examples. SkillRefit gives|Claude your rules, and Claude decides how to use them.'), 51.7, DURATION + 1 - OFF, L(985, 1740), 28, {hold: true, gap: .008, cls: 'note'})
 
 function draw(t) {
   fx.setTransform(1, 0, 0, 1, 0, 0); fx.clearRect(0, 0, W, H); fx.globalAlpha = 1
-  number.style.color = '#ffb938'
+  number.style.color = '#ffb938'; lamp = [0, 0, 0, 0]
   const on = scenes.filter(s => t >= s.from && t < s.to), live = new Set(on.flatMap(s => s.nodes))
   for (const s of scenes) for (const n of s.nodes) if (!live.has(n)) n.style.visibility = 'hidden'
   for (const s of on) s.draw(t)
