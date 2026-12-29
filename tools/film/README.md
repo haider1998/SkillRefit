@@ -54,6 +54,8 @@ python3 tools/film/short.py /tmp/tall /tmp/score.wav /tmp/short /tmp/short.wav
 /tmp/encode /tmp/short /tmp/short.wav /tmp/film-short.mp4 3.4
 ```
 
+**Publishing.** The finished films live on the `films` branch, not on `main`: Claude Code copies `main` to every user, and the films were most of the download. Commit new ones to that branch, then run “Publish SkillRefit website” from the Actions tab. The addresses on the website stay the same.
+
 Facts, checked December 29, 2026:
 
 - **Half of all turns.** Users correct, report a failure or interrupt in 50% of turns (50.2% of prompts). Almost 18,000 sessions and 229,000 prompts from open-source developers ([SWE-chat, arXiv 2604.20779](https://arxiv.org/abs/2604.20779)).

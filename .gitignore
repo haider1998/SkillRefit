@@ -13,3 +13,5 @@ results/
 market-validation.md
 claude-code-strategy.md
 docs/strategy/
+# The website films live on the `films` branch
+site/film*.mp4

@@ -9,6 +9,8 @@
 - `/skillrefit:manage` shows whether SkillRefit runs and what it learned. Before, it reported `"enabled": false` after a normal install, because it only looked at the optional pattern engine. `lesson status` prints the same check.
 - Python 3.9 is enough, so the `python3` from Apple's developer tools works. Before, the docs asked for 3.11.
 - README has one place to check, update and remove the plugin, and to fix a missing `python3`.
+- Installing downloads far less. The website films moved to their own branch; before, every install and update fetched about 95 MB.
+- Known problem: updating from an older copy can fail with “GitHub didn't say whether this is still the same repository”. [Two commands fix it](README.md#install-check-update-remove), and your lessons stay.
 
 ### Added
 

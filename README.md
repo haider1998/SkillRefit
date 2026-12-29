@@ -50,6 +50,13 @@ Open a new Claude Code session and work as usual. There is nothing to configure.
 | **Update** | `claude plugin update skillrefit@skillrefit` |
 | **Remove** | `claude plugin uninstall skillrefit@skillrefit` (your lessons stay on disk) |
 
+**If the update says “GitHub didn't say whether this is still the same repository”,** nothing is broken and your lessons are safe. Older copies of SkillRefit can hit this. Add it again:
+
+```sh
+claude plugin marketplace remove skillrefit
+claude plugin install skillrefit --marketplace haider1998/SkillRefit
+```
+
 Open a new Claude Code session after installing or updating. The first one says “SkillRefit is on” and that it learns with Claude Haiku. Type `/skillrefit:manage` at any time to check that it runs and see what it learned. For automatic updates, open `/plugin`, choose **Marketplaces**, then **skillrefit**, and turn on auto-update.
 
 **What Claude Code tells you at install.** “A hook reads every prompt you send” is correct: that is how SkillRefit notices “From now on…”. Fixed rules read them on your computer. When those cannot decide, Claude Haiku reads the message through your own Claude account. To turn Haiku off, ask Claude to “turn off Haiku in SkillRefit”. The hooks never approve, block or rewrite a tool call. [What is stored](docs/usage.md#data-and-recovery).
