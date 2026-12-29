@@ -24,38 +24,160 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": [
-    "SoftwareApplication",
-    "SoftwareSourceCode"
-  ],
-  "name": "SkillRefit",
-  "url": "https://haider1998.github.io/SkillRefit/",
-  "image": "https://haider1998.github.io/SkillRefit/skillrefit-social.png",
-  "applicationCategory": "DeveloperApplication",
-  "operatingSystem": "macOS, Linux, Windows",
-  "softwareRequirements": "Claude Code CLI and Python 3.11 or later",
-  "description": "Free Claude Code plugin that learns your preferences and working fixes, and gives them back when a skill runs, in every project and after skill updates.",
-  "license": "https://www.apache.org/licenses/LICENSE-2.0",
-  "downloadUrl": "https://github.com/haider1998/SkillRefit",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD"
-  },
-  "@id": "https://haider1998.github.io/SkillRefit/#plugin",
-  "softwareVersion": "0.5.0-alpha.4",
-  "isAccessibleForFree": true,
-  "subjectOf": {
-    "@type": "TechArticle",
-    "url": "https://haider1998.github.io/SkillRefit/skills.html",
-    "name": "Claude Code skill examples and prompts for SkillRefit"
-  },
-  "codeRepository": "https://github.com/haider1998/SkillRefit",
-  "programmingLanguage": "Python"
+  "@graph": [
+    {
+      "@type": [
+        "SoftwareApplication",
+        "SoftwareSourceCode"
+      ],
+      "name": "SkillRefit",
+      "url": "https://haider1998.github.io/SkillRefit/",
+      "image": "https://haider1998.github.io/SkillRefit/skillrefit-social.png",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "macOS, Linux, Windows",
+      "softwareRequirements": "Claude Code CLI and Python 3.11 or later",
+      "description": "Free Claude Code plugin that learns your preferences and working fixes, and gives them back when a skill runs, in every project and after skill updates.",
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "downloadUrl": "https://github.com/haider1998/SkillRefit",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "@id": "https://haider1998.github.io/SkillRefit/#plugin",
+      "softwareVersion": "0.5.0-alpha.4",
+      "isAccessibleForFree": true,
+      "subjectOf": {
+        "@type": "TechArticle",
+        "url": "https://haider1998.github.io/SkillRefit/skills.html",
+        "name": "Claude Code skill examples and prompts for SkillRefit"
+      },
+      "codeRepository": "https://github.com/haider1998/SkillRefit",
+      "programmingLanguage": "Python"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://haider1998.github.io/SkillRefit/#questions",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does Claude keep forgetting my preferences?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Every Claude Code session starts with an empty context. It reads CLAUDE.md and an index of auto memory, which is kept per repository. A preference you only typed in a chat, or one saved in another project, may not be there. SkillRefit saves the rule once and gives it back in any project where the plugin is on."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I customize a Claude skill without losing it on update?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Keep your rule outside the skill file. An update to an installed plugin replaces that file, and your edit with it. SkillRefit stores the rule separately and gives it to Claude when the skill runs. Compare all the ways to do it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a self-improving Claude skill?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A skill that uses what earlier sessions taught. SkillRefit does this without changing the skill or the model. It adds your rules when the skill runs. See how it works."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does SkillRefit add to Claude Code auto memory?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Rules tied to a skill, used in all your projects, and shown next to the skill’s own line when the two differ. Auto memory keeps notes about one repository. Compare them side by side."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is it different from claude-mem, claude-reflect or claude-smart?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "claude-mem brings back what happened in past sessions. claude-reflect writes your corrections to CLAUDE.md. claude-smart turns them into new skills. SkillRefit personalizes the skills you already installed. See the table."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it work with Codex or Cursor?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Learning works only in Claude Code. You can export your lessons as an Agent Skill or to AGENTS.md for other tools."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need to repeat a preference?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. “From now on” and “remember” are saved at once. For everyday wording, such as “our decks have no stock photos”, Claude Haiku decides in the background whether it is a lasting rule."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens when Claude fixes a mistake?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "If a command fails and then works with another option, such as a proxy, SkillRefit saves the version that worked, for every project. If Claude found another way round, such as starting a service first, Haiku decides whether that is worth keeping. It is used in this project, and everywhere once a second session shows it again. Fixes that weaken a safeguard wait for your OK."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can lessons follow me across projects?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, by default. Say “in this project” to keep one local."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does learning cost extra tokens?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A little. Rules cost nothing. When they cannot decide, one Claude Haiku call of about 1,600 tokens runs in the background, which we estimate at $0.0003 at list prices. If Haiku cannot run, Claude takes an extra turn, at most three per session. Reminders add context. See the controls"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which AI model does SkillRefit use to learn?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The newest Claude Haiku, through your own Claude account. No extra key or account is needed. It reads your message, a few earlier ones and what failed before something worked. Turn it off with python3 skillrefit.py lesson judge off. What is sent"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does SkillRefit work in the Claude app?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You can add it on Claude’s plugin page with haider1998/SkillRefit. Automatic learning needs hooks, which Claude Code and Cowork run and ordinary chat does not. There, ask Claude to remember a rule. We have not tested this route yet. Steps and limits"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does SkillRefit store?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "SkillRefit can store lessons, skill text and up to seven days of prompts locally. Relevant reminders enter Claude’s context. Messages that may hold a rule go to Claude Haiku through your own Claude account. When enabled, usage reporting sends a random ID and activity. Optional diagnostics add version and diagnostic categories. The collector sees the connection IP. Prompt and project data are excluded from reports. Local secret scrubbing is pattern-based. Reporting and opt-out"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I pause learning?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Run python3 ~/SkillRefit/skillrefit.py pause from your project. Use resume to restart."
+          }
+        }
+      ]
+    }
+  ]
 }
 </script>
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=learn">
+<link rel="stylesheet" href="style.css?v=steps">
 <script src="setup.js?v=1" defer></script>
 <script src="site.js?v=learn" defer></script>
 <noscript><style>.interactive,.copy-command,#clipboard,.controls{display:none!important}.replay+.replay{margin-top:32px}</style></noscript>
@@ -94,7 +216,7 @@
 <div class="facts">
 <p><strong>47%</strong><span>of reused skills get changed locally. That is 1,167 of 2,462 in a <a href="https://arxiv.org/abs/2607.00911">2026 study</a>.</span></p>
 <p><strong>289</strong><span>real skill updates replayed. SkillRefit left <a href="#updates">nothing for you to redo</a>.</span></p>
-<p><strong>0</strong><span>extra model calls to save a rule you state or a fix that worked.</span></p>
+<p><strong>27/28</strong><span>rules said in everyday words were spotted by Claude Haiku in <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md#what-should-be-learned">our test</a>. Fixed phrases alone caught none.</span></p>
 </div>
 <section class="difference" id="difference">
 <h2>Claude remembers your project. SkillRefit personalizes your skills.</h2>
@@ -119,13 +241,21 @@
 <section id="architecture">
 <small>How it works</small>
 <h2>You work. It learns.</h2>
-<p>There is nothing to write or maintain. SkillRefit saves a rule when you state one, when a failed command works after a change, and when the same lesson shows up in a second session.</p>
+<p>There is nothing to write or maintain. SkillRefit learns from what you say, and from commands that fail before something else works. It takes the cheapest step that can decide.</p>
 <a class="flow" href="architecture.svg"><picture><source media="(max-width:820px)" srcset="architecture-phone.svg" width="400" height="1272"><img loading="lazy" width="1200" height="496" src="architecture.svg" alt="You work as usual. SkillRefit keeps your rules in a local SQLite file. When the skill runs again, Claude gets your rule and the skill line that differs. The installed skill is only read."></picture></a>
 <div class="flow-notes">
 <p><strong>You stay in charge</strong>Say “in this project” or “just this time” to limit a rule. Fixes that weaken a safeguard, such as <code>--force</code>, wait for your OK.</p>
 <p><strong>Your files stay yours</strong>SkillRefit never edits a skill or <code>CLAUDE.md</code>. One command removes any lesson.</p>
-<p><strong>It stays on your computer</strong>Lessons sit in an unencrypted local file. The ones that apply enter Claude’s context. Usage reports are off. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#data-and-recovery">What is stored ↗</a></p>
+<p><strong>You know where it goes</strong>Lessons sit in an unencrypted file on your computer. Claude Haiku reads messages through your own Claude account, and one command turns that off. Usage reports are off. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#data-and-recovery">What is stored ↗</a></p>
 </div>
+<div class="table" id="steps"><table>
+<thead><tr><th scope="col">Step</th><th scope="col">Learns from</th><th scope="col">Cost</th></tr></thead>
+<tbody>
+<tr><th scope="row">1. Fixed rules</th><td>“From now on…”, a retry with another option, a program that is missing</td><td>None. Saved at once.</td></tr>
+<tr><th scope="row">2. Claude Haiku</th><td>Everyday wording, and another way round after a failure</td><td>One small call in the background, only if step 1 cannot decide</td></tr>
+<tr><th scope="row">3. Claude itself</th><td>The same, when Haiku cannot run</td><td>One extra turn, at most three per session</td></tr>
+</tbody></table></div>
+<p>In 48 test failures, 24 held a fix worth keeping. Rules and Haiku found all 24 and used 17 or 18 at once. The rest wait for a second session. Three pieces of general advice were kept by mistake, for that project only. <a class="link" href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md#what-should-be-learned">Method and limits ↗</a></p>
 </section>
 <section class="row" id="updates">
 <div><small>Measured on real skill history</small><h2>Skills change. Your rules hold.</h2>
@@ -389,11 +519,13 @@
 <details><summary>What does SkillRefit add to Claude Code auto memory?</summary><p>Rules tied to a skill, used in all your projects, and shown next to the skill’s own line when the two differ. Auto memory keeps notes about one repository. <a href="memory-comparison.html">Compare them side by side.</a></p></details>
 <details><summary>How is it different from claude-mem, claude-reflect or claude-smart?</summary><p>claude-mem brings back what happened in past sessions. claude-reflect writes your corrections to <code>CLAUDE.md</code>. claude-smart turns them into new skills. SkillRefit personalizes the skills you already installed. <a href="memory-comparison.html#others">See the table.</a></p></details>
 <details><summary>Does it work with Codex or Cursor?</summary><p>Learning works only in Claude Code. You can export your lessons as an Agent Skill or to <code>AGENTS.md</code> for other tools.</p></details>
-<details><summary>Do I need to repeat a preference?</summary><p>No, if you say “from now on” or “remember”. Your sentence is saved at once. A lesson that Claude infers is used after a second session shows it again.</p></details>
-<details><summary>What happens when Claude fixes a mistake?</summary><p>If a command fails and then works with another option, such as a proxy, SkillRefit saves the version that worked. It is offered before the next failure, in every project.</p></details>
+<details><summary>Do I need to repeat a preference?</summary><p>No. “From now on” and “remember” are saved at once. For everyday wording, such as “our decks have no stock photos”, Claude Haiku decides in the background whether it is a lasting rule.</p></details>
+<details><summary>What happens when Claude fixes a mistake?</summary><p>If a command fails and then works with another option, such as a proxy, SkillRefit saves the version that worked, for every project. If Claude found another way round, such as starting a service first, Haiku decides whether that is worth keeping. It is used in this project, and everywhere once a second session shows it again. Fixes that weaken a safeguard wait for your OK.</p></details>
 <details><summary>Can lessons follow me across projects?</summary><p>Yes, by default. Say “in this project” to keep one local.</p></details>
-<details><summary>Does learning cost extra tokens?</summary><p>Reminders add context. Optional reflection uses up to three extra model turns per session. Set <code>SKILLREFIT_REFLECT=off</code> to turn it off. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md">See the controls ↗</a></p></details>
-<details><summary>What does SkillRefit store?</summary><p>SkillRefit can store lessons, skill text and up to seven days of prompts locally. Relevant reminders enter Claude’s context. When enabled, usage reporting sends a random ID and activity. Optional diagnostics add version and diagnostic categories. The collector sees the connection IP. Prompt and project data are excluded from reports. Local secret scrubbing is pattern-based. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics">Reporting and opt-out ↗</a></p></details>
+<details><summary>Does learning cost extra tokens?</summary><p>A little. Rules cost nothing. When they cannot decide, one Claude Haiku call of about 1,600 tokens runs in the background, which we estimate at $0.0003 at list prices. If Haiku cannot run, Claude takes an extra turn, at most three per session. Reminders add context. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#lessons">See the controls ↗</a></p></details>
+<details><summary>Which AI model does SkillRefit use to learn?</summary><p>The newest Claude Haiku, through your own Claude account. No extra key or account is needed. It reads your message, a few earlier ones and what failed before something worked. Turn it off with <code>python3 skillrefit.py lesson judge off</code>. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#lessons">What is sent ↗</a></p></details>
+<details><summary>Does SkillRefit work in the Claude app?</summary><p>You can add it on Claude’s <a href="https://claude.ai/customize/plugins">plugin page</a> with <code>haider1998/SkillRefit</code>. Automatic learning needs hooks, which Claude Code and Cowork run and ordinary chat does not. There, ask Claude to remember a rule. We have not tested this route yet. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#use-it-in-the-claude-apps">Steps and limits ↗</a></p></details>
+<details><summary>What does SkillRefit store?</summary><p>SkillRefit can store lessons, skill text and up to seven days of prompts locally. Relevant reminders enter Claude’s context. Messages that may hold a rule go to Claude Haiku through your own Claude account. When enabled, usage reporting sends a random ID and activity. Optional diagnostics add version and diagnostic categories. The collector sees the connection IP. Prompt and project data are excluded from reports. Local secret scrubbing is pattern-based. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics">Reporting and opt-out ↗</a></p></details>
 <details><summary>How do I pause learning?</summary><p>Run <code>python3 ~/SkillRefit/skillrefit.py pause</code> from your project. Use <code>resume</code> to restart.</p></details>
 </section>
 <section id="feedback" class="feedback">

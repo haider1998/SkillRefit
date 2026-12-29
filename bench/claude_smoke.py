@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 
 PLUGIN = Path(__file__).resolve().parents[1] / "plugins/skillrefit"
 FACT = "Admin tables in this project use compact density."
@@ -52,6 +53,32 @@ class Messages(BaseHTTPRequestHandler):
             data = json.dumps({**message, "content": [dict(type="text", text=reply)], "stop_reason": "end_turn"})
         self.end_headers()
         self.wfile.write(data.encode())
+
+
+def talk(command, cwd, env, prompts, settled, wait=30, kill=False):
+    """A session that stays open, like a person's. `claude -p` alone ends background hooks when it exits."""
+    process = subprocess.Popen([*command, "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose"],
+                               cwd=cwd, env=env, text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                               start_new_session=kill)
+    lines = []
+    reader = threading.Thread(target=lambda: lines.extend(process.stdout), daemon=True)
+    reader.start()
+    try:
+        for number, prompt in enumerate(prompts, 1):
+            process.stdin.write(json.dumps({"type": "user", "message": {"role": "user", "content": prompt}}) + "\n")
+            process.stdin.flush()
+            began = time.time()
+            while (sum('"type":"result"' in line for line in lines) < number or not settled(number)) and time.time() - began < wait:
+                time.sleep(0.05)
+    finally:
+        if kill:  # Like closing the terminal window.
+            os.killpg(process.pid, 9)
+        process.stdin.close()
+        try:
+            process.wait(20)
+        except subprocess.TimeoutExpired:
+            process.kill()
+    return "".join(lines)
 
 
 def main():

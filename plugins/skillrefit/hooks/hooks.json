@@ -4,9 +4,10 @@
     "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "python3", "timeout": 2, "args": ["-I", "-S", "${CLAUDE_PLUGIN_ROOT}/scripts/run.py"], "onFailure": "continue"}]}],
     "UserPromptExpansion": [{"hooks": [{"type": "command", "command": "python3", "timeout": 2, "args": ["-I", "-S", "${CLAUDE_PLUGIN_ROOT}/scripts/run.py"], "onFailure": "continue"}]}],
     "PreToolUse": [{"matcher": "^Skill$", "hooks": [{"type": "command", "command": "python3", "timeout": 2, "args": ["-I", "-S", "${CLAUDE_PLUGIN_ROOT}/scripts/run.py"], "onFailure": "continue"}]}],
-    "PostToolUse": [{"hooks": [{"type": "command", "command": "python3", "timeout": 2, "args": ["-I", "-S", "${CLAUDE_PLUGIN_ROOT}/scripts/run.py"], "onFailure": "continue"}]}],
+    "PostToolUse": [{"matcher": "^(Skill|Edit|Write|AskUserQuestion|Bash|PowerShell|WebFetch|WebSearch|mcp__.*)$", "hooks": [{"type": "command", "command": "python3", "timeout": 2, "args": ["-I", "-S", "${CLAUDE_PLUGIN_ROOT}/scripts/run.py"], "onFailure": "continue"}]}],
     "PostToolUseFailure": [{"hooks": [{"type": "command", "command": "python3", "timeout": 2, "args": ["-I", "-S", "${CLAUDE_PLUGIN_ROOT}/scripts/run.py"], "onFailure": "continue"}]}],
-    "Stop": [{"hooks": [{"type": "command", "command": "python3", "timeout": 2, "args": ["-I", "-S", "${CLAUDE_PLUGIN_ROOT}/scripts/run.py"], "onFailure": "continue"}]}],
+    "Stop": [{"hooks": [{"type": "command", "command": "python3", "timeout": 2, "args": ["-I", "-S", "${CLAUDE_PLUGIN_ROOT}/scripts/run.py"], "onFailure": "continue"},
+      {"type": "command", "command": "python3", "timeout": 200, "args": ["-I", "-S", "${CLAUDE_PLUGIN_ROOT}/scripts/run.py", "learn"], "asyncRewake": true}]}],
     "StopFailure": [{"hooks": [{"type": "command", "command": "python3", "timeout": 2, "args": ["-I", "-S", "${CLAUDE_PLUGIN_ROOT}/scripts/run.py"], "onFailure": "continue"}]}],
     "PostModelSwitch": [{"hooks": [{"type": "command", "command": "python3", "timeout": 2, "args": ["-I", "-S", "${CLAUDE_PLUGIN_ROOT}/scripts/run.py"], "onFailure": "continue"}]}]
   }

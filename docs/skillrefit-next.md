@@ -6,12 +6,12 @@
 
 | Part of the idea | Already available elsewhere | SkillRefit today | Still open |
 |---|---|---|---|
-| Learn from corrections during normal work | [Claude Code auto memory](https://code.claude.com/docs/en/memory), [Codex memories](https://developers.openai.com/codex/memories), [claude-reflect](https://github.com/BayramAnnakov/claude-reflect) | Explicit instructions save at once. Ordinary corrections trigger one reflection. | Proof that a live model writes useful lessons |
-| Handle several skills in one job | Rarely addressed | A lesson links to one skill, or to none when several ran | Link one lesson to several skills |
+| Learn from corrections during normal work | [Claude Code auto memory](https://code.claude.com/docs/en/memory), [Codex memories](https://developers.openai.com/codex/memories), [claude-reflect](https://github.com/BayramAnnakov/claude-reflect) | Explicit instructions save at once. Claude Haiku decides the rest in the background. | Proof that a live model writes useful lessons |
+| Handle several skills in one job | Rarely addressed | One store. A lesson can be linked to several skills and is shown when any of them runs | Proof on real use with several skills |
 | Keep customizations when a public skill updates | Rarely addressed. Most tools edit the skill file, which an update replaces | Lessons live outside skills. An update is compared with them and clashes go to Claude | Recheck automatically by replaying an example |
-| Learn from failures | Partly in auto memory and [claude-mem](https://github.com/thedotmack/claude-mem) | A verified fix is saved, unless it weakens a safeguard | Wider coverage than package managers, paths and options |
+| Learn from failures | Partly in auto memory and [claude-mem](https://github.com/thedotmack/claude-mem) | A verified fix is saved, unless it weakens a safeguard. Haiku covers other ways round | Measure on real work |
 | Drop advice a newer model no longer needs | Not found in the tools reviewed | Manual scores in the pattern engine only | Automatic with and without comparison |
-| Low cost | Varies | No model calls except reflection, at most three turns a session | Measured tokens and time per correction avoided |
+| Low cost | Varies | Rules are free. Otherwise one small Haiku call in the background | Measured tokens and time per correction avoided |
 
 Remembering is becoming a built-in feature. **Knowing whether a customization still works is not.** That is where this project should compete.
 
