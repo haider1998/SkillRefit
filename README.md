@@ -2,7 +2,7 @@
 
 # SkillRefit · Self-improving AI skills for Claude Code
 
-**Stop repeating the same corrections to Claude Code.** SkillRefit is a self-learning layer that learns supported preferences, corrections and verified fixes from everyday work and recalls relevant lessons in future sessions. Your installed skills stay untouched, and you can reuse lessons across trusted projects.
+**Stop repeating the same corrections to Claude Code.** SkillRefit is a self-learning layer that learns supported preferences, corrections and verified fixes from everyday work and recalls relevant lessons in future sessions. Your installed skills stay untouched. A lesson stays in its project unless you ask to use it in all projects.
 
 [**Try the interactive demo ↗**](https://haider1998.github.io/SkillRefit/#demo)  ·  [Skill examples](docs/skills.md)  ·  [Installation](#use-it-in-one-project)  ·  [Benchmarks](docs/results.md)  ·  [Feedback](https://github.com/haider1998/SkillRefit/issues/new?template=feedback.md)  ·  [Privacy](docs/usage.md#data-and-recovery)
 
@@ -41,7 +41,9 @@ Think about the knowledge developers accumulate during normal work: component co
 
 | When | What happens |
 |---|---|
-| You say “From now on…” or “Remember:” | Your sentence is saved at once. |
+| You say “From now on…” or “Remember:” | Your sentence is saved at once for this project. Add “in all projects” to use it everywhere. |
+| You change your mind | A newer instruction puts the one it clearly contradicts on hold. |
+| You say “in this chat only” or “for now” | Nothing is saved. |
 | You refine a result, or Claude recovers from a failure | Supported patterns are detected automatically. With reflection enabled, Claude can also propose a reusable lesson. |
 | Claude infers a lesson itself | It stays pending until you approve it. |
 | A new session starts | Standing and tool lessons load, followed by an index of the rest. |
@@ -80,7 +82,7 @@ python3 skillrefit.py lesson adopt my-skill       # keep lines you typed into a 
 
 - The end-of-turn reflection costs an extra model turn, at most three per session. Projects that opt into an isolated [workflow profile](docs/usage.md#share-workflows-across-selected-projects) use deterministic profile learning without global lesson hooks. It is skipped in scripted `claude -p` runs. `SKILLREFIT_REFLECT=off` disables it.
 - Lessons are stored locally. Your last ten prompts per session are kept, scrubbed and truncated, for up to seven days to check that a lesson quoted as yours is really yours.
-- Secret scrubbing and unsafe-text checks are pattern based, so review your lessons now and then.
+- Secret scrubbing, contradiction and temporary-request checks are pattern based and work in English, so review your lessons now and then.
 - Local cue matching can still miss paraphrases (8 of 14 recalled in the authored `bench/lessons_recall.py` cases, up from 2 of 14). The session index provides additional coverage while your lessons fit in about 3,000 characters.
 - SkillRefit keeps a local copy of each installed skill's text to detect changes.
 - `pause` or `disable` in a project silences its lessons. `SKILLREFIT_OFF=1` silences everything.

@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Instructions saved from a chat now stay in the current project. Say “in all projects” or use `approve ID --global` to apply them everywhere. Existing global lessons are unchanged.
+
+### Fixed
+
+- A newer instruction puts the lesson it clearly contradicts on hold instead of delivering both. Project lessons overrule contradicting global ones.
+- Changing a number or swapping a choice (“pnpm, not npm” to “npm, not pnpm”) is no longer dropped as a duplicate. Repeating a held instruction reactivates it.
+- Requests limited to the current chat or task are no longer saved.
+- Credentials written as sentences (“the password is …”) are scrubbed, including from the stored search words. Names such as `skill-creator-plugin` are no longer mistaken for keys.
+
 ## 0.5.0-alpha.2 (release candidate)
 
 ### Improved

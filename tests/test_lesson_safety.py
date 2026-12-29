@@ -1,0 +1,161 @@
+"""A lesson must stay in its project, replace what it contradicts, expire when asked and hold no secrets."""
+from contextlib import closing
+from pathlib import Path
+import sqlite3
+import subprocess
+import sys
+import unittest
+
+from test_lessons import SCRIPT, LessonsFixture
+
+sys.path.insert(0, str(SCRIPT.parent))
+from conflicts import contradicts, similar, stance
+from lessons import scrub, temporary, words
+
+
+def clash(a, b):
+    return contradicts(stance(a, words), stance(b, words))
+
+
+class Rules(unittest.TestCase):
+    def test_same_subject_with_a_different_decision_is_a_contradiction(self):
+        for a, b in (
+                ("Use tabs for indentation in Python files", "Use spaces for indentation in Python files"),
+                ("Use pnpm, not npm", "Use npm, not pnpm"),
+                ("Use pnpm", "Switch from pnpm to npm"),
+                ("Never use tabs", "Use tabs"),
+                ("Always mock the database in tests", "Never mock the database in tests"),
+                ("Keep PRs under 300 lines", "Keep PRs under 500 lines"),
+                ("Write comments in English", "Write comments in German")):
+            self.assertTrue(clash(a, b), (a, b))
+            self.assertTrue(clash(b, a), (b, a))
+
+    def test_exceptions_and_separate_subjects_are_kept(self):
+        for a, b in (
+                ("Use pnpm", "Use npm for publishing packages"),
+                ("Use spaces", "Never use tabs"),
+                ("Use pnpm", "Use tabs"),
+                ("Use single quotes in JavaScript", "Use double quotes in JSON"),
+                ("Use snake_case for functions", "Use snake_case for modules"),
+                ("Use type hints in Python files", "Use snake_case in Python files"),
+                ("Use pnpm", "Use pnpm, not npm")):
+            self.assertFalse(clash(a, b), (a, b))
+        self.assertTrue(similar(stance("Use Figma for design", words), stance("Use Stitch for design", words)))
+
+    def test_temporary_instructions(self):
+        for text in ("From now on, in this chat only, answer in French", "Going forward today just skip the tests",
+                     "From now on, use mock data for now", "From now on answer in French. Only for this session.",
+                     "From now on, skip lint until I say otherwise"):
+            self.assertTrue(temporary(text), text)
+        for text in ("From now on, put today's date in the header", "From now on, use tabs. Fix the parser for now.",
+                     "From now on, never merge until tests pass", "From now on, log this session ID format"):
+            self.assertFalse(temporary(text), text)
+
+    def test_credentials_in_sentences_are_removed(self):
+        for text, value in (
+                ("the admin password is Hunter2horse and the DB is Postgres", "Hunter2horse"),
+                ("the password for the staging DB is swordfish", "swordfish"),
+                ("password: swordfish", "swordfish"),
+                ("log in with password Hunter2horse", "Hunter2horse"),
+                ("the passphrase is correct horse battery staple.", "battery"),
+                ("our API key is a81bc81bdead4e5d", "a81bc81bdead4e5d"),
+                ("the token is 'opensesame'", "opensesame"),
+                ("use sk_live_FAKEFAKEFAKE1234 for billing", "FAKEFAKE"),
+                ("use ghp_FAKEFAKEFAKE1234 for releases", "FAKEFAKE")):
+            self.assertNotIn(value, scrub(text), text)
+            self.assertIn("<secret>", scrub(text), text)
+
+    def test_ordinary_sentences_about_credentials_are_unchanged(self):
+        for text in ("the password is required on signup", "the token is refreshed hourly", "never log the API key",
+                     "the secret is stored in Vault", "use design token names for colors",
+                     "use the skill-creator-plugin for new skills", "the password is never logged",
+                     "Proxy http://<user>:<secret>@proxy.corp:8080"):
+            self.assertEqual(text, scrub(text))
+
+
+class Safety(LessonsFixture, unittest.TestCase):
+    def states(self):
+        return [(r["status"], r["text"]) for r in self.lessons()]
+
+    def test_lesson_stays_in_its_project_until_promoted(self):
+        out = self.say(self.a, "1", "From now on, use tabs for indentation in Python files")
+        self.assertIn("for this project", out)
+        self.assertIn("--global", out)
+        self.assertEqual("", self.hook(self.b, "2", "SessionStart"))
+        self.assertIn("tabs", self.hook(self.a, "3", "SessionStart"))
+        self.cli("approve", self.lessons()[0]["id"], "--global")
+        self.assertIn("tabs", self.hook(self.b, "4", "SessionStart"))
+
+    def test_all_projects_has_to_be_said_in_the_instruction(self):
+        self.say(self.a, "1", "From now on, use metric units in all my projects")
+        self.say(self.a, "1", "List every project we own. From now on, use ISO dates")
+        self.assertEqual({"global", str(self.a)}, {r["scope"] for r in self.lessons()})
+        self.assertIn("metric", self.hook(self.b, "2", "SessionStart"))
+
+    def test_agent_saves_to_the_project_unless_told_otherwise(self):
+        self.say(self.a, "1", "No, invoices must show GST as a separate line")
+        quote = "invoices must show GST as a separate line"
+        self.cli("add", "Invoices show GST separately.", "--quote", quote, inside_agent=True)
+        self.cli("add", "Invoices list GST on its own row.", "--quote", quote, "--global", inside_agent=True)
+        self.assertEqual([str(self.a), "global"], [r["scope"] for r in self.lessons()])
+
+    def test_newer_instruction_replaces_the_one_it_contradicts(self):
+        self.say(self.a, "1", "From now on, use tabs for indentation in Python files")
+        out = self.say(self.a, "2", "From now on, use spaces for indentation in Python files")
+        self.assertIn("replaces lesson", out)
+        self.assertEqual(["held", "active"], [s for s, _ in self.states()])
+        self.assertNotIn("tabs", self.say(self.a, "3", "Fix the indentation in the Python files"))
+        # Changing your mind again brings the first one back.
+        self.say(self.a, "4", "From now on, use tabs for indentation in Python files")
+        self.assertEqual(["active", "held"], [s for s, _ in self.states()])
+        self.cli("approve", self.lessons()[1]["id"])
+        self.assertEqual(["held", "active"], [s for s, _ in self.states()])
+
+    def test_changed_number_or_swapped_choice_is_not_a_duplicate(self):
+        self.say(self.a, "1", "From now on, keep PRs under 300 lines")
+        self.say(self.a, "1", "From now on, keep PRs under 500 lines")
+        self.say(self.a, "1", "From now on, use pnpm, not npm")
+        self.say(self.a, "1", "From now on, use npm, not pnpm")
+        self.assertEqual(["From now on, keep PRs under 500 lines", "From now on, use npm, not pnpm"],
+                         [text for state, text in self.states() if state == "active"])
+
+    def test_project_lesson_overrules_global_only_in_that_project(self):
+        self.say(self.a, "1", "From now on, use pnpm in all projects")
+        self.say(self.a, "1", "From now on, use npm")
+        self.assertEqual(["active", "active"], [s for s, _ in self.states()])
+        self.assertNotIn("pnpm", self.hook(self.a, "2", "SessionStart"))
+        self.assertIn("pnpm", self.hook(self.b, "2", "SessionStart"))
+
+    def test_store_from_an_earlier_version_is_upgraded(self):
+        self.cli("add", "Use pnpm for scripts.")
+        self.cli("add", "Use npm for scripts.", "--project")
+        path = self.root / "data/lessons/lessons.db"
+        with closing(sqlite3.connect(path)) as db, db:
+            db.execute("ALTER TABLE lessons DROP COLUMN subject")
+        out = self.hook(self.a, "1", "SessionStart")
+        self.assertIn("Use npm", out)
+        self.assertNotIn("pnpm", out)
+        self.assertIn("pnpm", self.hook(self.b, "1", "SessionStart"))
+
+    def test_similar_lesson_is_reported_and_kept(self):
+        self.say(self.a, "1", "From now on, use Figma for design")
+        self.assertIn("is similar", self.say(self.a, "1", "From now on, use Stitch for design"))
+        self.assertEqual(["active", "active"], [s for s, _ in self.states()])
+
+    def test_temporary_request_is_not_saved_by_hook_or_agent(self):
+        text = "From now on, in this chat only, answer in French"
+        self.assertEqual("", self.say(self.a, "1", text))
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.cli("add", "Answer in French.", "--quote", text, inside_agent=True)
+        self.assertEqual([], self.lessons())
+
+    def test_secret_reaches_no_column_of_the_store(self):
+        self.say(self.a, "1", "Remember: the admin password is Hunter2horse and the DB is Postgres")
+        self.cli("add", "Log in first.", "--when", "password Hunter2horse")
+        self.assertEqual(2, len(self.lessons()))
+        with closing(sqlite3.connect(self.root / "data/lessons/lessons.db")) as db:
+            self.assertNotIn("hunter2horse", "\n".join(db.iterdump()).lower())
+
+
+if __name__ == "__main__":
+    unittest.main()
