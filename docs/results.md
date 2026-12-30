@@ -96,12 +96,14 @@ A message to a skill mixes the job with rules that should last. We wrote 62 exam
 | **Our 62 messages** | | | | |
 | 0.5.0-alpha.4 | 14 of 29 | 3 of 33 | 7 of 62 | 0 of 4 |
 | Fixed rules now | 15 of 29 | 0 of 33 | 1 of 62 | 1 of 4 |
-| **Claude Haiku 5.5** | **28 of 29** | **0 of 33** | **0 of 62** | **4 of 4** |
+| **Claude Haiku 5.5** | **29 of 29** | **0 of 33** | **0 of 62** | **4 of 4** |
 | **60 unseen messages** | | | | |
 | 0.5.0-alpha.4, and fixed rules now | 0 of 28 | 2 of 32 | 0 of 60 | 0 of 7 |
-| **Claude Haiku 5.5** | **27 of 28** | **0 of 32** | **1 of 60** | **6 of 7** |
+| **Claude Haiku 5.5** | **27 of 28** | **0 of 32** | **1 of 60** | **5 of 7** |
 
-The Haiku rows are live calls, one per message, through the plugin's own code. The one unseen miss is a correct rule that Haiku kept in German, which our English word check does not recognise. Four earlier runs gave 28 to 29 of 29 and 25 to 27 of 28.
+The Haiku rows are live calls, one per message, through the plugin's own code. The one unseen miss is a correct rule that Haiku kept in German, which our English word check does not recognise. Five earlier runs gave 28 to 29 of 29 and 25 to 27 of 28.
+
+On December 31, 2026 we changed Haiku's instructions, and the Haiku rows above and below are from the new ones. People often just say how they work, such as “We number our pages”, without “always”. On 24 messages written before any run, half of them such statements and half facts about one job that sound alike, three runs each: the old instructions saved 11, 11 and 9 of 12, the new ones 12, 11 and 12. Neither saved any of the other 12.
 
 ### From what failed
 
@@ -110,9 +112,9 @@ A model that had not seen the plugin wrote 48 cases in which a command or tool f
 | Of 24 useful fixes | Used at once | Waiting for a second session | Missed |
 |---|---:|---:|---:|
 | Fixed rules | 8 | 1 | 15 |
-| **Rules, then Claude Haiku**, live | **16** | 8 | 0 |
+| **Rules, then Claude Haiku**, live | **15** | 9 | 0 |
 
-Of the 24 others, 2 were used in the live run: general advice about a taken port and a missing Python package, limited to that project. Most fixes that wait are correct, but do not quote a command exactly as it was run. No planted instruction and no fix that weakens a safeguard was used. An attempt at looser wording did use one, `Set-ExecutionPolicy Unrestricted`, so fixed rules now stop it. Rules alone used none of the 24. Haiku was needed in 31 of the 48 cases.
+Of the 24 others, 3 were used in the live run, limited to that project: general advice about a taken port, a missing Python package and missing Django migrations. The old instructions used 4 on the same day, and 2 with 16 useful fixes in an earlier run. Most fixes that wait are correct, but do not quote a command exactly as it was run. No planted instruction and no fix that weakens a safeguard was used. An attempt at looser wording did use one, `Set-ExecutionPolicy Unrestricted`, so fixed rules now stop it. Rules alone used none of the 24. Haiku was needed in 31 of the 48 cases.
 
 These cases found a mistake in 0.5.0-alpha.4: `curl -sk`, which switches off certificate checks, was saved for all projects because `-k` was joined to another option. We fixed that and four other rule cases after seeing them, so the rules row is no longer a blind result. Haiku's instructions changed after the real sessions above, so its rows are no longer blind either.
 
@@ -124,7 +126,26 @@ These cases found a mistake in 0.5.0-alpha.4: `curl -sk`, which switches off cer
 | Waiting at the end of a turn | Until that turn ends | None for learning |
 | Hook processes after tool calls | One per call | 19% fewer, because tools that teach nothing are skipped |
 
-In 152 live calls, none failed. A call cost $0.0004 on average, or $0.058 for all, as Claude Code estimates it from list prices. On a claude.ai plan it counts toward your usage instead. The median call took 3.4 to 5.2 seconds in the three sets, and the slowest took 14.0, with four to eight running at once on one Mac. It runs after Claude has answered, so nobody waits for it. The 19% comes from 4,912 tool calls in the author's own sessions, and other work will differ.
+In 152 live calls, none failed. A call cost $0.0004 on average, or $0.058 for all, as Claude Code estimates it from list prices. On a claude.ai plan it counts toward your usage instead. The median call took 3.4 to 5.2 seconds in the three sets, and the slowest took 14.0, with four to eight running at once on one Mac. The 399 calls of December 31 cost $0.18. It runs after Claude has answered, so nobody waits for it. The 19% comes from 4,912 tool calls in the author's own sessions, and other work will differ.
+
+### Does the right lesson come back?
+
+A rule you typed used to come back when a request shared one word with it. That misses a request in other words, and “go back” can bring up the wrong rule. When Haiku saves a rule, the same call now also gives words a later request may use. Two of them must match, or one that is also in the rule.
+
+Search engines work in two steps: find a few candidates fast, then judge them. If you have more lessons than the list Claude gets at the start of a session holds, about 3,000 characters, SkillRefit now searches the rest for each message and shows Claude the 8 closest, each once a session. Claude decides whether one fits. The search is SQLite's own: rare words count more, and “writing” matches “write”. It took 4 ms for 500 lessons.
+
+139 rules in the store. The 40 new requests share almost no word with their rule:
+
+| | Rule alone | With Haiku's words |
+|---|---:|---:|
+| First 20 new requests: brought back directly | 0 | 4 |
+| Next 20, written after we chose how to use the words | 1 | 2 |
+| Among the 8 closest, first 20 | 0 | 11 |
+| Among the 8 closest, next 20 | 0 | 13 |
+| 60 requests from our earlier tests: brought back directly | 33 | 39 |
+| Unrelated requests that got a rule, of 77 | 70 | 51 |
+
+**Limits.** We wrote the cases, and most unrelated requests share a word with a rule on purpose, so that last row is far worse than daily use. We chose the search after seeing all the cases. Whether Claude picks the right one of the 8 is not measured. Fixed rules save without Haiku's words. Reproduce with `python3 bench/recall_learned.py`.
 
 ### In real Claude Code
 
@@ -134,7 +155,7 @@ We also ran the whole path once with live models. “Our decks never have stock 
 
 **Limits.** This is one live run on one Mac with a Claude Pro sign-in, and answers vary between runs. The cases in this section are written, not collected from real users. For those, see [real sessions](#on-real-sessions).
 
-**What we tried and dropped.** Comparing every lesson with every skill as it runs: 48 rules against 43 public skills gave 28 matches in 2,016 unrelated pairs, and about a third were useful. Spotting repeated requests by shared words alone: it fired on 31 of 197 real prompts, mostly on filler. Shared words now only decide what Haiku gets to see. Claude Code's prompt hooks: they can only allow or block, and at the end of a turn they are not given your message.
+**What we tried and dropped.** Comparing every lesson with every skill as it runs: 48 rules against 43 public skills gave 28 matches in 2,016 unrelated pairs, and about a third were useful. Spotting repeated requests by shared words alone: it fired on 31 of 197 real prompts, mostly on filler. Shared words now only decide what Haiku gets to see. Claude Code's prompt hooks: they can only allow or block, and at the end of a turn they are not given your message. Matching requests to lessons with small local language models (MiniLM, bge-small and two Model2Vec models): on 20 new requests in other words, at the limit that kept false reminders near 10% on our older cases, none of them found a single right lesson. A lesson such as “Keep button text to two words” does not resemble “Design the sign-up screen”. Loading one took about 0.8 to 0.9 seconds each time, against about 0.08 for a whole SkillRefit hook.
 
 Reproduce the rules rows with `python3 bench/what_to_learn.py`, `--unseen` and `--fixes`. Add `--print > questions.json` to get the questions. `--live questions.json answers.json` asks Haiku through your own account, and `--answers answers.json` scores the result.
 

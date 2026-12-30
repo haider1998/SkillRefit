@@ -17,7 +17,7 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from claude_smoke import Messages, PLUGIN, talk
 
-NOTHING = {"rule": "", "skills": [], "this_project": False, "fixes": [], "same_as": ""}
+NOTHING = {"rule": "", "skills": [], "this_project": False, "fixes": [], "same_as": "", "when": ""}
 
 
 class Server(Messages):

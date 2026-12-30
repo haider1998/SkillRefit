@@ -181,4 +181,4 @@ installed skills ── read only ─┘ content hash, previous text, review ans
 | Agent-inferred lessons wait for a second session | Tool output can carry planted instructions. |
 | One item per lesson with its own ID | Updates stay local and reversible, with no rewriting of a whole playbook. |
 
-Limits: recall by keyword is weak on paraphrases, the session index is capped at about 3,000 characters, and approval relies on Claude asking and on the Bash permission prompt.
+Limits: recall by keyword is weak on paraphrases, the session index is capped at about 3,000 characters (beyond it, SQLite full-text search offers Claude the closest lessons), and approval relies on Claude asking and on the Bash permission prompt.

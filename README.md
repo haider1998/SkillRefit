@@ -137,7 +137,7 @@ Public skills keep improving, and a plugin update replaces the old files. Lesson
 
 | When a skill changes | What SkillRefit does |
 |---|---|
-| A new version arrives | Keeps applying your lessons. |
+| A new version arrives | Keeps applying your lessons, and tells Claude to follow them where the skill says otherwise. |
 | The skill has a line on the same subject | Shows Claude both and says to follow your lesson where they differ. |
 | The skill now says the same thing | Stops repeating the lesson. It returns if the skill drops the line. |
 | You had edited the skill file by hand | Keeps the lines an update dropped as lessons. |
@@ -165,7 +165,7 @@ python3 skillrefit.py lesson adopt my-skill       # keep lines you typed into a 
 - Haiku runs through your own Claude account and counts toward your usage. `lesson judge off` stops it. If it cannot run, Claude takes an extra turn instead, at most three per session. Projects that opt into an isolated [workflow profile](docs/usage.md#share-workflows-across-selected-projects) use deterministic profile learning without global lesson hooks. Both are skipped in scripted `claude -p` runs. `SKILLREFIT_REFLECT=off` disables both.
 - Lessons are stored locally. Your last ten prompts per session are kept, scrubbed and truncated, for up to seven days to check that a lesson quoted as yours is really yours and to notice requests you repeat.
 - Secret scrubbing, contradiction and temporary-request checks are pattern based and work in English, so review your lessons now and then.
-- Local cue matching can still miss paraphrases (8 of 14 recalled in the authored `bench/lessons_recall.py` cases, up from 2 of 14). The session index provides additional coverage while your lessons fit in about 3,000 characters.
+- Local cue matching can still miss paraphrases (8 of 14 recalled in the authored `bench/lessons_recall.py` cases, up from 2 of 14). Claude also gets a list of your lessons, up to about 3,000 characters. Beyond that, a local search shows Claude the 8 closest for each message. It had the right one for [24 of 40 requests in other words](docs/results.md#does-the-right-lesson-come-back).
 - SkillRefit keeps a local copy of each installed skill's text to detect changes.
 - `pause` or `disable` in a project silences its lessons. `SKILLREFIT_OFF=1` silences everything.
 

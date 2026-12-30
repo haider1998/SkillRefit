@@ -6,6 +6,7 @@ asked for one extra turn. This code decides what to trust, stores it as readable
 delivers it. What the user typed applies at once. A verified fix does too, unless it weakens a
 safeguard. `autonomy ask` brings back approvals.
 """
+from contextlib import closing
 import json
 import os
 from pathlib import Path
@@ -356,7 +357,8 @@ def edit(db, ident, text, scope):
         return None
     triggers = " ".join(words(text))
     # Words someone chose for recall stay. Words that were only a copy of the old text follow the new one.
-    cues = triggers if old["cues"] == old["triggers"] else old["cues"]
+    copied = old["cues"] == old["triggers"] or old["cues"] and set(old["cues"].split()) <= set(words(old["text"]))
+    cues = triggers if copied else old["cues"]
     db.execute("UPDATE lessons SET id=?,text=?,scope=?,triggers=?,cues=?,subject=?,status='active',source='user',"
                "harmed=0 WHERE id=?", (new, text, scope, triggers, cues,
                                        " ".join(sorted(stance(text, words)["about"])), ident))
@@ -480,8 +482,10 @@ def against_skill(rows, text):
                     break
                 if not clash and (contradicts(view, other) or similar(view, other)):
                     clash = line
-            if len(terms & mentioned) >= best:
-                near, best = line, len(terms & mentioned) + 1
+            # A lesson with its reason is long. Most of a short line's words in it is as good a match.
+            shared = len(terms & mentioned)
+            if shared >= best or not near and shared >= max(3, 0.6 * len(mentioned)):
+                near, best = line, shared + 1
         if not covered:
             kept.append(row)
             if clash or near:
@@ -490,17 +494,18 @@ def against_skill(rows, text):
     return kept, notes
 
 
-def deliver(db, rows, session, project, notes=None):
+def deliver(db, rows, session, project, notes=None, skill=""):
     import skills
     stale = skills.standing(db, project)[1] if rows and not automatic(db) else ()
     shown, lines, size = session.setdefault("shown", []), [], 0
     clashed = session.setdefault("clashed", [])
     for row in rows:
-        # A clash with the skill is worth one more line even if the lesson was listed earlier.
-        clash = row["id"] in (notes or {}) and row["id"] not in clashed
+        # Worth one more line when its skill runs, even if listed earlier: only then can the skill disagree.
+        clash = (skill or row["id"] in (notes or {})) and row["id"] not in clashed
         if row["id"] in shown and not clash or len(lines) >= MAX_SHOWN or size + len(row["text"]) > MAX_CHARS:
             continue
-        if row["id"] not in shown:
+        first = row["id"] not in shown
+        if first:
             shown.append(row["id"])
         if clash:
             clashed.append(row["id"])
@@ -509,23 +514,31 @@ def deliver(db, rows, session, project, notes=None):
         if not flag and row["id"] in stale:
             flag = f" (the {row['skill']} skill changed since this was checked)"
         lines.append(f"- [{row['id']}] {row['text']}{flag}")
-        db.execute("UPDATE lessons SET uses=uses+1 WHERE id=?", (row["id"],))
-        db.execute("INSERT INTO usage VALUES(?,?,?,1) ON CONFLICT(lesson,day,project) DO UPDATE SET n=n+1",
-                   (row["id"], int(time.time() // 86400), digest(project)))
+        if first:  # Repeating it in the same session is not another reuse.
+            db.execute("UPDATE lessons SET uses=uses+1 WHERE id=?", (row["id"],))
+            db.execute("INSERT INTO usage VALUES(?,?,?,1) ON CONFLICT(lesson,day,project) DO UPDATE SET n=n+1",
+                       (row["id"], int(time.time() // 86400), digest(project)))
     if lines:
         return ("SkillRefit lessons saved from earlier work. Apply them where relevant; the current "
-                "request and project rules take priority.\n" + "\n".join(lines))
+                "request and project rules take priority."
+                + (f" Where the {skill} skill says otherwise, follow these lessons, not the skill." if skill else "")
+                + "\n" + "\n".join(lines))
 
 
-def index(db, project, session):
-    """Keywords miss paraphrases, so let the model match the rest by meaning."""
+def unseen(db, project, session):
+    """Lessons that hold here and that Claude has not been given in this session."""
     from conflicts import current
     import skills
     rows = db.execute("SELECT * FROM lessons WHERE status='active' AND scope IN ('global',?) "
                       "ORDER BY created DESC, rowid DESC", (project,)).fetchall()
     rows = sorted(current(rows, rows, words), key=lambda r: r["harmed"] - r["helped"])
     hidden = skills.standing(db, project)[0].union(session.get("shown", [])) if rows else ()
-    rows = [r for r in rows if r["id"] not in hidden]
+    return [r for r in rows if r["id"] not in hidden and r["id"] not in session.get("listed", [])]
+
+
+def index(db, project, session):
+    """Keywords miss paraphrases, so let the model match the rest by meaning."""
+    rows = unseen(db, project, session)
     lines, size = [], 0
     for row in rows:
         if size + len(row["text"]) > INDEX_CHARS:
@@ -534,8 +547,40 @@ def index(db, project, session):
         lines.append(f"- [{row['id']}] {row['text']}")
     if lines:
         more = len(rows) - len(lines)
+        if more:  # Only then is a search needed for each message.
+            session["listed"] = [row["id"] for row in rows[:len(lines)]]
         return ("Other saved lessons. Use one only if it fits the task:\n" + "\n".join(lines)
                 + (f"\n{more} more: {cli_hint()} list" if more else ""))
+
+
+def nearest(rows, prompt):
+    """The lessons closest to a request, best first. Rare words count more, and "writing" matches "write"."""
+    query = " OR ".join(f'"{word}"' for word in words(prompt))
+    if not query or not rows:
+        return []
+    try:
+        with closing(sqlite3.connect(":memory:")) as search:
+            search.execute("CREATE VIRTUAL TABLE near USING fts5(t, tokenize='porter unicode61')")
+            search.executemany("INSERT INTO near(rowid,t) VALUES(?,?)",
+                               ((number, row["text"] + " " + row["triggers"]) for number, row in enumerate(rows)))
+            return [rows[number] for number, in search.execute(
+                "SELECT rowid FROM near WHERE near MATCH ? ORDER BY bm25(near) LIMIT ?", (query, MAX_SHOWN))]
+    except sqlite3.OperationalError:  # This Python's SQLite has no full-text search.
+        return []
+
+
+def candidates(db, project, session, prompt):
+    """For more lessons than the list at the start holds: search finds a few, and Claude judges which one fits."""
+    if "listed" not in session:
+        return ""
+    lines, size = [], 0
+    for row in nearest(unseen(db, project, session), prompt):
+        if size + len(row["text"]) > MAX_CHARS // 2:
+            break
+        size += len(row["text"])
+        session["listed"].append(row["id"])
+        lines.append(f"- [{row['id']}] {row['text']}")
+    return "Other saved lessons. Use one only if it fits the task:\n" + "\n".join(lines) if lines else ""
 
 
 PROXY = re.compile(r"""(?:(?<!\S)(?:(?-i:-x)|--(?:https?-)?proxy)[= ]+|\bhttps?[_.]proxy=)["']?([^\s"';]+)["']?""", re.I)
@@ -659,6 +704,10 @@ def health(db, project):
     off = os.environ.get("SKILLREFIT_OFF") == "1" or switched_off(Path.cwd())
     print(f"SkillRefit {version} on Python {sys.version.split()[0]}")
     print("Lessons here:    " + ("off (paused, disabled, in a workflow profile, or SKILLREFIT_OFF=1)" if off else "on"))
+    if not off and not reflection_enabled():
+        print("New corrections: only clear rules like \"From now on, ...\" are saved. Haiku is not asked "
+              + ("(SKILLREFIT_REFLECT=off)" if os.environ.get("SKILLREFIT_REFLECT") == "off"
+                 else "in scripted `claude -p` runs"))
     print("Last hook ran:   " + (time.strftime("%Y-%m-%d %H:%M", time.localtime(last)) if last else
                                  "not in the last 7 days. Open a new Claude Code session, then check again"))
     print(f"In use here:     {count.get('active', 0)} lesson(s)"
@@ -929,6 +978,7 @@ def handle(db, event):
         if CORRECTION.search(prompt) or len(session["typed"]) > 1 and len(prompt) <= 600 and FOLLOW_UP.search(prompt):
             signal(session, "user correction")
         output.append(deliver(db, relevant(db, project, prompt), session, project))
+        output.append(candidates(db, project, session, prompt))
         typed = len(prompt) <= 600 and "```" not in prompt and "?" not in prompt and "\n>" not in prompt
         request = COMMAND.sub("", prompt, count=1) if COMMAND.match(prompt) else prompt
         strong = STRONG.search(request) if typed else None
@@ -989,7 +1039,7 @@ def handle(db, event):
             full, clashes = skills.resolve(installed, skill), {}
             if full and rows and automatic(db):
                 rows, clashes = against_skill(rows, installed[full][0].read_text(encoding="utf-8", errors="replace"))
-            output.append(deliver(db, rows, session, project, clashes))
+            output.append(deliver(db, rows, session, project, clashes, skill))
             if stale:
                 output.append(f"{skill} was updated. Check lessons {', '.join(stale[:8])} against its new "
                               f"text with: {cli_hint()} review {skill}")

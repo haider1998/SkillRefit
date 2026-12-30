@@ -41,6 +41,17 @@ class JudgeTest(LessonsFixture, unittest.TestCase):
             self.hook(self.a, session, "PostToolUse", tool_name="Skill", tool_input={"skill": name})
         return before, self.end(session)
 
+    def test_words_of_a_later_request_bring_a_rule_back(self):
+        rule = "Keep button text to two words, never go back to long labels."
+        self.turn("we keep button text to two words", {"rule": rule, "when": "screen, form, dialog, button, meera@example.com, sk-ant-api03-abcdefghijklmnopqrstuvwxyz123456"})
+        self.assertIn(rule, self.say(self.a, "n1", "Design the sign-up screen with a form"))  # Two expected words.
+        self.assertIn(rule, self.say(self.a, "n2", "Add a button"))  # One word the rule and the list share.
+        for chat, other in (("n3", "Take me back home"), ("n4", "Clean my laptop screen")):
+            self.assertNotIn(rule, self.say(self.a, chat, other))
+        with closing(self.database()) as db:
+            kept = db.execute("SELECT triggers FROM lessons").fetchone()[0]
+        self.assertFalse({"meera", "example", "ant"} & set(kept.split()) or "abcdef" in kept, kept)
+
     def end(self, session):
         event = dict(cwd=str(self.a), session_id=session, hook_event_name="Stop")
         out = subprocess.run([sys.executable, "-I", "-S", str(SCRIPT), "hook"], input=json.dumps(event),
