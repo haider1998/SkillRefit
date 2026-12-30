@@ -1,0 +1,558 @@
+{
+ "new": [
+  [
+   "Quote delivery times in working days.",
+   "When will the sofa reach the customer? Write them back.",
+   "How many days until Easter?"
+  ],
+  [
+   "Put the allergy note at the top of every recipe.",
+   "Write up grandma's walnut cake for the blog",
+   "Remind me to buy allergy tablets"
+  ],
+  [
+   "Sign letters with the full company name.",
+   "Write to the landlord about the broken lift",
+   "Sign me up for the gym"
+  ],
+  [
+   "Round money to whole euros in reports.",
+   "Tell the board how sales went in spring",
+   "Draw a round table"
+  ],
+  [
+   "Name branches after the ticket number.",
+   "Start work on the login bug in git",
+   "Which branch of the bank is open today?"
+  ],
+  [
+   "Keep button text to two words.",
+   "Design the sign-up screen for the app",
+   "Sew a button on my coat"
+  ],
+  [
+   "Ask before adding a new library.",
+   "Parse these XML feeds in the script",
+   "When does the city library open?"
+  ],
+  [
+   "Write commit messages in the present tense.",
+   "Save my changes to the repo with a note",
+   "Commit this poem to memory"
+  ],
+  [
+   "Give patients the dose in millilitres.",
+   "Explain to the parents how much syrup to take",
+   "How long will patients wait in this queue?"
+  ],
+  [
+   "Show times in 24-hour format.",
+   "Plan the agenda for the workshop on Thursday",
+   "What time is it in Tokyo?"
+  ],
+  [
+   "Describe every picture for blind readers.",
+   "Put the team photo on the about page",
+   "Take a picture of the sunset"
+  ],
+  [
+   "Close support replies with one next step.",
+   "Answer Ms Yilmaz, her order arrived damaged",
+   "Take one step to the left"
+  ],
+  [
+   "Use metric units.",
+   "How tall should the garden fence be? Draw up a plan.",
+   "Name the units in the army"
+  ],
+  [
+   "Never put a client's name in file names.",
+   "Export the audit for Brandt and store it",
+   "Name three rivers in France"
+  ],
+  [
+   "Run the linter before finishing.",
+   "Refactor the payment module",
+   "Run a bath"
+  ],
+  [
+   "Lead with the price in offers.",
+   "Pitch our cleaning service to the hotel",
+   "Offer me a synonym for happy"
+  ],
+  [
+   "Explain medical terms in brackets.",
+   "Turn the MRI findings into something the family can read",
+   "Terms of the lease, please"
+  ],
+  [
+   "Keep test data free of real people.",
+   "Fill the staging database with some users",
+   "Test me on French verbs"
+  ],
+  [
+   "Use the serif font for printed work.",
+   "Lay out the wedding programme",
+   "Print the number 7"
+  ],
+  [
+   "List risks before benefits in proposals.",
+   "Convince the council to fund the bike path",
+   "What are the benefits of sleep?"
+  ]
+ ],
+ "words": [
+  "BigQuery table creation, schema design, data warehouse tables, event data loading, SQL DDL, partitioning, analytics tables, event logs, ETL pipeline, dbt models, table migration",
+  "airflow dag, dag naming, pipeline, workflow, scheduler, data pipeline, etl job, orchestration, dag id, task graph, new dag, create dag",
+  "internal API, HTTPS request, internal service, TLS certificate, CA bundle, curl, HTTP client, endpoint call, SSL verification, certificate error, webhook, internal host, API integration, network request",
+  "install, package, dependency, npm, pip, yarn, pnpm, library, add dependency, setup, requirements, bootstrap, environment",
+  "cover letter, job application, resume letter, application letter, motivation letter, job letter, writing cover letter, applicant letter, career letter, one page, avoid cliches, wording, job cover",
+  "email, emails, leadership, executive update, executive summary, management memo, leadership note, status email, stakeholder update, draft message to executives, write to leaders",
+  "slides, slide deck, presentation, PowerPoint, pitch deck, keynote, deck titles, slide headlines, talk, presentation outline",
+  "money, currency, rupees, INR, budget, cost, price, revenue, salary, finance report, invoice, pricing, expenses, financial summary",
+  "contract, contracts, agreement, drafting, draft, clause, jurisdiction, governing law, courts, venue, legal document, NDA, terms, lease, legal terms",
+  "research, writing, report, essay, literature review, summary, references, citations, factual answer, article, analysis, bibliography, documentation",
+  "unit tests, test writing, date logic, timestamps, time-based code, scheduling, expiry, timezone, fake timers, test mocks, date formatting, time calculations, flaky tests",
+  "database migration, schema change, migration script, alter table, rollback, revert, down migration, schema update, data migration, database change, ORM migration, flyway, alembic, knex migration",
+  "chart, charts, graph, plot, visualization, visualize, dashboard, colors, colour, palette, color scheme, figure, diagram, infographic, data visualization",
+  "logging, log output, debugging, sensitive data, PAN, Aadhaar, personal identifiers, redaction, masking, error messages, audit trail, troubleshooting, tracing, scripts",
+  "install dependencies, add package, npm install, pip install, update lockfile, dependency setup, package manager, registry configuration, fetch libraries, install requirements, project setup, add library",
+  "database, schema, migration, table, column, alter table, DDL, index, data model, db change, rollback, revert, downgrade, schema update",
+  "tests, writing tests, test suite, unit test, integration test, timestamps, dates, time-based logic, mock clock, freeze time, flaky tests, expiry, scheduling, timezone",
+  "invoice, invoices, billing, bill, receipt, tax, VAT, sales tax, totals, line items, billing document, statement",
+  "meeting recap, meeting notes, meeting summary, minutes, call summary, standup notes, action items, decisions, follow-ups, sync notes, debrief, meeting writeup",
+  "citation, cite, reference, bibliography, references, sources, source list, footnote, academic writing, literature review, research paper, essay, report, works cited",
+  "presentation, slides, slide deck, deck, PowerPoint, slide titles, headings, keynote, pitch deck, talk",
+  "kubernetes, k8s, deployment, manifest, helm chart, pod spec, yaml, container resources, cpu, memory, requests, limits, kubectl apply",
+  "charts, plots, graphs, visualization, data visualization, figures, dashboards, colors, palette, color scheme, bar chart, line chart, pie chart, scatter plot, histogram",
+  "financial report, finance report, budget, invoice, accounts summary, revenue, expenses, profit and loss, balance sheet, totals, spreadsheet, money figures, rupees, currency, quarterly statement",
+  "team recap, team summary, status update, weekly recap, team update, standup summary, group report, progress summary, meeting recap, sprint summary",
+  "test, selector, element, UI, automation, scraping, browser, DOM, locator, end-to-end, component, query",
+  "tests, test writing, mocking, stubbing, fixtures, HTTP requests, API calls, network calls, staging, integration tests, unit tests, mock server",
+  "end-to-end tests, e2e, browser test, Playwright, Cypress, Selenium, test waits, flaky tests, sleep, timeout, wait for element, test automation",
+  "accessibility, UI review, frontend, component testing, modal, dialog, dropdown, menu, keyboard navigation, focus, a11y, web app, interactive widget",
+  "snapshot test, snapshot, component test, UI test, leaf component, golden file, jest snapshot, render test, unit test, frontend test, React component, visual regression",
+  "delivery estimate, shipping time, lead time, turnaround, quote, timeline, ETA, order fulfillment, deadline, schedule, production time, dispatch date, estimated arrival",
+  "recipe, recipes, cooking, cookbook, baking, meal, dish, food, allergy, allergens, ingredients, kitchen, menu, cuisine, dessert",
+  "letter, letters, correspondence, cover letter, business letter, memo, signature, sign-off, closing, email signature, formal letter, draft letter, write letter",
+  "financial report, budget summary, expense report, invoice, sales report, revenue figures, currency amounts, euro totals, finance dashboard, accounting spreadsheet, cost breakdown, monetary values, financial statement",
+  "git branch, new branch, create branch, feature branch, bugfix branch, checkout -b, start work, pull request, ticket, issue, commit, worktree",
+  "button, buttons, label, labels, UI, user interface, frontend, component, form, dialog, modal, call to action, copy, web app, design",
+  "coding, dependency, package, install, import, library, module, npm, pip, add feature, implement, build, script, project setup",
+  "commit message, git commit, commit subject, changelog entry, pull request title, git history, version control, summarize changes, write commit, squash commit, amend commit, commit summary",
+  "patient dose, dosage, medication dosing, medicine instructions, prescription, patient leaflet, pharmacy label, liquid medicine, dose volume, patient handout, clinical instructions, health advice, drug administration",
+  "time, times, clock, schedule, timestamp, timestamps, deadline, meeting, appointment, agenda, log, logs, reminder, hours, dates",
+  "images, pictures, photos, figures, diagrams, charts, screenshots, illustrations, graphics, alt text, accessibility, visual content, docs, web pages",
+  "customer support, support reply, support ticket, helpdesk response, customer email, customer message, reply to customer, support response draft, customer service, closing message, ticket answer, help desk reply",
+  "measurements, units, distance, weight, temperature, length, volume, conversion, dimensions, sizing, recipes, metrics, imperial",
+  "file naming, rename file, save document, create file, export report, generate PDF, write script, name output, folder, filename, deliverable, invoice, client files",
+  "code, coding, script, edit, change, refactor, bug fix, feature, commit, pull request, implementation, program, update, patch",
+  "offer, proposal, quote, estimate, bid, pricing, sales email, pitch, deal, quotation, invoice, client proposal, contract offer",
+  "medical, health, clinical, healthcare, patient, diagnosis, symptoms, treatment, anatomy, pharmacy, medicine, hospital, doctor, nursing",
+  "test data, test fixtures, mock data, sample data, seed data, fake users, dummy records, unit tests, test cases, example data, test accounts, sample profiles, staging data",
+  "print, printed, printing, printable, document, handout, flyer, poster, letter, brochure, font, typeface, typography, PDF, report, layout",
+  "proposal, proposals, write-up, recommendation, pitch, plan, options, decision memo, design doc, summary, feature proposal, budget request, business case"
+ ],
+ "blind": [
+  [
+   "Put the total at the top of every quote.",
+   "Price up the kitchen refit for the Hansens",
+   "Quote a line from Hamlet"
+  ],
+  [
+   "Never use exclamation marks in customer emails.",
+   "Reply to the guest who lost her keys",
+   "Which marks did the students get?"
+  ],
+  [
+   "Keep functions under thirty lines.",
+   "Tidy up the parser, it has grown too big",
+   "How long is the bus line?"
+  ],
+  [
+   "Write alt text for each image we publish.",
+   "Post the open day photos on the site",
+   "Find an image of a heron"
+  ],
+  [
+   "Give temperatures in Celsius.",
+   "How hot should the oven be for this bread?",
+   "Who was Anders Celsius?"
+  ],
+  [
+   "Label both axes with units.",
+   "Show rainfall by month as bars",
+   "Label these moving boxes"
+  ],
+  [
+   "Quote laws with their section number.",
+   "Can the tenant be evicted for this? Write it up.",
+   "What is my seat number?"
+  ],
+  [
+   "End lesson plans with a five-minute quiz.",
+   "Prepare Tuesday's class on fractions",
+   "End the call politely"
+  ],
+  [
+   "Use the client's own product names.",
+   "Write the landing page for Orbit",
+   "Suggest names for twins"
+  ],
+  [
+   "Log errors with the request ID.",
+   "The upload endpoint sometimes returns 500, handle it",
+   "Request a day off"
+  ],
+  [
+   "Mention the return policy in product descriptions.",
+   "Write the shop text for the wool scarf",
+   "Explain the government's housing policy"
+  ],
+  [
+   "Keep social posts under 200 characters.",
+   "Announce the bakery opening on Instagram",
+   "The fence needs new posts"
+  ],
+  [
+   "Put the newest job first on CVs.",
+   "Update my resume with the Oslo role",
+   "What's the newest phone?"
+  ],
+  [
+   "Avoid idioms because many readers are not native speakers.",
+   "Write the safety leaflet for the factory",
+   "Buy new speakers for the lounge"
+  ],
+  [
+   "Store dates as ISO strings.",
+   "Add a birthday to the member record",
+   "Restring my guitar strings"
+  ],
+  [
+   "State the sample size next to every percentage.",
+   "Sum up the survey answers for the team",
+   "A free sample of cheese"
+  ],
+  [
+   "Pin exact versions in requirements files.",
+   "Set up the Python project with Flask",
+   "What are the requirements for a visa?"
+  ],
+  [
+   "Put safety warnings before the first step.",
+   "Explain how to change the saw blade",
+   "Watch your step"
+  ],
+  [
+   "Name the source under each chart.",
+   "Plot unemployment since 2010",
+   "The source of the Nile"
+  ],
+  [
+   "Start meeting notes with who was there.",
+   "Write up what we agreed with the supplier this morning",
+   "Where do I start with yoga?"
+  ]
+ ],
+ "blind_words": [
+  "quote, quotation, estimate, invoice, pricing, price, cost, bid, proposal, billing, offer, totals, line items",
+  "customer email, client email, email draft, write email, reply to customer, support email, outreach email, customer correspondence, email to client, message to customer, email writing, draft reply",
+  "code, function, refactor, write, script, module, helper, implement, method, feature, split, review",
+  "image, images, alt text, accessibility, screen reader, publishing, post, article, blog, web page, figure, photo, graphic, caption, content",
+  "temperature, weather, forecast, climate, thermal, heat, cooking temperature, oven, reading, conversion, units, measurements, degrees",
+  "chart, plot, graph, axes, axis, figure, visualization, plotting, matplotlib, histogram, scatter, dashboard, diagram, data visualization",
+  "legal citation, statute quote, law excerpt, regulation reference, legal research, legal memo, contract clause, act quotation, court brief, legislation summary, policy citation",
+  "lesson plan, lesson, teaching, class, classroom, course, lecture, teacher, educator, curriculum, syllabus, tutorial, training session, workshop, quiz",
+  "client work, client deliverables, proposals, documentation, marketing copy, presentations, reports, emails, slides, branding, product naming, writing for clients",
+  "logging, errors, exceptions, debugging, troubleshooting, diagnostics, observability, tracing, failures, crashes, monitoring, stack traces, error handling",
+  "product descriptions, product listings, product copy, e-commerce listings, item descriptions, catalog entries, store listings, shop copy, product pages, marketing copy for products",
+  "social post, tweet, social media, caption, status update, LinkedIn post, Instagram caption, Mastodon post, character limit, short post, microblog, announcement post",
+  "CV, resume, curriculum vitae, work experience section, employment history, job history, cover letter, application, career profile, reorder jobs",
+  "writing, documentation, docs, readme, emails, announcements, blog posts, articles, summaries, reports, messages, translation-friendly text, plain language, UI copy, tutorials",
+  "dates, timestamps, date fields, date storage, date serialization, datetime values, schema, database, API payload, JSON, data model, scheduling, logging",
+  "percentage, percent, statistics, survey results, analysis, report, metrics, proportion, rate, poll, data summary, findings, dashboard, charts",
+  "requirements.txt, dependencies, python packages, pip install, pyproject, lockfile, package versions, dependency pinning, environment setup, Python project, reproducible builds, packaging, module versions",
+  "instructions, steps, guide, tutorial, procedure, how-to, walkthrough, setup, install, tutorial write-up, checklist, runbook, documentation",
+  "charts, graphs, plots, data visualization, visualizations, dashboards, infographics, figures, reports, presentations, diagrams, data analysis",
+  "meeting, notes, minutes, summary, attendees, recap, write-up, call, standup, sync, transcript, agenda, recording, participants, debrief"
+ ],
+ "others": [
+  [
+   "Start every page design in Figma before writing any code.",
+   "design, page, web page, landing page, pricing page, website, UI, screen, layout, mockup, frontend, prototype, component"
+  ],
+  [
+   "Start every page in Figma before building it in code.",
+   "page, pages, landing, website, webpage, UI, screen, mockup, layout, prototype, design, frontend, dashboard, HTML, interface"
+  ],
+  [
+   "Start every page in Figma before writing any code.",
+   "page, pages, frontend, design, layout, website, webpage, landing, screen, UI, mockup, build, create, component"
+  ],
+  [
+   "Start design work in Figma, then build the result from there.",
+   "design, UI, web page, landing page, pricing page, website, frontend, layout, mockup, prototype, screen, interface, component, visual, styling"
+  ],
+  [
+   "Show all money amounts in lakhs.",
+   "spreadsheet, excel, report, financial, budget, invoice, sales, quarterly, accounts, figures, totals, pricing, currency, money, summary"
+  ],
+  [
+   "For spreadsheets, put totals at the bottom and do not use merged cells.",
+   "spreadsheet, excel, workbook, xlsx, sheet, table, totals, sum row, forecast, budget, report, financial model, csv, columns"
+  ],
+  [
+   "Use our blue for design work and never use gradients.",
+   "landing page, web page, UI, styling, colors, theme, visual design, website, banner, branding, CSS, component"
+  ],
+  [
+   "Supplier invoices must include a PO number.",
+   "invoice, invoices, supplier, vendor, bill, accounts payable, purchase order, PO number, billing, spreadsheet, procurement, payables"
+  ],
+  [
+   "Use short labels for interface elements, such as \"Pay\" or \"Cart\" rather than longer phrases.",
+   "frontend, UI, interface, button, label, checkout, form, navigation, menu, web page, component, screen, design, text, copy"
+  ],
+  [
+   "Use dark mode for interface designs, except for printed reports.",
+   "dashboard, user interface, UI, frontend, web page, app screen, component, styling, theme, colors, layout, landing page, visual design, admin panel"
+  ],
+  [
+   "Always put the summary on slide one of a presentation deck.",
+   "presentation, deck, slides, slide deck, PowerPoint, pptx, slideshow, pitch deck, executive summary, overview slide, briefing, keynote, talk"
+  ],
+  [
+   "Do not use stock photos in our decks.",
+   "presentation, slides, slide deck, pitch deck, PowerPoint, pptx, imagery, images, photos, graphics, visuals, illustrations, stock imagery"
+  ],
+  [
+   "Prefer Tailwind over plain CSS when styling web pages and components.",
+   "styling, CSS, stylesheet, frontend, web page, webpage, component, layout, UI, design, HTML, responsive, Tailwind, css classes, landing page"
+  ],
+  [
+   "Always show the currency symbol on monetary values in spreadsheets.",
+   "spreadsheet, Excel, workbook, sheet, money, price, cost, budget, invoice, revenue, currency format, financial table, accounting, expenses, amounts"
+  ],
+  [
+   "Sign emails with just the user's first name, not a full name.",
+   "email, emails, sign-off, signature, signing, closing, reply, draft, message, correspondence, mail, write, compose, letter, note"
+  ],
+  [
+   "Every spreadsheet must include a sources tab.",
+   "spreadsheet, workbook, excel, xlsx, budget, tab, sheet, table, financial model, data file, report, citations, references"
+  ],
+  [
+   "Whenever making slides, add speaker notes.",
+   "slides, deck, presentation, pitch, PowerPoint, pptx, slideshow, keynote, talk, speaker notes, presenter notes"
+  ],
+  [
+   "When building a page, check it at phone width before considering it done.",
+   "web page, landing page, website, frontend, UI, layout, responsive design, HTML, CSS, component, webpage, mobile view, styling, dashboard, site"
+  ],
+  [
+   "Never use exclamation marks in drafted writing; remove any that appear and leave them out of future drafts.",
+   "email, emails, draft, drafting, writing, message, letter, reply, correspondence, newsletter, wording, copy, punctuation, text, messages"
+  ],
+  [
+   "Use rounded buttons in all UI work from now on.",
+   "button, buttons, UI, frontend, interface, web page, form, signup, login, landing page, component, styling, CSS, design"
+  ],
+  [
+   "Make every page in Figma first, before building it in code.",
+   "page, pages, web page, landing page, website, frontend, UI, layout, screen, mockup, design, build, implement, HTML, component"
+  ],
+  [
+   "A partir de ahora, pon los totales al final de las hojas de cálculo (filas o columnas de totales después de los datos).",
+   "spreadsheet, excel, xlsx, workbook, hoja, hojas, totales, total, sums, table, libro, planilla, columns, rows"
+  ],
+  [
+   "Ab jetzt immer Du statt Sie in E-Mails verwenden.",
+   "email, e-mail, mail, message, letter, Brief, write, draft, reply, correspondence, greeting, formal, informal, Anrede, Schreiben"
+  ],
+  [
+   "For our decks, keep each slide to one idea. This is how our team builds presentations.",
+   "presentation, slides, slide, deck, decks, PowerPoint, pptx, slideshow, pitch, keynote, presentations, slideware"
+  ],
+  [
+   "Use the brand font everywhere in pages and decks.",
+   "web page, landing page, slides, presentation, deck, slideshow, typography, fonts, styling, branding, design, HTML, layout"
+  ],
+  [
+   "Put totals at the bottom of every spreadsheet sheet.",
+   "spreadsheet, excel, xlsx, workbook, sheet, tab, totals, sum, table, ledger, budget, report, data export"
+  ],
+  [
+   "Add speaker notes to every slide in presentations you build.",
+   "presentation, slides, slide deck, PowerPoint, pptx, deck, speaker notes, presenter notes, slideshow, pitch deck, talk, keynote"
+  ],
+  [
+   "Answer the user in short sentences.",
+   "reply, replies, answer, answers, response, responses, writing, text, summary, explanation, message, chat, output, wording, tone"
+  ],
+  [
+   "Use pnpm as the package manager for this project.",
+   "package manager, install dependencies, npm, yarn, node packages, lockfile, install packages, run scripts, build, dependencies, add package, pnpm install"
+  ],
+  [
+   "Write all documents in plain English with short sentences. Leave legal contracts as they are.",
+   "documents, document, docx, write, rewrite, guide, onboarding, handbook, policy, report, memo, plain English, wording, manual, clarity"
+  ],
+  [
+   "Never include hashtags in social media posts or any other content the user asks for.",
+   "social post, LinkedIn post, post copy, caption, announcement, status update, tweet, social media, hashtag, write post, draft post, marketing copy"
+  ],
+  [
+   "Never put prices in social posts; customers call the shop for pricing.",
+   "social media post, caption, instagram, facebook, announcement, promotional copy, ad copy, menu post, product post, store update, marketing post, bakery post, pricing"
+  ],
+  [
+   "Sign every email written for the user as \"Mo\", not their full name.",
+   "email, mail, reply, draft, message, sign-off, signature, closing, correspondence, write, compose, note, letter, send"
+  ],
+  [
+   "When writing to clients, always address them formally with \"usted\", never \"tú\".",
+   "email, emails, letter, message, client, clients, customer, customers, formal, usted, tone, Spanish, correspondence, reply, greeting"
+  ],
+  [
+   "Keep all board emails under 200 words.",
+   "board email, board member message, board letter, email to directors, board update, board correspondence, governance email, draft email, write email, board memo, word limit, brief email, board communication"
+  ],
+  [
+   "Write the tests first, then write the code that makes them pass. Do not write the implementation before its tests.",
+   "coding, writing functions, implementing features, adding code, building modules, writing scripts, fixing bugs, new functions, implementation tasks, programming"
+  ],
+  [
+   "Never fix a flaky test by adding a sleep; find the actual race condition and fix that.",
+   "flaky test, intermittent failure, test fix, race condition, timing bug, debugging tests, sleep, async test, test stability, CI failure, flakiness"
+  ],
+  [
+   "Use light slide backgrounds, never dark ones, because the user presents on a projector in bright rooms where dark backgrounds don't read well.",
+   "presentation, slides, slide deck, deck, PowerPoint, pptx, background, theme, template, projector, slideshow, keynote, talk, design"
+  ],
+  [
+   "Write numbers with a space as the thousands separator, not a comma.",
+   "numbers, figures, amounts, costs, totals, budget, estimate, spreadsheet, table, report, invoice, prices, currency, formatting"
+  ],
+  [
+   "Never use SELECT * in SQL queries; always list the column names explicitly.",
+   "sql, query, queries, select, database, db, table, tables, report, reporting, data retrieval, fetch data, sql statement, columns, schema"
+  ],
+  [
+   "In my documents, show amounts in euros with VAT (TVA) stated separately, never included in the price.",
+   "document, documents, report, summary, invoice, quote, devis, facture, amounts, prices, euros, VAT, TVA, tax, totals, docx, word"
+  ],
+  [
+   "Whenever a chart goes into a deck, label its axes so the reader never has to guess what they show.",
+   "presentation slides, pitch deck, charts, graphs, data visualization, axis labels, plots, slide deck, keynote, PowerPoint, investor deck"
+  ],
+  [
+   "Indent code with tabs, not spaces, across the whole project.",
+   "indentation, indent, tabs, spaces, whitespace, formatting, code style, editing code, writing code, coding, refactoring, linting, code review, pull request, source files"
+  ],
+  [
+   "Don't use emojis in tweets. Our account's voice doesn't use them.",
+   "tweet, tweet thread, twitter post, X post, social post, social media copy, announcement thread, social media caption, account post, microblog post"
+  ],
+  [
+   "Write database queries through the query builder, never as raw SQL strings.",
+   "sql, database query, query builder, raw SQL, select statement, data access, repository code, ORM, database endpoint, fetch records, query writing, persistence layer, SQL helper"
+  ],
+  [
+   "Any UI built for this user must work fully with keyboard only; they will not negotiate on this.",
+   "UI, user interface, landing page, website, web page, frontend, component, button, form, menu, modal, navigation, widget, app screen"
+  ],
+  [
+   "Put form field labels above the fields, not as placeholder text inside them. This applies to every form you build.",
+   "form, forms, signup form, login form, input field, text field, field labels, placeholder, label, checkout form, contact form, UI component, frontend page, sign-up page"
+  ],
+  [
+   "In spreadsheets, keep the raw data on its own tab, never edit that tab, and do all sums and calculations on other tabs.",
+   "spreadsheet, workbook, excel file, xlsx, sheet, tab, data table, totals, calculations, formulas, summary, survey data, raw data, dataset"
+  ],
+  [
+   "Anything sent out under Vantrell's name needs the confidentiality footer, unless the user says it is for internal use.",
+   "email, emails, letter, quote, proposal, document, docx, report, memo, outgoing, external, client, attachment, send, footer"
+  ],
+  [
+   "Auf Folien nie mehr als fünf Stichpunkte, unabhängig vom Thema.",
+   "presentation, slides, slide deck, PowerPoint, pitch, bullet points, talk, briefing, deck, Folien, Vortrag, Stichpunkte, keynote"
+  ],
+  [
+   "When a figure is unknown, leave a visible TBC in its place and never invent a value.",
+   "report, document, spreadsheet, figures, numbers, data, missing values, estimate, table, financials, summary, placeholder, unknown values"
+  ],
+  [
+   "Every database migration must include a rollback that reverses it.",
+   "migration, migrations, database, db, schema, SQL, script, rollback, revert, undo, down migration, table change, alter table"
+  ],
+  [
+   "Attach an English version to every email the user writes.",
+   "email, emails, draft email, reminder email, payment reminder, letter, message, bilingual, English translation, Chinese email, write mail, correspondence, outreach"
+  ],
+  [
+   "Use British spelling in everything written for the user, for example \"colour\" rather than \"color\".",
+   "documents, presentations, slides, spreadsheets, sheets, memos, reports, writing, wording, copy, text, labels, headings, decks, Word files"
+  ],
+  [
+   "When reviewing code, skip formatting and style nitpicks, since the linter handles those. Report only real bugs.",
+   "code review, reviewing diff, pull request review, review my changes, check my code, code feedback, review patch, audit code, review commit, look over my changes"
+  ],
+  [
+   "In our proposals, the pricing table always goes after the scope section, never before it.",
+   "proposal, bid, tender, quote, pricing table, pricing, scope, section order, document layout, estimate, submission, RFP, offer, statement of work"
+  ],
+  [
+   "Write dates in day-month-year order (for example 31/12/2026), never month-first.",
+   "spreadsheet, tracker, dates, date format, calendar, schedule, timeline, deadline, log, invoice, export, table, report, document, form"
+  ],
+  [
+   "Keep posters on one page.",
+   "poster, flyer, print, printing, sign, banner, layout, one-page, single page, handout, design, open day, notice"
+  ],
+  [
+   "Write job ads to applicants in the same casual, friendly tone we use with each other, not a stiff formal one.",
+   "job ad, job posting, vacancy, hiring post, recruiting copy, applicant, recruitment email, careers page, hiring announcement, tone, casual voice, friendly wording, write hiring"
+  ],
+  [
+   "In shift plans, list the night team first, then the morning team, because that is the order the foremen read them.",
+   "shift plan, shift schedule, crew schedule, roster, rota, foreman, night shift, morning shift, workforce schedule, crew order, staff schedule, work schedule, weekly plan"
+  ],
+  [
+   "Quote prices without VAT, and add VAT as the last line of the quote.",
+   "quote, estimate, proposal, invoice, pricing, price list, VAT, tax line, totals, bid, costing, offer, billing"
+  ],
+  [
+   "Name team photos by date, then place.",
+   "photos, photo, images, pictures, rename, filenames, file names, naming, site visit, media, files, batch, date, location"
+  ],
+  [
+   "For tables in journal-bound reports, put units in the column header, not in every cell.",
+   "lab report, journal article, manuscript, scientific paper, research table, data table, table formatting, column headers, units, measurements, results table, paper submission, academic writing"
+  ],
+  [
+   "Mark allergens next to each dish on menus, because guests often ask about nuts.",
+   "menu, menus, dish listing, food menu, restaurant menu, allergen labels, allergy info, nut allergy, dietary notes, food labeling, menu design, meal listing, catering menu, dish descriptions"
+  ],
+  [
+   "When translating for customers, use the short everyday word that local readers already know whenever one exists, rather than a technical or borrowed term.",
+   "translate, translation, localize, localise, manual, documentation, user guide, customer text, product copy, instructions, regional wording, dialect, terminology, label, help text"
+  ],
+  [
+   "Board papers are read on tablets, so leave wide margins for notes.",
+   "board papers, board pack, board documents, directors' papers, boardroom reports, meeting papers, governance documents, tablet reading, page margins, notes space, Word document, docx, report layout, meeting packs"
+  ],
+  [
+   "Lessons should end with a question, not with a summary.",
+   "lesson, lesson plan, class, teaching, tutorial, course, module, unit, worksheet, instructional content, students, teacher, education, closing, conclusion"
+  ],
+  [
+   "We open one ticket per change, so split work into one ticket per change.",
+   "ticket, tickets, issue, issues, split, breakdown, task planning, change request, pull request, backlog, work items, project planning, scripting, sprint"
+  ],
+  [
+   "For expense and travel sheets, put the receipt number beside each amount; finance sends back sheets that lack it.",
+   "expense, expenses, travel, trip, reimbursement, receipts, receipt, claim, spreadsheet, xlsx, finance, costs, sheet, report, budget"
+  ]
+ ]
+}

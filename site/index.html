@@ -108,6 +108,22 @@
         },
         {
           "@type": "Question",
+          "name": "How does SkillRefit decide when to remind Claude?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A reminder needs two words of your request to match the lesson, or one word chosen for it. A weaker match is only offered, and Claude decides whether it fits. In our test of 50 requests, no unrelated request got a reminder. See the test."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is SkillRefit better than claude-mem?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "We don’t know yet. They do different jobs: claude-mem recalls past sessions, SkillRefit keeps your rules for each skill. We have run practice chats to prepare a fair test, not the test itself. Compare what each one does."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Does it work with Codex, GitHub Copilot or Cursor?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -184,9 +200,9 @@
 }
 </script>
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=film">
+<link rel="stylesheet" href="style.css?v=results">
 <script src="setup.js?v=1" defer></script>
-<script src="site.js?v=film" defer></script>
+<script src="site.js?v=results" defer></script>
 <noscript><style>.interactive,.copy-command,#clipboard,.controls{display:none!important}.replay+.replay{margin-top:32px}</style></noscript>
 </head>
 <body id="top">
@@ -240,7 +256,7 @@
 <div class="facts">
 <p><strong>47%</strong><span>of reused skills get changed locally. That is 1,167 of 2,462 in a <a href="https://arxiv.org/abs/2607.00911">2026 study</a>.</span></p>
 <p><strong>289</strong><span>real skill updates replayed. SkillRefit left <a href="#updates">nothing for you to redo</a>.</span></p>
-<p><strong>25/28</strong><span>rules said in everyday words were saved by Claude Haiku in <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md#what-should-be-learned">our test</a>. Fixed phrases alone caught none.</span></p>
+<p><strong>27/28</strong><span>rules said in everyday words were saved by Claude Haiku in <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md#what-should-be-learned">our test</a>. Fixed phrases alone caught none.</span></p>
 </div>
 <section class="difference" id="difference">
 <h2>Claude remembers your project. SkillRefit personalizes your skills.</h2>
@@ -279,7 +295,7 @@
 <tr><th scope="row">2. Claude Haiku</th><td>Everyday wording, and another way round after a failure</td><td>One small call in the background, only if step 1 cannot decide</td></tr>
 <tr><th scope="row">3. Claude itself</th><td>The same, when Haiku cannot run</td><td>One extra turn, at most three per session</td></tr>
 </tbody></table></div>
-<p>In 48 test failures, 24 held a fix worth keeping. Rules and Haiku used 15 at once, kept 8 waiting for a second session and missed one. Four pieces of general advice were kept by mistake, for that project only. <a class="link" href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md#what-should-be-learned">Method and limits ↗</a></p>
+<p>Later, Claude gets a firm reminder only when a lesson clearly fits. One that may fit is offered quietly, and Claude decides. <a class="link" href="#results">See how well that works ↓</a></p>
 </section>
 <section class="row" id="updates">
 <div><small>Measured on real skill history</small><h2>Skills change. Your rules hold.</h2>
@@ -457,52 +473,48 @@
 </div>
 <a class="link more-examples" href="#examples">See more workflows →</a>
 </section>
-<section id="retry-results">
-<small>Offline test · 15 pairs · SkillRefit 0.5 alpha</small>
-<h2>Does a successful retry carry over?</h2>
-<div class="retry-grid">
-<div>
-<p>“Run the tests” got a pnpm reminder. “Run all tests before merging” didn’t. The wording mattered even when the project stayed the same.</p>
-<p>When the project switched to npm, SkillRefit stopped suggesting pnpm.</p>
-<a class="link" href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md#does-a-successful-retry-change-the-next-reminder">Inspect all 15 cases ↗</a>
-</div>
-<div>
-<table>
-<caption>pnpm reminders in a fresh chat</caption>
-<thead><tr><th scope="col">Next task</th><th scope="col">Failure only</th><th scope="col">Successful retry</th></tr></thead>
-<tbody>
-<tr><th scope="row">Run tests</th><td>0/6</td><td>3/6</td></tr>
-<tr><th scope="row">Explicit override</th><td>0/3</td><td>0/3</td></tr>
-<tr><th scope="row">Unrelated task</th><td>0/3</td><td>0/3</td></tr>
-<tr><th scope="row">Settings changed</th><td>0/3</td><td>0/3</td></tr>
-</tbody></table>
-<p>Both groups used SkillRefit with simulated events. We measured reminders. Claude didn’t run commands.</p>
-</div>
-</div>
-<a class="link" href="#results">Compare Claude Code auto memory in a separate test ↓</a>
-</section>
 <section class="row" id="results">
 <div>
-<span class="label">Scripted benchmark · SkillRefit 0.4</span>
-<h2>When does Claude get the context?</h2>
-<p>In a separate test of meeting recaps and edits, SkillRefit supplied context before Claude read a linked note. After the read, both setups scored 4/4.</p>
-<a class="link" href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md">See the method and results ↗</a>
-<a class="link" href="memory-comparison.html">When to use SkillRefit with native memory →</a>
+<span class="label">Our test · December 31, 2026</span>
+<h2>The right lesson. Less noise.</h2>
+<p>We saved 129 lessons and made 50 everyday requests, such as “Turn these notes into slides for Thursday”. Half of them fit at least one lesson. Half had nothing to do with any.</p>
+<p>“Before” is version 0.5.0-alpha.7. We wrote the requests ourselves, after the design was fixed.</p>
+<a class="link" href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md#does-the-right-lesson-come-back">Method, limits and how to rerun it ↗</a>
 </div>
 <div class="benchmark">
-<div class="bar"><strong>Context available</strong><small>4 tasks</small></div>
-<div class="switch interactive" role="group" aria-label="When to measure context"><button id="before" aria-pressed="true">Before note read</button><button id="after" aria-pressed="false">After note read</button></div>
-<div aria-live="polite">
-<div class="bar">Claude Code auto memory <strong id="score">0 / 4</strong></div>
-<div class="track native"><div id="fill"></div></div>
-<div class="bar">Auto memory + SkillRefit <strong>4 / 4</strong></div>
-<div class="track"><div class="full"></div></div>
-<p id="resultNote">After the note read, both reached 4 / 4.</p>
-</div>
-<details><summary>What did the test measure?</summary>
-<p>Five runs of two recaps and two edits on Claude Code 2.1.352. Median extra time was 1.63 seconds per four tasks. The test measured context delivery. Live cost and time savings remain unmeasured.</p>
+<h3>Claude had a right lesson</h3>
+<div class="bar">Before <strong>11 of 25</strong></div>
+<div class="track native"><div style="width:44%"></div></div>
+<div class="bar now">Now <strong>20 of 25</strong></div>
+<div class="track"><div style="width:80%"></div></div>
+<h3>Wrong reminders, fewer is better</h3>
+<div class="bar">Before <strong>59</strong></div>
+<div class="track native"><div style="width:100%"></div></div>
+<div class="bar now">Now <strong>1</strong></div>
+<div class="track"><div style="width:1.7%"></div></div>
+<h3>Unrelated requests that got a reminder</h3>
+<div class="bar">Before <strong>15 of 25</strong></div>
+<div class="track native"><div style="width:60%"></div></div>
+<div class="bar now">Now <strong>0 of 25</strong></div>
+<div class="track"><div style="width:0%"></div></div>
+<details><summary>What did it cost?</summary>
+<p>Right reminders fell from 25 to 11. The others are now offered quietly, or already in the list Claude gets at the start. An unrelated request still got about two quiet offers. Each request added 420 characters instead of 373. We have not measured whether Claude follows an offer as often as a reminder.</p>
 </details>
 </div>
+</section>
+<section id="evidence">
+<h2>What we know, and what we don’t.</h2>
+<div class="table stack"><table>
+<thead><tr><th scope="col">Question</th><th scope="col">Result</th><th scope="col">Tested on</th></tr></thead>
+<tbody>
+<tr><th scope="row">Does it notice a rule said in everyday words?</th><td data-label="Result"><strong>27 of 28</strong> saved, and none of 32 one-off requests</td><td data-label="Tested on">60 messages by a model that had not seen the plugin</td></tr>
+<tr><th scope="row">Do your rules survive skill updates?</th><td data-label="Result"><strong>0</strong> to redo in 289 updates</td><td data-label="Tested on">History of 27 popular skills</td></tr>
+<tr><th scope="row">Does it keep the right fixes?</th><td data-label="Result"><strong>15 of 24</strong> used at once, 9 held for a second session. 3 of 24 others used by mistake</td><td data-label="Tested on">48 failures written by a model</td></tr>
+<tr><th scope="row">What does it learn from real work?</th><td data-label="Result"><strong>8 and 10 of 24</strong> lessons. Of 41 saved, 28 were good and 6 wrong</td><td data-label="Tested on">One company’s published sessions, two runs, version 0.5.0-alpha.6</td></tr>
+<tr><th scope="row">Do Claude’s answers get better?</th><td data-label="Result"><strong>Not measured yet</strong></td><td data-label="Tested on">–</td></tr>
+<tr><th scope="row">Is it better than other memory tools?</th><td data-label="Result"><strong>Not known yet</strong></td><td data-label="Tested on">Practice runs only. <a href="https://github.com/haider1998/SkillRefit/blob/main/bench/head-to-head.md">Read the plan ↗</a></td></tr>
+</tbody></table></div>
+<p><a class="link" href="research.html">Read the research →</a></p>
 </section>
 <section class="library" id="skills">
 <small>Prompt guide</small>
@@ -542,6 +554,8 @@
 <details><summary>What is a self-improving Claude skill?</summary><p>A skill that uses what earlier sessions taught. SkillRefit does this without changing the skill or the model. It adds your rules when the skill runs. <a href="self-improving-skills.html">Compare four ways to build one.</a></p></details>
 <details><summary>What does SkillRefit add to Claude Code auto memory?</summary><p>Rules tied to a skill, used in all your projects, and shown next to the skill’s own line when the two differ. Auto memory keeps notes about one repository. <a href="memory-comparison.html">Compare them side by side.</a></p></details>
 <details><summary>How is it different from claude-mem, claude-reflect or claude-smart?</summary><p>claude-mem brings back what happened in past sessions. claude-reflect writes your corrections to <code>CLAUDE.md</code>. claude-smart turns them into new skills. SkillRefit personalizes the skills you already installed. <a href="memory-comparison.html#others">See the table.</a></p></details>
+<details><summary>How does SkillRefit decide when to remind Claude?</summary><p>A reminder needs two words of your request to match the lesson, or one word chosen for it. A weaker match is only offered, and Claude decides whether it fits. In our test of 50 requests, no unrelated request got a reminder. <a href="#results">See the test.</a></p></details>
+<details><summary>Is SkillRefit better than claude-mem?</summary><p>We don’t know yet. They do different jobs: claude-mem recalls past sessions, SkillRefit keeps your rules for each skill. We have run practice chats to prepare a fair test, not the test itself. <a href="memory-comparison.html">Compare what each one does.</a></p></details>
 <details><summary>Does it work with Codex, GitHub Copilot or Cursor?</summary><p>Not yet. Learning works only in Claude Code. You can export your lessons as an Agent Skill or to <code>AGENTS.md</code> for other tools. Codex is next, and <a href="https://github.com/haider1998/SkillRefit/blob/main/CONTRIBUTING.md#bring-skillrefit-to-another-agent">you can help</a>.</p></details>
 <details><summary>Do I need to repeat a preference?</summary><p>No. “From now on” and “remember” are saved at once. For everyday wording, such as “our decks have no stock photos”, Claude Haiku decides in the background whether it is a lasting rule.</p></details>
 <details><summary>What happens when Claude fixes a mistake?</summary><p>If a command fails and then works with another option, such as a proxy, SkillRefit saves the version that worked, for every project. If Claude found another way round, such as starting a service first, Haiku decides whether that is worth keeping. It is used in this project, and everywhere once a second session shows it again. Fixes that weaken a safeguard wait for your OK.</p></details>

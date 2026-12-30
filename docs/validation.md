@@ -82,10 +82,12 @@ Publish a versioned UTF-8 results file with one row per run and a concise Markdo
 |---|---|
 | Capture, approval, scope, retirement, pause | `tests/test_lessons.py` |
 | Survival, recheck and rescue across skill updates | `tests/test_skill_updates.py` |
-| Recall and false alarms | `bench/lessons_recall.py`, 14 authored lessons. Cue reuse 14/14, paraphrase 8/14 (formerly 2/14), unrelated requests 0/10. Authored development cases, not an independent holdout |
+| Right lesson, wrong reminders and silence on everyday requests | `bench/recall_everyday.py --check`, 129 lessons, 50 final requests written after the design. [Results](results.md#does-the-right-lesson-come-back) |
+| Rules in other words, with and without Haiku's search words | `bench/recall_learned.py --check`, 139 rules |
+| Recall and false alarms with hand-picked words | `bench/lessons_recall.py`, 14 authored lessons. Cue reuse 14/14, paraphrase 8/14 (formerly 2/14), unrelated requests 0/10. Authored development cases, not an independent holdout |
 | Real Claude Code hooks with a scripted model | `bench/lessons_smoke.py`, `bench/skill_update_smoke.py`, `bench/judge_smoke.py` |
 | Learning on real published sessions, with answer keys, an unseen project and false lessons to test the matcher | `bench/real_sessions.py held-out --compare`, live, before each release that changes learning. [Results](results.md#on-real-sessions) |
-| What is worth learning, from messages and from failures | `bench/what_to_learn.py`, with `--unseen` and `--fixes`. [Results](results.md#what-should-be-learned) |
+| What is worth learning, from messages and from failures | `bench/what_to_learn.py`, with `--unseen`, `--statements` and `--fixes`. [Results](results.md#what-should-be-learned) |
 | Contextual recall, ambiguous near-misses and explicit format exception | `bench/recall_challenge.py --check`: 11 authored positive prompts and 11 controls. Development cases used to tune matching, not a blind holdout. |
 | Additional paraphrase probes | `bench/recall_followups.py --check`: 6/11 positives and 0/11 triggered controls after correcting two ambiguous negative cues. Remaining misses are published. |
 | Contributed frontend testing cases | `bench/recall_frontend_testing.py --check`: 5/5 first prompts, 3/5 follow-ups, 6 extra reminders and 3/5 controls wrongly triggered. Written by an outside contributor and not used to tune matching. The check fails only if results get worse. |

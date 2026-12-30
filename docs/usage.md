@@ -162,6 +162,13 @@ A lesson is one instruction in any domain: a preference, rule, fix, pitfall, rec
 
 **What its answer can do.** A rule you stated is used at once. One answer can hold up to three fixes. A fix is used at once in this project only if every command it quotes was really run and one of them worked. It applies everywhere when a second session shows it again. A habit is used once it shows in three sessions, unless it pushes, publishes, sends or deletes something. Anything else waits.
 
+**How a lesson comes back**
+
+- **At the start of a session** Claude gets a list of your lessons, up to about 3,000 characters.
+- **When a skill runs** Claude gets the lessons linked to it, and is told to follow them where the skill says otherwise.
+- **When a request clearly fits**, Claude gets a reminder. That takes two matching words, or one you chose with `--when`.
+- **When it may fit**, Claude is offered up to 5 lessons it has not seen in the session and decides itself. Haiku's search words help to find them.
+
 **Turn it off.** `lesson judge off`, or ask Claude to do it. `lesson judge` shows whether the last call worked. `SKILLREFIT_REFLECT=off` stops steps 2 and 3. A message that was not answered yet is kept locally for up to seven days and then removed.
 
 Inside a Claude Code session, a lesson counts as yours only if it quotes words you typed. Otherwise it stays pending until Claude sees it again in a different session. Lessons apply to all projects unless saved with `--project`.

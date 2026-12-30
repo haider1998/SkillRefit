@@ -67,6 +67,34 @@ class LessonsFixture:
 
 
 class Lessons(LessonsFixture, unittest.TestCase):
+    def test_a_lesson_outside_a_full_list_is_found_for_a_related_request(self):
+        rule, near = "Keep button text to two words.", "Other saved lessons"
+        self.cli("add", rule, "--source", "user")
+        with closing(sqlite3.connect(self.root / "data/lessons/lessons.db")) as db, db:
+            db.execute("UPDATE lessons SET triggers=triggers||' screen form', cues='', created=1")
+        self.hook(self.a, "small", "SessionStart")
+        self.assertNotIn(near, self.say(self.a, "small", "Design a new screen for the app"))  # Listed already.
+        with closing(sqlite3.connect(self.root / "data/lessons/lessons.db")) as db, db:
+            db.executemany("INSERT INTO lessons(id,text,scope,skill,triggers,status,source,created,kind,cues,tool,always,origin) "
+                           "VALUES(?,?,'global','',?,'active','user',9,'rule','','',0,'')",
+                           [(f"{n:08x}", f"Plant{word} grows beside river{word} under quiet{word} moonlight near old{word} walls",
+                             f"plant{word}") for n, word in enumerate(a + b for a in "bcdfghjk" for b in "aeiouyrl")])
+        self.assertNotIn(rule, self.hook(self.a, "big", "SessionStart"))
+        self.assertIn(rule, self.say(self.a, "big", "Design new screens for the app"))
+        self.assertNotIn(rule, self.say(self.a, "big", "Design another screen"))  # Once in a session.
+        self.assertEqual("", self.say(self.a, "big", "Explain quantum tunnelling"))
+
+    def test_one_shared_word_offers_a_lesson_and_two_remind_of_it(self):
+        self.hook(self.a, "s", "SessionStart")
+        rule = "Put the price table after the scope section."
+        self.cli("add", rule, "--source", "user")  # Saved elsewhere while this session runs.
+        self.assertIn("only if it fits", self.say(self.a, "s", "What is the scope of this function?"))
+        self.assertEqual("", self.say(self.a, "s", "Widen the scope of the search"))
+        self.assertIn("Apply them where relevant", self.say(self.a, "s", "Write the price section"))
+        # A word someone chose for the lesson is enough by itself.
+        self.cli("add", "Start in Figma.", "--source", "user", "--when", "homepage")
+        self.assertIn("Apply them where relevant", self.say(self.a, "s", "Build a homepage"))
+
     def test_preference_follows_the_user_to_another_project_and_skill(self):
         self.say(self.a, "1", "Build me a website. From now on, always use Figma or Google Stitch for design.")
         self.hook(self.a, "1", "PostToolUse", tool_name="Skill", tool_input={"skill": "frontend-design"})

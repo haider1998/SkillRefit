@@ -14,18 +14,24 @@ import time
 MODEL = "haiku"  # Claude Code's name for the newest Haiku, so a better one is used without a release here.
 REST = 86400  # After a failed call, wait a day before trying again.
 TEXT = {"type": "string"}
-SCHEMA = {"type": "object", "additionalProperties": False, "required": ["rule", "skills", "this_project", "fixes", "same_as"],
+SCHEMA = {"type": "object", "additionalProperties": False, "required": ["rule", "skills", "this_project", "fixes", "same_as", "when"],
           "properties": {"rule": TEXT, "skills": {"type": "array", "items": TEXT}, "this_project": {"type": "boolean"},
-                         "fixes": {"type": "array", "items": TEXT}, "same_as": TEXT}}
+                         "fixes": {"type": "array", "items": TEXT}, "same_as": TEXT, "when": TEXT}}
 SYSTEM = """You read what a user typed to an AI assistant, the skills that ran for it, and commands that failed \
 before something else worked. Decide what is worth keeping for later, different jobs. Most turns teach nothing.
 
 "rule": did the user state a lasting rule about how they want work done, one that would still hold if the job were a \
 different one? If so, give that rule alone in one or two short sentences, in the user's own words. Keep its \
 conditions, exceptions and examples, and who or what it is for: how to write to one person is not how to write to \
-everyone. Leave out this job's names, figures and content. In "skills" list which of the \
+everyone. Leave out this job's names, figures and content. People often just say how they \
+or their team work, without "always", and often as a complaint about the result: "Clients get lost in that. We number \
+our pages." The second sentence is a lasting rule. "We changed the date to June" is not: it is a fact about one job. In "skills" list which of the \
 skills that ran the rule is about, or none if it is general. Set "this_project" only if they limited it to the \
 current project.
+
+"when": for a rule, 10 to 15 single words that a later request may contain when the rule applies, though the rule \
+itself does not: the kind of task, the thing being made, everyday synonyms. No names or figures. Leave it empty \
+without a rule.
 
 Otherwise give an empty rule. That covers the job itself and its content, how the product or skill being built \
 should behave, limits to this chat, day or client, \
@@ -154,6 +160,7 @@ def record_rule(db, job, answer):
     ident = lessons.add(db, rule, job["project"] if answer.get("this_project") else "global")
     if not ident:
         return ""
+    expect(db, ident, answer.get("when"))
     for old in drafts:
         if old != ident:
             db.execute(hold, (old,))
@@ -161,6 +168,20 @@ def record_rule(db, job, answer):
                  + [name for name in answer["skills"] if name in job["question"]["skills"]])
     replaced = [row["id"] for row in lessons.supersede(db, ident, any_skill=True)[0]]
     return "" if ident in drafts else lessons.saved_note(ident, rule, "from the user's last message", replaced)
+
+
+def expect(db, ident, when):
+    """Let a request that shares no word with the rule find it. Two of these words must match, not one.
+
+    One word still recalls the rule if it is in both, so a passing word such as "back" no longer does.
+    """
+    import lessons
+    row = db.execute("SELECT text,cues,triggers FROM lessons WHERE id=?", (ident,)).fetchone()
+    more = lessons.words(re.sub(r"\S*@\S*", " ", lessons.scrub(when))) if isinstance(when, str) else []
+    if more and row["cues"] == row["triggers"]:  # Words someone chose stay.
+        own = lessons.words(row["text"])
+        db.execute("UPDATE lessons SET cues=?,triggers=? WHERE id=?",
+                   (" ".join(w for w in own if w in more), " ".join(dict.fromkeys(own + more)), ident))
 
 
 def confirm_fix(db, job, answer):

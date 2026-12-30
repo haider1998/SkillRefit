@@ -1,0 +1,559 @@
+{
+ "tuning": {
+  "related": [
+   [
+    "Build the pricing page for the new plan",
+    [
+     0,
+     1,
+     2,
+     3,
+     6,
+     9,
+     12,
+     17,
+     19,
+     20,
+     24,
+     45,
+     8
+    ]
+   ],
+   [
+    "Make a deck for Monday's investor call",
+    [
+     10,
+     11,
+     16,
+     23,
+     24,
+     26,
+     37,
+     41,
+     49
+    ]
+   ],
+   [
+    "Put together a spreadsheet of our March expenses",
+    [
+     4,
+     5,
+     13,
+     15,
+     21,
+     25,
+     38,
+     40,
+     47,
+     68
+    ]
+   ],
+   [
+    "Email the landlord about the heating",
+    [
+     14,
+     18,
+     22,
+     32,
+     52,
+     53
+    ]
+   ],
+   [
+    "Write a tweet about the summer sale",
+    [
+     18,
+     30,
+     31,
+     43,
+     53
+    ]
+   ],
+   [
+    "Add a phone number column to the customers table",
+    [
+     51,
+     44,
+     39
+    ]
+   ],
+   [
+    "Fix the test that fails now and then on CI",
+    [
+     35,
+     36
+    ]
+   ],
+   [
+    "Create the contact form",
+    [
+     8,
+     12,
+     19,
+     45,
+     46,
+     17
+    ]
+   ],
+   [
+    "Review this pull request",
+    [
+     54
+    ]
+   ],
+   [
+    "Write to the board about the delay",
+    [
+     14,
+     18,
+     34,
+     32,
+     53
+    ]
+   ],
+   [
+    "Draft the proposal for the Lisbon hotel",
+    [
+     55,
+     53,
+     29,
+     18
+    ]
+   ],
+   [
+    "Pull last week's orders from the database",
+    [
+     39,
+     44
+    ]
+   ],
+   [
+    "Make the menu for Saturday's wedding",
+    [
+     63
+    ]
+   ],
+   [
+    "Install the date library",
+    [
+     28
+    ]
+   ],
+   [
+    "Plan the shifts for next week",
+    [
+     59
+    ]
+   ],
+   [
+    "Write a job advert for a baker",
+    [
+     58,
+     18,
+     53
+    ]
+   ],
+   [
+    "Design a poster for the open day",
+    [
+     57,
+     6,
+     9,
+     24
+    ]
+   ],
+   [
+    "Quote the Brown family for a new bathroom",
+    [
+     60,
+     40
+    ]
+   ],
+   [
+    "Put the revenue chart on slide 4",
+    [
+     41,
+     16,
+     26,
+     23,
+     37
+    ]
+   ],
+   [
+    "Prepare the lesson on photosynthesis",
+    [
+     66
+    ]
+   ],
+   [
+    "Translate the leaflet for our customers",
+    [
+     64,
+     29
+    ]
+   ],
+   [
+    "Add the search feature to the app",
+    [
+     35,
+     45,
+     42,
+     8,
+     19,
+     67
+    ]
+   ],
+   [
+    "Style the login screen",
+    [
+     12,
+     6,
+     19,
+     9,
+     45,
+     0,
+     1,
+     2,
+     3,
+     20
+    ]
+   ],
+   [
+    "Write the board paper on the merger",
+    [
+     65,
+     29,
+     53,
+     34
+    ]
+   ],
+   [
+    "Rename the photos from the summer party",
+    [
+     61
+    ]
+   ],
+   [
+    "Create an invoice for the printer order",
+    [
+     7,
+     40,
+     60
+    ]
+   ],
+   [
+    "Make a table of the lab results for the article",
+    [
+     62
+    ]
+   ],
+   [
+    "Write a reply to our client in Madrid",
+    [
+     33,
+     14,
+     18,
+     52
+    ]
+   ],
+   [
+    "Fill in my travel costs from Berlin",
+    [
+     68
+    ]
+   ],
+   [
+    "Write a page about our history for the site",
+    [
+     0,
+     1,
+     2,
+     20,
+     17,
+     24,
+     53,
+     18
+    ]
+   ]
+  ],
+  "unrelated": [
+   "Explain how DNS works",
+   "Why is my laptop fan so loud?",
+   "Summarise this article in three points",
+   "What's the difference between TCP and UDP?",
+   "Find the bug that crashes the importer",
+   "Convert this video to mp4",
+   "How do I exit vim?",
+   "Rename getUser to fetchUser everywhere",
+   "What does this error mean?",
+   "Merge main into my branch",
+   "Give me ideas for a birthday present",
+   "Speed up the nightly backup",
+   "Check whether the server is still running",
+   "Compare these two phones for me",
+   "Delete the old log files",
+   "What happened in the last meeting?",
+   "Undo the last change",
+   "Set up SSH keys on the new machine",
+   "How many people live in Oslo?",
+   "Show me the biggest folders on this disk",
+   "Turn this list into alphabetical order",
+   "Is this contract clause fair?",
+   "Run the build again",
+   "Teach me the basics of chess",
+   "Which of these laptops should I buy?",
+   "Clean up unused imports",
+   "Start the dev server",
+   "Find out why memory use keeps growing",
+   "Book ideas for a long flight",
+   "Explain this regular expression"
+  ]
+ },
+ "final": {
+  "related": [
+   [
+    "Add a settings page to the dashboard",
+    [
+     0,
+     1,
+     2,
+     3,
+     8,
+     9,
+     12,
+     17,
+     19,
+     20,
+     24,
+     45
+    ]
+   ],
+   [
+    "Turn these notes into slides for Thursday",
+    [
+     10,
+     11,
+     16,
+     23,
+     24,
+     26,
+     37,
+     49
+    ]
+   ],
+   [
+    "Track the club's income in Excel",
+    [
+     4,
+     5,
+     13,
+     15,
+     21,
+     25,
+     38,
+     47
+    ]
+   ],
+   [
+    "Tell the tenants by mail that the lift is broken",
+    [
+     14,
+     18,
+     22,
+     32,
+     52,
+     53
+    ]
+   ],
+   [
+    "Announce the new cake flavour on Instagram",
+    [
+     18,
+     30,
+     31,
+     43,
+     53
+    ]
+   ],
+   [
+    "Drop the unused address table",
+    [
+     51
+    ]
+   ],
+   [
+    "Count the users who signed up in May with SQL",
+    [
+     39,
+     44
+    ]
+   ],
+   [
+    "The checkout test sometimes times out",
+    [
+     36,
+     35
+    ]
+   ],
+   [
+    "Let people edit their profile",
+    [
+     46,
+     45,
+     8,
+     12,
+     19,
+     17
+    ]
+   ],
+   [
+    "Look over my changes before I merge",
+    [
+     54
+    ]
+   ],
+   [
+    "Prepare the pricing for the Nowak kitchen job",
+    [
+     60,
+     40,
+     55
+    ]
+   ],
+   [
+    "Write the offer for the school's new roof",
+    [
+     55,
+     60,
+     53,
+     29
+    ]
+   ],
+   [
+    "Update the lunch card with the new soup",
+    [
+     63
+    ]
+   ],
+   [
+    "Add lodash to the project",
+    [
+     28
+    ]
+   ],
+   [
+    "Who works when in the week of 12 May? Make the plan",
+    [
+     59
+    ]
+   ],
+   [
+    "Look for a new receptionist, write the ad",
+    [
+     58,
+     18,
+     53
+    ]
+   ],
+   [
+    "Make a flyer to hang in the window for the flea market",
+    [
+     57,
+     24,
+     6
+    ]
+   ],
+   [
+    "Show sales per region as bars in the presentation",
+    [
+     41,
+     16,
+     26,
+     37,
+     11
+    ]
+   ],
+   [
+    "Plan a class about the French Revolution",
+    [
+     66
+    ]
+   ],
+   [
+    "Put the user manual into Polish for our buyers",
+    [
+     64
+    ]
+   ],
+   [
+    "Bill the garage for the brake parts",
+    [
+     7,
+     40,
+     60,
+     38
+    ]
+   ],
+   [
+    "Answer the lawyer in Seville",
+    [
+     33,
+     14,
+     18,
+     52
+    ]
+   ],
+   [
+    "List the taxi and hotel costs of the Vienna trip",
+    [
+     68,
+     38,
+     4,
+     13
+    ]
+   ],
+   [
+    "Sort the pictures from the staff outing",
+    [
+     61
+    ]
+   ],
+   [
+    "Prepare the report for the directors' meeting",
+    [
+     65,
+     29,
+     53,
+     50
+    ]
+   ]
+  ],
+  "unrelated": [
+   "What's the capital of Australia?",
+   "Find where the config gets loaded",
+   "Explain recursion to a ten-year-old",
+   "Is it safe to update to Python 3.14?",
+   "Cancel the running job",
+   "Which files changed since yesterday?",
+   "Recommend a podcast about history",
+   "Why does the build take so long?",
+   "Generate a random password generator script",
+   "How do I back up my phone?",
+   "Split this file into smaller modules",
+   "What's a good stretch for back pain?",
+   "Rebase onto the latest main",
+   "Can you see the screenshot I pasted?",
+   "Look up the opening hours of the museum",
+   "Add a retry to the upload function",
+   "How far is the moon?",
+   "Kill whatever is using port 8080",
+   "Give me a quick recap of the plot of Dune",
+   "Decode this base64 string",
+   "Which plants survive in the dark?",
+   "Profile the image resizer",
+   "Write a haiku about rain",
+   "Remove the feature flag for beta users",
+   "Tell me when the download is finished"
+  ]
+ }
+}

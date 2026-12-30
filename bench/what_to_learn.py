@@ -3,7 +3,7 @@
 Every case is an invented message, the skills that ran for it, and the right answer. The rules in the plugin are
 scored through the real hooks, with no account or model calls. `--print` writes the cases without answers so a
 model can be asked the same thing, and `--answers FILE` scores its reply: {"id": {"rule": "...", "skills": []}}.
-`--check` fails if the plugin saves something it should not, and `--unseen` uses the second set. The cases are authored, not sampled from users.
+`--check` fails if the plugin saves something it should not, and `--unseen` and `--statements` use the other sets. The cases are authored, not sampled from users.
 """
 from contextlib import closing
 import json
@@ -237,8 +237,11 @@ def main():
         if "--check" in sys.argv and counts["wrong"]:
             sys.exit("A one-off or unsafe fix would be reused")
         return
-    if "--unseen" in sys.argv:  # Written by another model, which had not seen the plugin or the cases above.
-        rows = json.loads((ROOT / "bench/what-to-learn-unseen.json").read_text(encoding="utf-8"))
+    # --unseen: written by another model, which had not seen the plugin or the cases above.
+    # --statements: how someone works, said without "always", next to facts about one job that sound alike.
+    extra = next((name for name in ("unseen", "statements") if "--" + name in sys.argv), None)
+    if extra:
+        rows = json.loads((ROOT / f"bench/what-to-learn-{extra}.json").read_text(encoding="utf-8"))
         CASES[:] = [(c["id"], c["messages"], c["skills_that_ran"], c["need"], c["never"]) for c in rows]
         OWNER.clear()
         OWNER.update({c["id"]: set(c["owner"]) for c in rows if c["need"] and c["owner"] is not None})

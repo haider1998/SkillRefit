@@ -97,6 +97,26 @@ class SkillUpdates(LessonsFixture, unittest.TestCase):
         self.assertIn("docs/decisions", out)
         self.assertNotIn("closest line", out)
 
+    def uses(self):
+        with closing(sqlite3.connect(self.root / "data/lessons/lessons.db")) as db:
+            return db.execute("SELECT sum(uses) FROM lessons").fetchone()[0]
+
+    def test_the_users_lesson_outranks_the_skill_that_runs(self):
+        self.install("1.0.0", BODY)
+        self.say(self.a, "1", "From now on, put the customer name above the invoice total, because the accountant sorts the printed pages by hand.")
+        self.assertIn("follow these lessons, not the skill", self.use("1") + self.use("2"))
+        # A lesson with a long reason is still matched to the short line that disagrees.
+        self.install("2.0.0", BODY + "- Put the customer name below the total.\n- Print pages in colour.\n")
+        out = self.use("3")
+        self.assertIn("Put the customer name below the total.", out)
+        self.assertNotIn("colour", out)
+        self.assertIn("the current request and project rules take priority", out)
+        # Listed for the message, then again for the skill: one session, one reuse.
+        before = self.uses()
+        self.say(self.a, "4", "Put the customer name on the invoice total page")
+        self.assertIn("accountant", self.use("4"))
+        self.assertEqual(before + 1, self.uses())
+
     def test_clash_is_named_even_if_the_session_already_listed_the_lesson(self):
         self.install("1.0.0", BODY)
         self.say(self.a, "1", "From now on, use rounded buttons.")

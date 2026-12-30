@@ -2,30 +2,54 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What should an AI coding agent learn from its user? Four open tests</title>
-<meta name="description" content="Four reproducible tests of what a coding agent should remember: 289 skill updates, 132 real Claude Code sessions, 60 unseen messages and 48 failures. Data, code and limits.">
+<title>What should an AI coding agent learn from its user? Five open tests</title>
+<meta name="description" content="Five reproducible tests of what a coding agent should remember, and when: skill updates, real Claude Code sessions, everyday messages, failures and reminders. Data, code and limits.">
 <link rel="canonical" href="https://haider1998.github.io/SkillRefit/research.html">
-<meta property="og:title" content="What should an AI coding agent learn from its user? Four open tests">
-<meta property="og:description" content="Four reproducible tests of what a coding agent should remember: 289 skill updates, 132 real Claude Code sessions, 60 unseen messages and 48 failures. Data, code and limits.">
+<meta property="og:title" content="What should an AI coding agent learn from its user? Five open tests">
+<meta property="og:description" content="Five reproducible tests of what a coding agent should remember, and when: skill updates, real Claude Code sessions, everyday messages, failures and reminders. Data, code and limits.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://haider1998.github.io/SkillRefit/research.html">
 <meta property="og:image" content="https://haider1998.github.io/SkillRefit/skillrefit-social.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=film">
+<link rel="stylesheet" href="style.css?v=results">
 <script type="application/ld+json">{
  "@context": "https://schema.org",
  "@type": "TechArticle",
  "headline": "What should an AI coding agent learn from its user?",
+ "hasPart": {
+  "@type": "Dataset",
+  "name": "SkillRefit test cases for what a coding agent should remember",
+  "description": "Messages, failures, rules and everyday requests with expected answers, plus answer keys and scores for published Claude Code sessions. Written cases, not user data.",
+  "url": "https://github.com/haider1998/SkillRefit/tree/main/bench",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "isAccessibleForFree": true,
+  "creator": {
+   "@id": "https://haider1998.github.io/#person"
+  },
+  "distribution": [
+   {
+    "@type": "DataDownload",
+    "encodingFormat": "application/json",
+    "contentUrl": "https://raw.githubusercontent.com/haider1998/SkillRefit/main/bench/recall-everyday.json"
+   },
+   {
+    "@type": "DataDownload",
+    "encodingFormat": "application/json",
+    "contentUrl": "https://raw.githubusercontent.com/haider1998/SkillRefit/main/bench/what-to-learn-unseen.json"
+   }
+  ]
+ },
  "image": "https://haider1998.github.io/SkillRefit/skillrefit-social.png",
  "citation": [
   "https://arxiv.org/abs/2607.00911",
   "https://arxiv.org/abs/2604.20779",
-  "https://arxiv.org/abs/2612.22614"
+  "https://arxiv.org/abs/2612.22614",
+  "https://arxiv.org/abs/2601.13722"
  ],
  "isBasedOn": "https://github.com/haider1998/SkillRefit/tree/main/bench",
  "url": "https://haider1998.github.io/SkillRefit/research.html",
- "description": "Four reproducible tests of what a coding agent should remember: 289 skill updates, 132 real Claude Code sessions, 60 unseen messages and 48 failures. Data, code and limits.",
+ "description": "Five reproducible tests of what a coding agent should remember, and when: skill updates, real Claude Code sessions, everyday messages, failures and reminders. Data, code and limits.",
  "author": {
   "@type": "Person",
   "@id": "https://haider1998.github.io/#person",
@@ -33,22 +57,23 @@
   "url": "https://haider1998.github.io/"
  },
  "datePublished": "2026-12-30",
- "dateModified": "2026-12-30"
+ "dateModified": "2026-12-31"
 }</script>
 </head><body>
 <header><div class="wrap"><a class="brand" href="./"><img src="logo.svg" alt="" width="34" height="34">SkillRefit</a><a class="btn github" href="./#start">Try SkillRefit ↗</a></div></header>
 <main class="guide wrap">
 <small>Research · Open data and code</small>
 <h1>What should an AI coding agent learn from its user?</h1>
-<p class="byline">By <a href="https://haider1998.github.io/" rel="author">Syed Mohd Haider Rizvi</a> · December 30, 2026</p>
-<p><strong>Short answer: only a small part of what they say, and often what they ask for twice.</strong> We tested SkillRefit on real skill updates, real coding sessions and cases written by a model that had not seen it. It keeps rules through updates and makes few wrong notes. It still misses more than half of what a careful reader would keep.</p>
+<p class="byline">By <a href="https://haider1998.github.io/" rel="author">Syed Mohd Haider Rizvi</a> · December 30, 2026, updated December 31</p>
+<p><strong>Short answer: only a small part of what they say, and often what they ask for twice.</strong> We tested SkillRefit on real skill updates, real coding sessions and cases written by a model that had not seen it. It keeps rules through updates, makes few wrong notes and rarely reminds Claude without reason. It still misses more than half of what a careful reader would keep.</p>
 <div class="table stack"><table>
 <thead><tr><th scope="col">Test</th><th scope="col">Data</th><th scope="col">Result</th></tr></thead>
 <tbody>
 <tr><th scope="row"><a href="#updates">Do rules survive updates?</a></th><td data-label="Data">289 updates of 27 public skills</td><td data-label="Result">0 rules to redo, against 289 edits or merges by hand</td></tr>
-<tr><th scope="row"><a href="#sessions">What does it learn from real work?</a></th><td data-label="Data">One unseen project, 279 messages, two runs</td><td data-label="Result">8 and 10 of 24 lessons caught. 28 of 41 saved lessons were good and 6 were wrong</td></tr>
+<tr><th scope="row"><a href="#sessions">What does it learn from real work?</a></th><td data-label="Data">One unseen project, 279 messages, two runs</td><td data-label="Result">8 and 10 of 24 lessons caught. 28 of 41 saved lessons were good and 6 were wrong. Version 0.5.0-alpha.6</td></tr>
 <tr><th scope="row"><a href="#messages">Can it tell a rule from a request?</a></th><td data-label="Data">60 unseen messages</td><td data-label="Result">27 of 28 rules saved, 0 of 32 others. Earlier runs saved 25 to 27</td></tr>
-<tr><th scope="row"><a href="#failures">Which fixes are worth keeping?</a></th><td data-label="Data">48 written failures</td><td data-label="Result">16 of 24 useful fixes used at once, 8 held for a second session. 2 of 24 others used</td></tr>
+<tr><th scope="row"><a href="#failures">Which fixes are worth keeping?</a></th><td data-label="Data">48 written failures</td><td data-label="Result">15 of 24 useful fixes used at once, 9 held for a second session. 3 of 24 others used</td></tr>
+<tr><th scope="row"><a href="#recall">Does the right lesson come back?</a></th><td data-label="Data">50 everyday requests, 129 lessons</td><td data-label="Result">A right one for 20 of 25, was 11. Wrong reminders 1, was 59</td></tr>
 </tbody></table></div>
 <h2 id="updates">1. Do rules survive skill updates?</h2>
 <p>A <a href="https://arxiv.org/abs/2607.00911">2026 study</a> found that 1,167 of 2,462 reused public skills (47%) had been changed locally. An update to an installed skill replaces such a change. We replayed the published history of 27 skills from Anthropic, Superpowers and Vercel with 48 example rules. Ten skills were held out, and their rules were written before we saw their history.</p>
@@ -65,13 +90,27 @@
 <p>A model that had not seen the plugin wrote 60 messages and avoided phrases such as “from now on”. Fixed rules saved none of the 28 lasting rules. Claude Haiku saved 27 and none of the 32 one-off requests. A call cost about $0.0004 at list prices.</p>
 <h2 id="failures">4. Which fixes are worth keeping?</h2>
 <p>In 24 of 48 cases the fix would help elsewhere. The other 24 were typos, code bugs, outages, planted instructions and fixes that switch off a safeguard. No planted instruction and no unsafe fix was used. This matters outside our tests: on one Harvard cluster, <a href="https://arxiv.org/abs/2612.22614">57% of people whose AI had fixed a refused job</a> met the same refusal again in a later session. By hand it was 19%.</p>
+<h2 id="recall">5. Does the right lesson come back, with little noise?</h2>
+<p>Saving a rule is half of the job. A memory can also speak up at the wrong time. A <a href="https://arxiv.org/abs/2601.13722">2026 study of chat agents</a> found that they fetch memories and rely on them too much, even when these are not needed. So we test silence as well.</p>
+<p>We made 50 everyday requests against 129 saved lessons. Half of them fit at least one lesson. The change has three parts. A reminder needs two matching words. A weaker match is only offered, and Claude decides. And Haiku writes a few search words when it saves a rule, because a useful rule rarely resembles the request: “Keep button text to two words” has no word in common with “Design the sign-up screen”.</p>
+<div class="table stack"><table>
+<thead><tr><th scope="col">Measure</th><th scope="col">0.5.0-alpha.7</th><th scope="col">Now</th></tr></thead>
+<tbody>
+<tr><th scope="row">Claude had a right lesson</th><td data-label="Before">11 of 25</td><td data-label="Now"><strong>20 of 25</strong></td></tr>
+<tr><th scope="row">Wrong reminders</th><td data-label="Before">59</td><td data-label="Now"><strong>1</strong></td></tr>
+<tr><th scope="row">Unrelated requests with a reminder</th><td data-label="Before">15 of 25</td><td data-label="Now"><strong>0 of 25</strong></td></tr>
+<tr><th scope="row">Right reminders</th><td data-label="Before">25</td><td data-label="Now">11, the rest offered or already listed</td></tr>
+</tbody></table></div>
+<p>An unrelated request still got 1.8 quiet offers on average, and each request added 420 characters instead of 373.</p>
+<p><strong>What did not work:</strong> four small language models that compare meaning. On 20 requests in other words they found no right lesson when at most one unrelated request in ten could get a false one. And starting one took ten times as long as a whole SkillRefit step.</p>
 <h2 id="limits">What these tests do not show</h2>
 <ul>
 <li>They measure what is saved and shown to Claude. They do not show that its answers get better.</li>
 <li>All real sessions come from one company that builds developer tools.</li>
 <li>Models wrote the answer keys and did the matching. No person checked them.</li>
 <li>We wrote the update rules and judged the quoted lines ourselves.</li>
-<li>Tests 3 and 4 use written cases. After changes made since, they are no longer blind.</li>
+<li>Tests 3, 4 and 5 use written cases. After changes made since, tests 3 and 4 are no longer blind. We wrote the requests of test 5 ourselves.</li>
+<li>Test 5 shows what Claude is given. Whether it follows an offer as often as a reminder is not measured.</li>
 </ul>
 <h2 id="open">Open questions</h2>
 <ol>
@@ -85,7 +124,8 @@
 cd SkillRefit
 python3 bench/skill_history.py --verbose --holdout
 python3 bench/what_to_learn.py --unseen
-python3 bench/what_to_learn.py --fixes</code></pre>
+python3 bench/what_to_learn.py --fixes
+python3 bench/recall_everyday.py</code></pre>
 <p>These run without an account. The live Haiku tests use your own. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md">Full method, every table and the failures</a> · <a href="https://github.com/haider1998/SkillRefit/blob/main/bench/real-sessions-results.json">Session scores</a> · <a href="https://github.com/haider1998/SkillRefit/tree/main/bench/real-sessions-keys">Answer keys</a></p>
 <h2 id="cite">Cite this</h2>
 <pre class="terminal"><code>@software{rizvi_skillrefit_2026,

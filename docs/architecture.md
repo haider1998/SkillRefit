@@ -176,9 +176,11 @@ installed skills ── read only ─┘ content hash, previous text, review ans
 | Rules first, then Haiku, then Claude itself | The cheapest step that can decide does. Fixed phrases alone found 0 of 28 rules in everyday wording. |
 | One store, with skills as labels | A rule can belong to several skills. Separate stores would copy it or lose it. |
 | Use what Claude Code provides | A background hook runs the model, `haiku` names the newest one, and the user's own sign-in pays. No server, key or model code here. |
+| Two levels: a reminder for a strong match, an offer for a weak one | Agents [over-attend to memories even when these are not needed](https://arxiv.org/abs/2601.13722). A weak match is still worth showing if Claude may ignore it. |
+| Haiku writes search words when it saves a rule | A useful rule rarely resembles the request it applies to. Four small embedding models found none of 20 such rules when at most one unrelated request in ten could get a false one, so there are no embeddings. |
 | A queue holds the message until it is answered | Closing Claude early must not lose a lesson. |
 | Haiku's fixes must quote commands that were really run | Error text can carry planted instructions. |
 | Agent-inferred lessons wait for a second session | Tool output can carry planted instructions. |
 | One item per lesson with its own ID | Updates stay local and reversible, with no rewriting of a whole playbook. |
 
-Limits: recall by keyword is weak on paraphrases, the session index is capped at about 3,000 characters, and approval relies on Claude asking and on the Bash permission prompt.
+Limits: recall by keyword is weak on paraphrases, the session index is capped at about 3,000 characters (beyond it, SQLite full-text search offers Claude the closest lessons), and approval relies on Claude asking and on the Bash permission prompt.

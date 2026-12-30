@@ -13,9 +13,9 @@
 <meta property="og:image" content="https://haider1998.github.io/SkillRefit/skillrefit-social.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=film">
+<link rel="stylesheet" href="style.css?v=results">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"claude-mem, claude-reflect, claude-smart or SkillRefit: which one do you need?","url":"https://haider1998.github.io/SkillRefit/memory-comparison.html","description":"claude-mem recalls past sessions. claude-reflect writes CLAUDE.md rules. claude-smart also runs in Codex. SkillRefit personalizes installed skills. Compare all four.","author":{"@type":"Person","@id":"https://haider1998.github.io/#person","name":"Syed Mohd Haider Rizvi","url":"https://haider1998.github.io/"},"datePublished":"2026-12-27","dateModified":"2026-12-30","about":{"@type":"SoftwareApplication","name":"SkillRefit","url":"https://haider1998.github.io/SkillRefit/"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"claude-mem, claude-reflect, claude-smart or SkillRefit: which one do you need?","url":"https://haider1998.github.io/SkillRefit/memory-comparison.html","description":"claude-mem recalls past sessions. claude-reflect writes CLAUDE.md rules. claude-smart also runs in Codex. SkillRefit personalizes installed skills. Compare all four.","author":{"@type":"Person","@id":"https://haider1998.github.io/#person","name":"Syed Mohd Haider Rizvi","url":"https://haider1998.github.io/"},"datePublished":"2026-12-27","dateModified":"2026-12-31","about":{"@type":"SoftwareApplication","name":"SkillRefit","url":"https://haider1998.github.io/SkillRefit/"}}
 </script>
 </head>
 <body>
@@ -23,7 +23,7 @@
 <main class="guide wrap">
 <small>Practical guide · Alpha</small>
 <h1>claude-mem, claude-reflect, claude-smart or SkillRefit: which one do you need?</h1>
-<p>Want searchable history? Choose claude-mem. Want your rules in a file you can read and commit? Choose claude-reflect. Work in Codex or OpenCode too? Look at claude-smart. Choose SkillRefit if you rely on skills other people maintain and want them to work your way. We have not run these tools against each other.</p>
+<p>Want searchable history? Choose claude-mem. Want your rules in a file you can read and commit? Choose claude-reflect. Work in Codex or OpenCode too? Look at claude-smart. Choose SkillRefit if you rely on skills other people maintain and want them to work your way. We have not ranked them. <a href="#experiment">Here is why</a>.</p>
 <h2 id="others">Side by side</h2>
 <p>All four are open source and learn from your sessions. They solve different problems. This is what each project’s README said on December 29, 2026.</p>
 <div class="table"><table>
@@ -57,26 +57,18 @@ checked   fingerprint of the skill text</code></pre>
 <h2>What about CLAUDE.md?</h2>
 <p>You can write a rule for all projects by hand in <code>~/.claude/CLAUDE.md</code>. It loads in every session. That is a good place for a few stable rules. SkillRefit is for rules that belong to a skill, that you would rather not file and maintain yourself.</p>
 <h2>What SkillRefit can’t promise</h2>
-<p>It gives Claude your rule at the right moment. Claude can still ignore it. The comparison with a skill’s text counts shared words and works in English, so it can miss a clash in other words. We have not measured whether Claude’s answers get better.</p>
-<h2 id="experiment">What the published comparison measured</h2>
-<p>In the SkillRefit 0.4 scripted comparison, five repeats of four follow-up tasks measured whether the desired context arrived before Claude read a linked memory note.</p>
-<div class="benchmark">
-<div class="bar">Native memory before lookup <strong>0 / 4</strong></div>
-<div class="track native"><div style="width:0%"></div></div>
-<div class="bar">Native memory + SkillRefit before lookup <strong>4 / 4</strong></div>
-<div class="track"><div class="full"></div></div>
-<p>Both reached 4 / 4 after the note read. SkillRefit issued zero reminders in the two tested exceptions per run.</p>
-</div>
-<p>The updated build added a median 1.63 seconds across four follow-ups versus native memory. The test used real CLI hooks, identical linked notes and scripted decisions. Live task success, token savings and cost savings remain unmeasured. These results predate the current 0.5 alpha.</p>
-<p><a href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md">Read the method, raw measurements and limitations ↗</a></p>
+<p>It gives Claude your rule when it seems to fit. It can miss that moment, and Claude can still ignore the rule. The comparison with a skill’s text counts shared words and works in English, so it can miss a clash in other words. We have not measured whether Claude’s answers get better.</p>
+<h2 id="experiment">Which one is better?</h2>
+<p><strong>Nobody can say yet, including us.</strong> We ran practice chats with all four to prepare a fair test. They showed faults in our setup and do not rank the tools. The <a href="https://github.com/haider1998/SkillRefit/blob/main/bench/head-to-head.md">plan for the real test</a> is public, including the groups we expect to lose.</p>
+<p>What we have measured is SkillRefit against its own last version. With 129 lessons saved, Claude had a right one for 20 of 25 everyday requests, up from 11, and got 1 wrong reminder instead of 59. <a href="./#results">See all results</a>, with what is still unknown.</p>
 <h2>Try it in a fresh session</h2>
 <p>Run the <a href="./#demo?notes=0">meeting recap demo</a> to see the reminder and its exceptions. For a real evaluation, try two disposable projects with the same starting conditions, one with native memory and one with native memory plus SkillRefit. Give both the same preference and allow normal memory reads. Open a fresh session with a new task and compare the output, time spent and any repeated corrections.</p>
 <blockquote>Draft meeting minutes. We chose Friday. Sam will book a room.</blockquote>
 <p>Try a plain-text recap as an exception too. Inspect the generated result. Context delivery alone does not guarantee that Claude follows the lesson.</p>
 <h2>Understand the trade-offs</h2>
-<p>Reminders can add context and tokens. A small Claude Haiku call runs in the background when fixed rules cannot decide what to learn. If it cannot run, Claude takes up to three extra turns per session. Local cue matching can miss paraphrases. Usage and diagnostics are opt-in for new installations. Existing settings are preserved and can be disabled before setup. Local lessons, skill text and recent scrubbed prompt excerpts can contain sensitive information, and relevant reminders enter Claude’s context.</p>
+<p>Reminders can add context and tokens. A small Claude Haiku call runs in the background when fixed rules cannot decide what to learn. If it cannot run, Claude takes up to three extra turns per session. Matching can still miss a lesson. Usage and diagnostics are opt-in for new installations. Existing settings are preserved and can be disabled before setup. Local lessons, skill text and recent scrubbed prompt excerpts can contain sensitive information, and relevant reminders enter Claude’s context.</p>
 <p><a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics">Reporting and retention ↗</a> · <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#data-and-recovery">Pause, inspect and remove data ↗</a></p>
 <p><a class="btn" href="./#start">Start in one trusted project</a></p>
 </main>
-<footer class="wrap"><a href="./" class="brand"><img src="logo.svg" alt="" width="26" height="26">SkillRefit</a><a href="skills.html">Skill examples</a><a href="./#results">Benchmark</a><a href="https://github.com/haider1998/SkillRefit">GitHub ↗</a></footer>
+<footer class="wrap"><a href="./" class="brand"><img src="logo.svg" alt="" width="26" height="26">SkillRefit</a><a href="skills.html">Skill examples</a><a href="./#results">Results</a><a href="https://github.com/haider1998/SkillRefit">GitHub ↗</a></footer>
 </body></html>

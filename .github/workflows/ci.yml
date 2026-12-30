@@ -62,5 +62,7 @@ jobs:
       - run: python bench/recall_challenge.py --check
       - run: python bench/recall_followups.py --check
       - run: python bench/recall_frontend_testing.py --check
+      - run: python bench/recall_learned.py --check
+      - run: python bench/recall_everyday.py --check
       - run: python bench/what_to_learn.py --check
       - run: python bench/what_to_learn.py --fixes --check

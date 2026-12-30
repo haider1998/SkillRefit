@@ -52,6 +52,9 @@ class Install(LessonsFixture, unittest.TestCase):
         after = self.cli("status")
         self.assertNotIn("Open a new Claude Code session", after)
         self.assertIn("1 lesson(s)", after)
+        self.assertNotIn("Haiku is not asked", after)
+        self.env["CLAUDE_CODE_ENTRYPOINT"] = "sdk-cli"
+        self.assertIn("Haiku is not asked in scripted", self.cli("status"))
 
 
 if __name__ == "__main__":

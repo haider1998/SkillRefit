@@ -115,7 +115,7 @@ def html():
 <meta property="og:image" content="{URL}skillrefit-social.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=film">
+<link rel="stylesheet" href="style.css?v=results">
 <script src="guide.js" defer></script>
 <script type="application/ld+json">{data}</script>
 </head><body>
@@ -128,7 +128,7 @@ def html():
 {cards('')}
 <h2>How does SkillRefit learn?</h2>
 <p>{HOW}</p>
-<p><a href="{REPO}/blob/main/docs/usage.md">Enable adaptive learning ↗</a> · <a href="./#results">Benchmark ↗</a> · <a href="{REPO}/blob/main/bench/skill_guides.py">Offline replay ↗</a></p>
+<p><a href="{REPO}/blob/main/docs/usage.md">Enable adaptive learning ↗</a> · <a href="./#results">Results ↗</a> · <a href="{REPO}/blob/main/bench/skill_guides.py">Offline replay ↗</a></p>
 <img src="learning.svg" class="diagram-wide" width="960" height="304" alt="Two matching replies start a local trial. Plain text requests skip the reminder.">
 <p>{LIMIT}</p>
 """
@@ -228,19 +228,20 @@ def build():
 
 SkillRefit can store a verified test recovery as a project rule in local SQLite. An explicit npm request skips the pnpm reminder once. A switch to npm in package.json puts the rule on hold on the next matching request.
 
-- In scripted follow-ups, SkillRefit supplied the right context before a linked note was read in 4 of 4 cases. Native memory supplied it in 0 of 4 before the read and 4 of 4 afterward.
-- The test covers meeting headings and a checkout file path. It measures context delivery.
+- Auto memory keeps notes about one repository. SkillRefit keeps rules for each skill in every project, and compares them with the skill when it updates. Use both.
 
 ## Evidence and limitations
 
-- [Four open tests of what a coding agent should learn, with limits and open questions]({URL}research.html)
-- [What should be learned]({RAW}docs/results.md) — on 60 unseen messages, live calls to Claude Haiku 5.5 saved 25 of 28 lasting rules and fixed phrases saved 0. On 48 unseen failures, rules and Haiku used 15 of 24 useful fixes at once, kept 8 waiting and missed one. Four of 24 others were kept for that project by mistake. One live run.
-- [Replay of 289 published updates of 27 popular skills]({RAW}docs/results.md) — editing the installed file means 289 edits to redo, a fork 289 merges, SkillRefit no user action. On 10 held-out skills, 72 of 90 quoted skill lines were about the same subject as the rule and 18 were no use. Upkeep only. Effect on answer quality is unmeasured.
-- [Retry experiment]({URL}#retry-results) — SkillRefit on both sides, simulated tool events. A pnpm reminder appeared on 3/6 test requests after a verified retry versus 0/6 after failure alone. No reminders on 9 controls. Live command success and time savings are unknown.
-- [Reproduce all 15 pairs]({REPO}/blob/main/bench/retry_matrix.py)
+- [Results at a glance, with methods and limits]({RAW}docs/results.md)
+- [Five open tests of what a coding agent should learn, with open questions]({URL}research.html)
+- Right lesson, little noise: on 50 everyday requests with 129 saved lessons, Claude had a right lesson for 20 of 25 (11 in 0.5.0-alpha.7), wrong reminders fell from 59 to 1, and 0 of 25 unrelated requests got a reminder (was 15). Right reminders fell from 25 to 11, because weaker matches are now offered quietly, about 1.8 per unrelated request. The authors wrote the requests.
+- Rules in everyday words: Claude Haiku saved 27 of 28 lasting rules and 0 of 32 one-off requests, in 60 messages by a model that had not seen the plugin.
+- Skill updates: 289 published updates of 27 popular skills left 0 rules to redo, against 289 edits or 289 merges by hand.
+- Fixes after failures: of 24 useful ones, 15 were used at once and 9 held for a second session. 3 of 24 others were used by mistake.
+- Real sessions of one company, version 0.5.0-alpha.6, two runs: 8 and 10 of 24 lessons caught. Of 41 saved, 28 were good and 6 wrong.
+- Not measured: whether Claude's answers get better. Not known: whether SkillRefit is better than claude-mem, claude-reflect or claude-smart. Practice runs exist, no ranking. [Plan]({REPO}/blob/main/bench/head-to-head.md)
 
 - [Claude Code memory, SkillRefit, claude-mem, claude-reflect and claude-smart compared]({URL}memory-comparison.html) — practical alternatives and trade-offs.
-- [Test results and native memory comparison]({RAW}docs/results.md) — context delivery only. Live answer quality remains unmeasured.
 - [Offline replay]({REPO}/blob/main/bench/skill_guides.py) — real hooks with synthetic replies. No public skills or live models are run.
 - [Four interactive scenarios]({REPO}/blob/main/bench/scenarios.py)
 """
