@@ -2,8 +2,18 @@
 
 ## Unreleased
 
+### Improved
+
+- Far fewer wrong reminders. One shared word no longer makes one. It takes two, or a word chosen for the lesson. In 50 everyday requests with 129 lessons, wrong reminders fell from 59 to 1, and no unrelated request got one. In exchange, right reminders fell from 25 to 11. The others are now offered quietly or already in Claude's list. [Results and limits](docs/results.md#does-the-right-lesson-come-back)
+- The right lesson is found in other words. Haiku adds a few search words when it saves a rule, in the same call. If you have more lessons than Claude's list holds, a local search offers the closest for each message. Claude had a right lesson for 20 of 25 requests, up from 11. Nothing new to install.
+- Your lesson beats the skill. When a skill runs, Claude is told to follow your lesson where the two differ.
+- Haiku notices more rules said as plain statements, such as “We number our pages”: 35 of 36 in three runs, up from 31, with no wrong saves.
+- `/skillrefit:manage` says when Haiku is not asked, for example in `claude -p` runs.
+- The [results](docs/results.md) start with a one-page summary. Tests of older versions moved to [their own page](docs/results-history.md).
+
 ### Fixed
 
+- The website and the summary for AI tools showed older numbers in three places. They now match the results.
 - Updates work again. Claude Code could install SkillRefit from GitHub but never update it, because it [cannot yet refresh repositories in the Git format we use](https://github.com/anthropics/claude-code/issues/117873). The plugin list is now on our website. If you installed before this change, [switch once with two commands](README.md#install-check-update-remove). Your lessons stay. The note in alpha.5 that only older copies were affected was wrong.
 
 ## 0.5.0-alpha.7

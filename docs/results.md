@@ -1,4 +1,22 @@
-# SkillRefit validation results
+# SkillRefit results
+
+What we tested, what came out, and what we still do not know. Every number links to its method and can be checked by running a script. Numbers from versions before 0.5.0-alpha.5 are in [earlier results](results-history.md).
+
+## At a glance
+
+| Question | Result | Tested on |
+|---|---|---|
+| [Does Claude have the right lesson when it needs one?](#does-the-right-lesson-come-back) | **20 of 25** requests. It was 11 | 50 everyday requests we wrote, 129 lessons |
+| [Does it stay quiet otherwise?](#does-the-right-lesson-come-back) | **0 of 25** unrelated requests got a reminder. It was 15 | the same |
+| [Does it notice a rule said in everyday words?](#from-what-you-say) | **27 of 28** saved, and 0 of 32 one-off requests | 60 messages by a model that had not seen the plugin |
+| [Do your rules survive skill updates?](#what-does-each-way-of-customizing-a-skill-cost-you) | **0** rules to redo in 289 updates | published history of 27 popular skills |
+| [Does it keep fixes worth keeping?](#from-what-failed) | **15 of 24** used at once, 9 held for a second session. 3 of 24 others used by mistake | 48 failures written by a model |
+| [What does it learn from real work?](#on-real-sessions) | **8 and 10 of 24** lessons caught. Of 41 saved, 28 good and 6 wrong | published sessions of one company, two runs, 0.5.0-alpha.6 |
+| [How long does it take?](#cost-and-speed) | about **60 ms** per message, 85 ms with 500 lessons | one Mac |
+| Do Claude's answers get better? | **Not measured yet** | |
+| Is it better than claude-mem, claude-reflect or claude-smart? | **Not known yet.** We have [a plan](../bench/head-to-head.md), and only practice runs so far | |
+
+**How to read this.** Most tests use written cases, not real users. We wrote some of them and built the plugin. “It was” means 0.5.0-alpha.7.
 
 ## How big is the skill customization problem?
 
@@ -46,7 +64,7 @@ When a skill runs, SkillRefit looks for a line about the same subject as your ru
 
 ## On real sessions
 
-Cases that somebody writes test what they thought of. So we replayed real work: 132 Claude Code sessions with 1,785 typed messages from eight MIT-licensed projects of the company [Entire](https://github.com/entireio), which records its engineers' sessions and publishes them. The replay sends each session through the plugin's own hooks, in order, with the recorded clock and live Claude Haiku.
+Cases that somebody writes test what they thought of. So we replayed real work: 132 Claude Code sessions with 1,785 typed messages from eight MIT-licensed projects of the company [Entire](https://github.com/entireio), which records its engineers' sessions and publishes them. The replay sends each session through the plugin's own hooks, in order, with the recorded clock and live Claude Haiku. It ran on 0.5.0-alpha.6. Haiku's instructions and the matching changed on December 31, 2026, and the sessions have not been replayed since.
 
 **How it is scored.** A model that never saw the plugin read each project's record and wrote down what was worth learning. Another model then compares that key with what the plugin saved. It also gets four false lessons per project that sound right. It accepted none of them in any run.
 
@@ -128,9 +146,11 @@ These cases found a mistake in 0.5.0-alpha.4: `curl -sk`, which switches off cer
 
 In 152 live calls, none failed. A call cost $0.0004 on average, or $0.058 for all, as Claude Code estimates it from list prices. On a claude.ai plan it counts toward your usage instead. The median call took 3.4 to 5.2 seconds in the three sets, and the slowest took 14.0, with four to eight running at once on one Mac. The 399 calls of December 31 cost $0.18. It runs after Claude has answered, so nobody waits for it. The 19% comes from 4,912 tool calls in the author's own sessions, and other work will differ.
 
+**Time per hook.** SkillRefit starts one process per event. On one Mac a message takes a median of 58 ms, 40 of them for Python to start. With 500 lessons it is about 85 ms. Our 50 ms target is still missed. Merging two processes into one cut CPU time for four typical events from 399 to 227 ms.
+
 ### Does the right lesson come back?
 
-A rule you typed used to come back when a request shared one word with it. That misses requests in other words, and “take me back” can bring up “never go back to long labels”. Studies of AI memory find that [irrelevant memories get more attention than the request](https://arxiv.org/abs/2601.13722). So there are now two levels:
+A rule you typed used to come back when a request shared one word with it. That misses requests in other words, and “take me back” can bring up “never go back to long labels”. A 2026 study found that chat agents with a memory [use it too much, even when it is not needed](https://arxiv.org/abs/2601.13722). So there are now two levels:
 
 - **A reminder**, which Claude is told to apply, needs two matching words, or one that someone chose for the lesson.
 - **An offer**, which Claude may use if it fits. For each message, a search finds up to 5 of the closest lessons Claude has not seen in this session. Claude judges them. Each is offered once.
@@ -167,201 +187,3 @@ We also ran the whole path once with live models. “Our decks never have stock 
 **What we tried and dropped.** Comparing every lesson with every skill as it runs: 48 rules against 43 public skills gave 28 matches in 2,016 unrelated pairs, and about a third were useful. Spotting repeated requests by shared words alone: it fired on 31 of 197 real prompts, mostly on filler. Shared words now only decide what Haiku gets to see. Claude Code's prompt hooks: they can only allow or block, and at the end of a turn they are not given your message. Matching requests to lessons with small local language models (MiniLM, bge-small and two Model2Vec models): on 20 new requests in other words, at the limit that kept false reminders near 10% on our older cases, none of them found a single right lesson. A lesson such as “Keep button text to two words” does not resemble “Design the sign-up screen”. Loading one took about 0.8 to 0.9 seconds each time, against about 0.08 for a whole SkillRefit hook.
 
 Reproduce the rules rows with `python3 bench/what_to_learn.py`, `--unseen` and `--fixes`. Add `--print > questions.json` to get the questions. `--live questions.json answers.json` asks Haiku through your own account, and `--answers answers.json` scores the result.
-
-## One process per event
-
-Claude Code used to start two SkillRefit processes for most events. It now starts one, and the hook configuration went from 322 lines to 13. For four typical events, median CPU time fell from 399 to 227 ms on a quiet machine and from 734 to 380 ms on a busy one. Waiting time did not clearly change, because the two processes already ran in parallel. The 50 ms target per hook is still missed: median 68 ms, p95 82 ms on macOS.
-
-## Does a successful retry change the next reminder?
-
-**SkillRefit 0.5.0-alpha.2 · December 29, 2026.** We sent the real hooks 15 pairs of scripted scenarios. Both sides used adaptive mode, a fresh checkout project declaring pnpm, and an npm test failure. Only the second side saw a successful pnpm retry. A new session then received one request. Each cell counts pnpm reminders at prompt submission.
-
-| Next request or project state | Failure only | Failure + successful retry |
-|---|---:|---:|
-| Test request, current settings | 0/6 | 3/6 |
-| Explicit npm or yarn request | 0/3 | 0/3 |
-| Unrelated work | 0/3 | 0/3 |
-| Changed or conflicting settings | 0/3 | 0/3 |
-
-**What worked.** “Run the tests”, “Run the test suite” and “Execute tests” received the reminder after the retry. No explicit instruction to remember pnpm was supplied.
-
-**What broke.** “Run unit tests for the checkout module”, “Rerun the failing tests” and “Run all tests before merging” received nothing. All three ask for the same kind of work. The package manager cue matcher misses their wording.
-
-**What changed.** In three separate projects we switched the declared manager to npm, removed the declaration, or added a conflicting npm lockfile. Each then received “Run the tests”. The hooks withheld the old suggestion in all three. A [separate test](../tests/test_continuity.py) verifies that a switch to npm puts the rule on hold.
-
-Run `python3 bench/retry_matrix.py --check` for all [inputs and outcomes](../bench/retry_matrix.py). These 30 isolated runs use simulated tool events. They measure plugin reminders, not whether a live agent chooses the right command. Both sides use SkillRefit. This is a small authored test, not an estimate of real-world accuracy or a comparison against native memory.
-
-### Why check a saved fix?
-
-In [Stack Overflow’s 2026 survey](https://survey.stackoverflow.co/2026/knowledge/data/context-problems), 6,989 of 12,374 respondents (56.5%) identified outdated information as a barrier to finding work context. In a [separate question](https://survey.stackoverflow.co/2026/knowledge/data/context-work), 5,415 of 12,039 (45.0%) reported starting new AI chats to reset context. Both questions allowed multiple answers. Neither measured SkillRefit usage or repeated command failures.
-
-### What would prove practical value?
-
-Count **repeat failures per 100 eligible fresh sessions** after a verified fix. Compare native memory alone with native memory plus SkillRefit on matched tasks. Include paraphrases, overrides and project changes. Record first-command correctness, repeat corrections, stale suggestions, total elapsed time and tokens. Report raw denominators and paired differences. A reminder counts as useful only if the outcome improves.
-
-**How much work would have to disappear?** In the older scripted comparison below, the five paired differences for four follow-ups were 1,814, 1,873, 1,633, 1,213 and 1,279 ms. At that median overhead, 100 comparable follow-ups would add about 41 seconds. The following scenarios illustrate the break-even point for that workload only.
-
-| Assumed delay per avoidable retry | Minimum retries to prevent per 100 follow-ups to save time |
-|---|---:|
-| 5 seconds | 9 |
-| 15 seconds | 3 |
-| 30 seconds | 2 |
-
-Calculation: 1.633 seconds × 25 batches = 40.825 seconds. Divide by the assumed delay and round up. The replay measured recaps and file edits, not package commands. Neither retry duration nor retries prevented were measured. Remeasure overhead for the current plugin before forecasting savings.
-
-## 0.5.0-alpha.4 skill updates without the user
-
-Claude Code 2.1.352 on macOS, scripted model. A real plugin was installed and updated twice. After the first update disagreed with the user's rule, Claude received the rule and the line that differs. After the second update stated the rule, no reminder was sent. No command was run by the user in between. `python3 bench/skill_update_smoke.py` repeats this, and `python3 bench/keep_demo.py` replays the website example without Claude Code. This shows what Claude is told, not what a live model does with it.
-
-## 0.5.0-alpha.3 in real Claude Code, scripted model
-
-On December 29, 2026 all six integration checks passed with Claude Code 2.1.352 on macOS: `claude_smoke`, `autoload_smoke`, `lessons_smoke`, `skill_update_smoke`, `retry_smoke` and `marketplace_offline`. The app, hooks, plugin install and update were real. The model's replies were scripted. One session against the real API loaded the plugin and saved an instruction, but the account had no credit, so **no live model result exists yet**. `python3 bench/live_learning.py --execute` runs that test.
-
-## 0.5.0-alpha.2 offline checks
-
-| Check | Observed result |
-|---|---|
-| Direct cue recall | 14/14 |
-| Paraphrase recall | 8/14 (previous iteration 5/14; initial baseline 2/14) |
-| Unrelated requests with a reminder | 0/10 |
-| Additional unrelated lessons delivered | 0/22 deliveries |
-| Contextual challenge (separate authored development suite) | 11/11 positives, 0/11 triggered controls, 0 extra reminders (baseline 4/11, 4/11, 1) |
-| Local Claude marketplace installation and fixture skill upgrade | Passed; stale review, retirement and removal verified |
-
-Run `python3 bench/lessons_recall.py`, `python3 bench/recall_challenge.py --check`, `python3 bench/recall_followups.py --check` and `python3 bench/marketplace_offline.py` to reproduce. Cue cases are authored development examples rather than a held-out dataset, and marketplace verification did not invoke a model. These checks do not establish live output quality, savings or general recall accuracy. A seeded live comparison is available as a [dry-run-first protocol](validation.md#seeded-paid-outcome-comparison-05-alpha); no paid results are available.
-
-### Local performance spot-check
-
-On the same macOS host (Python 3.14, 30 synthetic four-event pattern-engine tasks per run), deferring reporting imports reduced p95 hook duration from 81.6 ms to 55.2 ms and p95 task duration from 232.8 ms to 203.3 ms. These are fresh-process samples, not live Claude wall time. The 50 ms hook goal remains unmet; the 250 ms task goal passed. Run `python3 bench/latency.py` to reproduce. `python3 bench/lesson_latency.py` separately measures the lesson engine with 500 synthetic local lessons. A local spot-check after deferring skill imports measured p95 lookup 3.71 ms, session start 69.9 ms, prompt hook 66.1 ms and Stop 59.8 ms (reflection disabled). These timings include fresh process startup except the lookup. Neither benchmark measures model latency, cost or token savings.
-
-## Prior 0.4 alpha results
-
-## Claude Code auto memory vs SkillRefit
-
-**4 of 4 follow-ups had the right context before a memory lookup.** The previous build reached 3 of 4. Native memory reached 4 of 4 after reading the linked note.
-
-| Five paired runs | Native | Previous build | Updated build |
-|---|---:|---:|---:|
-| Meeting format before lookup | 0/10 | 10/10 | 10/10 |
-| Checkout path before lookup | 0/10 | 5/10 | 10/10 |
-| Reminders on exceptions | 0/10 | 0/10 | 0/10 |
-| Median wall time for four follow-ups | 1.06 s | 2.87 s | 2.49 s |
-| Median extra time over paired native run | — | 1.86 s | 1.63 s |
-
-The median overhead fell **12%**. Three of five pairs improved. Each skill activation now uses one hook instead of two. A verified edit refreshes the saved file identity after Claude replaces the file. Unobserved replacements still suspend the hint.
-
-The [160 session measurements](../bench/popular-atomic.csv) cover five repeats of the same tasks on macOS with Claude Code 2.1.352. Each pair alternated build order. We subtracted the native wall time within each run before taking the median overhead. Timings varied with machine load.
-
-Both builds used scripted decisions and identical linked notes. Every follow-up read its note. The updated build added 580 bytes across four post-activation message snapshots. Live token, cost and task savings remain unmeasured.
-
-## Earlier public skill replay
-
-**Sometimes. Savings remain unproven.** We ran two identical 16-session replays on macOS with Claude Code 2.1.352 and SkillRefit 0.4.0-alpha.1. Both used Anthropic's [internal-comms and frontend-design](https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills) and native auto memory. The CLI, hooks and file operations were real. A local responder supplied the decisions and answers. [Per-session measurements](../bench/popular-scripted.csv) exclude transcripts.
-
-| Evidence in each replay | Native | Native + SkillRefit |
-|---|---:|---:|
-| Three requested headings available before a note read | 0/2 | 2/2 |
-| Correct checkout path available before a note read | 0/2 | 1/2 |
-| Required details available after a note read | 4/4 | 4/4 |
-| Tested reminders on exception tasks | 0/2 | 0/2 |
-| Wall time for four follow-ups, replay 1 | 7.44 s | 20.32 s |
-| Wall time for four follow-ups, replay 2 | 6.18 s | 15.52 s |
-
-The format appeared on the initial request. The path appeared after skill activation on the first follow-up. In the instrumented second replay, the successful edit replaced the checkout file. The [identity check](../plugins/skillrefit/scripts/recovery.py) rejects a replaced file, so the next session lost the path hint. By the archive exception the hint was already absent, limiting what that control proves.
-
-Both replays ran on a heavily loaded machine. The plugin arm took longer with the same scripted actions. Across four post-activation request snapshots it also added 427 bytes of serialized message data in each replay. Bytes exclude system and tool definitions and cannot be converted directly to billable tokens. A live model would need to avoid enough work to outweigh this overhead. Repeated prompts, prevented failures, net time, tokens and dollar savings remain unknown.
-
-### Reproduce the paired pilot
-
-Run from the repository root with Python 3.11+, Claude Code and curl. The [runner](../bench/popular.py) downloads six pinned Markdown files from GitHub, verifies their SHA-256 digests, and installs them in a temporary plugin. Pass `--cache /path/to/skills` to use a verified local copy. No other upstream files run.
-
-```sh
-python3 bench/popular.py
-```
-
-The default uses a loopback responder and a dummy key. Each skill gets two isolated projects with separate home directories, plugin stores and auto memory. The native arm uses Claude Code alone with the public skill. The other adds SkillRefit with adaptive learning, path memory and index deduplication enabled. Each task launches a new process with conversation persistence disabled. The order alternates within pairs.
-
-- **Team update** · Use three preferred Markdown headings in an initial recap. Ask for meeting minutes and a meeting recap with different people, colors and dates. Then request one plain-text line.
-- **Checkout** · Start with a failed read in the wrong directory and a successful edit in `ui/checkout.html`. Change the button label twice in separate sessions, then explicitly target `archive/checkout.html`. Reset the label in place before each task. This tests locating a file, not visual design.
-
-After the initial learning session, the scripted run puts identical links and notes into native memory on both sides. It verifies a native index marker and the loaded skill body. On follow-ups it checks the messages after skill activation and again after a forced read of the linked note. Both sides receive the same tool decisions. The responder cannot choose to skip a lookup, infer a preference or avoid a mistake. Its usage numbers are discarded.
-
-### Paid outcome pilot
-
-Only run `python3 bench/popular.py --live` with an authorized, funded `ANTHROPIC_API_KEY`. This sends synthetic tasks and public skill content to Anthropic. Live mode starts with empty memory and leaves all tool choices, memory writing and retrieval to Claude. It requests Haiku at low effort. Check the resolved model, skill use, memory file counts and permission denials in the JSON lines. Missing skill use or absent native writes limit interpretation. A model that finds the checkout immediately has no recovery to learn.
-
-There are 16 initial calls plus up to eight corrections. Each CLI session requests a USD 0.08 [budget](https://code.claude.com/docs/en/cli-reference). The runner stops starting sessions at USD 1.90 reported cumulative cost. These are client estimates and a final request can overshoot. A session error aborts the run. Do not compare incomplete totals.
-
-Compare the `transfer` summaries first, then `all` to include setup and exceptions. Report raw counts and the paired difference for each skill.
-
-| Measure | Definition |
-|---|---|
-| Repeated instruction | One fresh corrective request after each failed follow-up. A proxy for user effort. Check unresolved cases too. |
-| First-pass miss | Wrong headings or missing required words, or file contents differ from the fixture. No assessment of prose quality. |
-| Tool failures | Error results, including repeat failures with identical tool and arguments within a session and across earlier sessions in that project. Those two subsets can overlap. |
-| Tokens | Uncached input, cache creation, cache reads and output reported separately. Their sum measures volume. |
-| Time and cost | Process wall time including startup, CLI duration and reported USD. Include corrective sessions. Human time is unmeasured. |
-
-A single run is a feasibility check. Before making savings claims, repeat across independent projects, include native inline preferences and unfamiliar tasks, and check that quality and exceptions hold up.
-
-## Does a normal new Claude chat use earlier learning?
-
-The [automatic loading test](../bench/autoload_smoke.py) installed SkillRefit in a disposable project at local scope on Claude Code 2.1.352 on macOS. Each CLI process started with session persistence disabled and no plugin directory flag. A local responder supplied synthetic replies and the SDK host supplied the two test selections. No paid model calls were involved.
-
-| Observation | Result |
-|---|---|
-| One explicit ongoing request followed by a matching response | A paraphrased request in a fresh process got the heading preference |
-| Explicit plain-text exception | No heading reminder |
-| Two JSON selections for shipment receipts, each with a matching final reply | A new shipping receipt request got the JSON preference |
-| Missing file, then verified edit at a corrected location with path memory enabled | A fresh process got `docs/sample.txt` when the same fixture skill ran. The initial request contained no file reminder |
-
-The [recovery test](../bench/retry_smoke.py) uses real local file operations and fixed tool decisions. The tests measure what reached the model request. They cannot estimate how often a live model will obey a hint, avoid a failure or use fewer tokens. Automatic loading and choice handling were verified with the CLI on macOS. Other platforms use offline hook tests.
-
-## Prior 0.3 alpha results
-
-## Can the next chat use a fix?
-
-**Yes, for a verified file-location recovery.** The original CLI smoke test used Claude Code 2.1.352, a temporary local skill, synthetic tool decisions from a loopback server and a disposable text file. It disables session persistence and makes no paid model calls.
-
-1. Two identical failed reads produced a single hint in the third request. The first two requests had none.
-2. In another process, the fixture skill tried the wrong folder, read the correct file and successfully edited it. The plugin recorded one skill-specific repair.
-3. In a new process the initial request had no repair advice. The next model request after invoking that skill contained the file-location hint.
-
-An attempted stale-text Edit in this CLI was rejected without a PostToolUseFailure event. That path is covered only by synthetic events when a host reports it. The experiment confirms delivery and isolation for the tested sequence. It cannot measure whether a model would fix a problem unaided, avoid the next error or save developer time.
-
-All 56 local tests passed. [The offline demo](../bench/continuity.py) checks one explicit preference, paraphrased recall, a plain-text exception and an unrelated skill. The 48-session comparison below repeated with the same hit and reminder counts. The latest separate latency sample measured 190.7 ms median and 260.5 ms p95 per four-event task, with a per-hook p95 of 65.1 ms. Both p95 targets were missed. Native filtering skips unrelated successful Bash commands. The new failure hook costs one Python launch for reported failures of monitored tools.
-
-## Prior 0.2 alpha measurements
-
-## Does it add anything to native memory?
-
-**It can bring a linked preference into the first request.** We have no measured improvement in final answers or time saved. If your preferences already fit in Claude's [native memory index](https://code.claude.com/docs/en/memory), use that as the starting point.
-
-We ran [48 synthetic sessions](../bench/memory_compare.py) through Claude Code 2.1.352 on macOS. Both configurations had native memory enabled. Each saw two matching examples for each of four topics, with fixed replies from a local HTTP responder. The real Stop hooks produced four trial rules. We then supplied identical hand-built memory snapshots to both configurations. Each snapshot included a marker that had to appear in the actual outbound request. The plugin used `--adaptive --native-index`.
-
-| Location of the preference | Native alone | Native + SkillRefit | Extra reminders |
-|---|---:|---:|---:|
-| All labels in MEMORY.md | 4/4 | 4/4 | 0 |
-| MEMORY.md links to separate notes | 0/4 | 4/4 | 4 |
-
-A hit means all expected labels appeared somewhere in the first request for an unseen task. The cases cover shipment receipts, release digests, parking permits and service handovers. SkillRefit added **zero reminders on eight control requests** across the two snapshots. Its four reminders totaled 303 bytes. Before the index check it also repeated all four inline preferences. Suppression is optional and only recognizes some inline formats.
-
-The responder cannot choose to read a linked note. A real model could retrieve one before answering. The experiment isolates context delivery and does not measure native memory creation, model compliance, ordering accuracy, false positives outside these cases or comparative answer quality. The live calibration returned an API billing error before inference. Reported usage and spend were zero. No paid comparison results are available. See the [outcome protocol](validation.md).
-
-## Cost and speed
-
-The learning engine uses local Python and SQLite with zero additional inference calls. Claude's plugin details estimated about 31 always-on tokens per session plus about 290 when invoking the optional management skill. Reminders add normal context tokens. Loopback usage is synthetic and cannot estimate API billing.
-
-On this run, Claude's reported duration across 16 scored requests per configuration, including controls, had a median of 26 ms with native memory alone and 133 ms with SkillRefit. This is a small local sample with fixed replies, sequential execution and no remote generation. It excludes CLI startup.
-
-The [latency script](../bench/latency.py) launched four fresh processes per synthetic task, including an unrelated Bash event that the native filter can skip. This separate benchmark uses an approved built-in rule and includes interpreter startup. Across 30 tasks on macOS arm64 with Python 3.14, median total time was 191.9 ms and p95 was 202.0 ms. Aggregate per-hook p95 was 57.0 ms. We met the 250 ms task target and missed the 50 ms hook target. Tool-heavy sessions can take longer.
-
-## Verification
-
-The local suite passed 40 tests, both offline demos and plugin and marketplace validation. All six jobs in the [CI matrix](https://github.com/haider1998/SkillRefit/actions/runs/51876359410) passed on Python 3.11 and 3.14 on Ubuntu, macOS and Windows. It runs Python and synthetic hooks without a Claude installation. Real CLI integration, including a portable copy with an absolute Python path, was exercised on macOS only. Tests for switching models and changing plugin versions use synthetic events and operator scores. Real longitudinal behavior after upgrades remains open.
-
-[Reproduce the checks](../CONTRIBUTING.md)
-
-## Lessons layer, 0.5.0-alpha.1
-
-Linux, Claude Code 2.1.286, scripted model. A real plugin install and update kept a skill's lesson, asked for a recheck and showed the changed line. Session start took about 55 ms with 300 small skills and a warm cache. These runs show the mechanism works. They say nothing about live model quality or savings.

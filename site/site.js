@@ -151,18 +151,6 @@ async function shareLink(url, title, status) {
 }
 el('shareExample').onclick = () => shareLink(siteUrl+'#demo?'+example+'='+selected, 'Try SkillRefit', 'demoStatus')
 
-for (const id of ['before','after']) {
-  el(id).onclick = () => {
-    const after = id === 'after'
-    press('before','after',after)
-    el('resultNote').textContent = after
-      ? 'Both had the right context after the note read.'
-      : 'After the note read, both reached 4 / 4.'
-    el('score').textContent = after ? '4 / 4' : '0 / 4'
-    el('fill').style.width = after ? '100%' : '0%'
-  }
-}
-
 const setup = el('setup')
 let windows = /Win/.test(navigator.platform)
 let task = 'notes'

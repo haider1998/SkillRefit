@@ -91,9 +91,18 @@ On Windows, use `py -3 bench/demo.py`. The demo runs in a disposable project and
 
 **Ready to use it in Claude Code?** [Start in one project](#use-it-in-one-project) with the two-command quickstart. Or explore the interactive [Figma workflow](https://haider1998.github.io/SkillRefit/#demo?figma=0) and [proxy recovery](https://haider1998.github.io/SkillRefit/#demo?proxy=0) scenarios, which use optional shared workflow profiles. Run `python3 bench/site_demo.py` to verify all eighteen replay cases.
 
-**Measured on real work:** we replayed published sessions of a software company, on a project we had not looked at. in two runs, 28 of 41 saved lessons were good and 6 were wrong. The version before saved 31 good and 11 wrong of 60. SkillRefit caught 8 and 10 of 24 lessons worth learning. A second careful reader found 9. [Method and limits](docs/results.md#on-real-sessions)
+## Does it work?
 
-**Measured offline:** 14/14 direct cues recalled, 8/14 paraphrases recalled (up from 2/14), and 0/10 unrelated prompts triggered a reminder in the authored recall suite. A separate follow-up suite recalled 6/11 with 0/11 triggered controls. These are synthetic tests, not live-model performance or cost savings. [Results and reproduction commands](docs/results.md).
+| We asked | Result |
+|---|---|
+| Does Claude have the right lesson when it needs one? | **20 of 25** requests. It was 11 in 0.5.0-alpha.7 |
+| Does it stay quiet otherwise? | **0 of 25** unrelated requests got a reminder. It was 15 |
+| Does it notice a rule said in everyday words? | **27 of 28** saved, and none of 32 one-off requests |
+| Do your rules survive skill updates? | **0** to redo in 289 real updates |
+| What does it learn from real work? | **8 and 10 of 24** lessons in two runs. Of 41 saved, 28 were good and 6 wrong |
+| Do Claude's answers get better? | **Not measured yet** |
+
+Most of these are written test cases, not real users. [Methods, limits and how to check each one](docs/results.md)
 
 ## What is stored
 
@@ -114,7 +123,8 @@ Think about the knowledge developers accumulate during normal work: component co
 | A failed command works with another option or program | The fix is saved. If it weakens a safeguard (`--force`, `-k`, `sudo`), you are asked first. |
 | Claude finds another way round after a failure | Haiku decides whether it is worth keeping. It is used in this project, and everywhere once a second session shows it again. |
 | You prefer to approve | Run `python3 ~/.local/share/skillrefit/lessons/cli.py autonomy ask`. |
-| A new session starts | Standing and tool lessons load, followed by an index of the rest. |
+| A new session starts | Standing and tool lessons load, followed by a list of the rest. |
+| You ask for something | A lesson that clearly fits is given as a reminder. One that may fit is offered, and Claude decides. |
 | A lesson misleads twice | It is put on hold. |
 
 [Start in one project](#use-it-in-one-project) to see learning in a fresh session.
@@ -165,7 +175,7 @@ python3 skillrefit.py lesson adopt my-skill       # keep lines you typed into a 
 - Haiku runs through your own Claude account and counts toward your usage. `lesson judge off` stops it. If it cannot run, Claude takes an extra turn instead, at most three per session. Projects that opt into an isolated [workflow profile](docs/usage.md#share-workflows-across-selected-projects) use deterministic profile learning without global lesson hooks. Both are skipped in scripted `claude -p` runs. `SKILLREFIT_REFLECT=off` disables both.
 - Lessons are stored locally. Your last ten prompts per session are kept, scrubbed and truncated, for up to seven days to check that a lesson quoted as yours is really yours and to notice requests you repeat.
 - Secret scrubbing, contradiction and temporary-request checks are pattern based and work in English, so review your lessons now and then.
-- Local cue matching can still miss paraphrases (8 of 14 recalled in the authored `bench/lessons_recall.py` cases, up from 2 of 14). Claude also gets a list of your lessons, up to about 3,000 characters. Beyond that, a local search offers Claude up to 5 of the closest for each message. In [our test](docs/results.md#does-the-right-lesson-come-back), Claude had a right lesson for 20 of 25 everyday requests.
+- A reminder needs two matching words, or one chosen for the lesson. Claude also gets a list of your lessons at the start, up to about 3,000 characters. Beyond that, a local search offers up to 5 of the closest for each message, and Claude decides whether one fits. It can still miss a lesson.
 - SkillRefit keeps a local copy of each installed skill's text to detect changes.
 - `pause` or `disable` in a project silences its lessons. `SKILLREFIT_OFF=1` silences everything.
 
@@ -289,15 +299,7 @@ Replace `RULE` with an ID from `status`. For example, run `"$refit" why brief` o
 
 ## How does this work with Claude Code memory?
 
-**4 of 4 follow-ups got the right context before a lookup.** Native auto memory reached the same result after reading a linked note.
-
-| Scripted Claude Code test | Native memory | With SkillRefit |
-|---|---:|---:|
-| Meeting headings before lookup | 0/2 | 2/2 |
-| Checkout path before lookup | 0/2 | 2/2 |
-| Reminders on exceptions | 0/2 | 0/2 |
-
-Five repeats gave the same counts. [See the timing, test design and raw results →](docs/results.md) · [When to use SkillRefit with native memory](https://haider1998.github.io/SkillRefit/memory-comparison.html)
+Keep both on. Memory holds notes about one repository. SkillRefit holds your rules for each skill, in every project, and checks them against the skill when it updates. [When to use which](https://haider1998.github.io/SkillRefit/memory-comparison.html)
 
 ## How does learning stay under control?
 
