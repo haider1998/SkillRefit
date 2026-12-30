@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.9'
-      - run: python -m unittest -v test_install test_launcher test_lessons test_lesson_safety test_judge test_skill_updates test_adaptive test_context test_continuity test_refit test_workflows
+      - run: python -m unittest -v test_install test_launcher test_lessons test_panel test_lesson_safety test_judge test_skill_updates test_adaptive test_context test_continuity test_refit test_workflows
         working-directory: tests
   windows:
     runs-on: windows-latest

@@ -1,6 +1,6 @@
 # SkillRefit
 
-> Open-source Claude Code plugin 0.5.0-alpha.6. Claude Code memory keeps notes per repository. SkillRefit keeps a person's rules per skill, uses them in every project where it is installed and compares them with the skill when it updates. It learns in three steps: fixed rules, then Claude Haiku in the background through the user's own Claude account, then Claude itself if Haiku cannot run. Reminders enter normal model context. No edits to installed skills.
+> Open-source Claude Code plugin 0.5.0-alpha.7. Claude Code memory keeps notes per repository. SkillRefit keeps a person's rules per skill, uses them in every project where it is installed and compares them with the skill when it updates. It learns in three steps: fixed rules, then Claude Haiku in the background through the user's own Claude account, then Claude itself if Haiku cannot run. Reminders enter normal model context. No edits to installed skills.
 
 ## Documentation
 

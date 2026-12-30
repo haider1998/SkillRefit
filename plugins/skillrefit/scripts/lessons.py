@@ -272,6 +272,9 @@ def connect():
     db.execute("CREATE TABLE IF NOT EXISTS queue(id TEXT PRIMARY KEY, body TEXT, ts INTEGER)")
     # A lesson for one skill names it in `lessons.skill`. One for several skills lists them here.
     db.execute("CREATE TABLE IF NOT EXISTS links(lesson TEXT, skill TEXT, PRIMARY KEY(lesson,skill))")
+    # How often each lesson was given to Claude, per day. `lessons.uses` is the total and is older than this table.
+    db.execute("CREATE TABLE IF NOT EXISTS usage(lesson TEXT, day INTEGER, project TEXT, n INTEGER, "
+               "PRIMARY KEY(lesson,day,project))")
     return db
 
 
@@ -336,6 +339,43 @@ def add(db, text, scope="global", skill="", context="", source="user", status=No
                     tool, int(always), " ".join(sorted(view["about"])), origin))
         link(db, ident, names)
     return ident
+
+
+def edit(db, ident, text, scope):
+    """The user rewrote a lesson, so it applies at once. It keeps its reuse count. Returns the new ID, or None.
+
+    The ID is made from the text and scope, so it changes with them.
+    """
+    from conflicts import stance
+    old = db.execute("SELECT * FROM lessons WHERE id=?", (ident,)).fetchone()
+    text = scrub(" ".join(text.split()))
+    if not old or not text or len(text) > MAX_TEXT or UNSAFE.search(text):
+        return None
+    new = digest(scope + text.lower())[:8]
+    if new != ident and db.execute("SELECT 1 FROM lessons WHERE id=?", (new,)).fetchone():
+        return None
+    triggers = " ".join(words(text))
+    # Words someone chose for recall stay. Words that were only a copy of the old text follow the new one.
+    cues = triggers if old["cues"] == old["triggers"] else old["cues"]
+    db.execute("UPDATE lessons SET id=?,text=?,scope=?,triggers=?,cues=?,subject=?,status='active',source='user',"
+               "harmed=0 WHERE id=?", (new, text, scope, triggers, cues,
+                                       " ".join(sorted(stance(text, words)["about"])), ident))
+    for table in ("links", "usage"):
+        db.execute(f"UPDATE {table} SET lesson=? WHERE lesson=?", (new, ident))
+    import skills
+    skills.uncover(db, ident)  # Answers about the old wording say nothing about the new one.
+    return new
+
+
+def forget(db, ident):
+    """Delete a lesson and everything kept about it. False if there is no such lesson."""
+    import skills
+    if not db.execute("DELETE FROM lessons WHERE id=?", (ident,)).rowcount:
+        return False
+    skills.uncover(db, ident)
+    for table in ("links", "usage"):
+        db.execute(f"DELETE FROM {table} WHERE lesson=?", (ident,))
+    return True
 
 
 def supersede(db, ident, any_skill=False):
@@ -470,6 +510,8 @@ def deliver(db, rows, session, project, notes=None):
             flag = f" (the {row['skill']} skill changed since this was checked)"
         lines.append(f"- [{row['id']}] {row['text']}{flag}")
         db.execute("UPDATE lessons SET uses=uses+1 WHERE id=?", (row["id"],))
+        db.execute("INSERT INTO usage VALUES(?,?,?,1) ON CONFLICT(lesson,day,project) DO UPDATE SET n=n+1",
+                   (row["id"], int(time.time() // 86400), digest(project)))
     if lines:
         return ("SkillRefit lessons saved from earlier work. Apply them where relevant; the current "
                 "request and project rules take priority.\n" + "\n".join(lines))
@@ -846,6 +888,7 @@ def handle(db, event):
     sid = session_id(event, project)
     cutoff = int(time.time()) - 7 * 86400
     db.execute("DELETE FROM sessions WHERE ts < ?", (cutoff,))
+    db.execute("DELETE FROM usage WHERE day < ?", (int(time.time() // 86400) - 365,))
     row = db.execute("SELECT body FROM sessions WHERE id=?", (sid,)).fetchone()
     session = json.loads(row[0]) if row else {}
     session["project"], session["path"] = digest(project), project
@@ -1173,13 +1216,11 @@ def main(argv):
                 print(json.dumps(rows, indent=2))
             elif args.action in ("approve", "forget"):
                 for ident in args.id:
-                    sql = "DELETE FROM lessons WHERE id=?" if args.action == "forget" else \
-                        "UPDATE lessons SET status='active',harmed=0 WHERE id=?"
-                    if not db.execute(sql, (ident,)).rowcount:
+                    if not (forget(db, ident) if args.action == "forget" else db.execute(
+                            "UPDATE lessons SET status='active',harmed=0 WHERE id=?", (ident,)).rowcount):
                         sys.exit("SkillRefit: unknown lesson ID")
-                    skills.uncover(db, ident, project if args.action == "approve" else None)
-                    if args.action == "forget":
-                        db.execute("DELETE FROM links WHERE lesson=?", (ident,))
+                    if args.action == "approve":
+                        skills.uncover(db, ident, project)
                     if args.action == "approve" and args.everywhere:
                         db.execute("UPDATE lessons SET scope='global' WHERE id=?", (ident,))
                     if args.action == "approve" and args.project:

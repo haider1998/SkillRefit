@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.5.0-alpha.7
+
+### Added
+
+- Type `/lessons` to see everything SkillRefit learned in a panel beside the chat. Search, add, edit, approve or forget lessons there, and undo a mistake. It works in the terminal, the desktop app's Code tab and VS Code, and runs nothing in the background.
+- Each lesson shows how often it was reused, when last, and in how many projects. Days are counted from this version on. Reused means Claude was given the lesson again, not that the answer got better.
 
 ### Improved
 
