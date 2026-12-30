@@ -62,7 +62,7 @@ def main():
                     print(f"{title}, {name}: {found}/{len(wanted)} found, {extra} other rules alongside, "
                           f"{wrong}/{len(misses)} unrelated requests got a rule")
                     first = sum(ids[number] in {row["id"] for row in lessons.nearest(rows, ask)} for ask, number in wanted)
-                    print(f"    among the {lessons.MAX_SHOWN} closest of {len(rows)} rules, for Claude to choose: {first}/{len(wanted)}")
+                    print(f"    among the {lessons.MAX_NEAR} closest of {len(rows)} rules, for Claude to choose: {first}/{len(wanted)}")
     if "--check" in sys.argv and any(b < a for i in range(3) for a, b in zip(results[i], results[i + 3])):
         sys.exit("Search words made recall worse")
 

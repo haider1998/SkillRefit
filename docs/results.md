@@ -130,22 +130,31 @@ In 152 live calls, none failed. A call cost $0.0004 on average, or $0.058 for al
 
 ### Does the right lesson come back?
 
-A rule you typed used to come back when a request shared one word with it. That misses a request in other words, and “go back” can bring up the wrong rule. When Haiku saves a rule, the same call now also gives words a later request may use. Two of them must match, or one that is also in the rule.
+A rule you typed used to come back when a request shared one word with it. That misses requests in other words, and “take me back” can bring up “never go back to long labels”. Studies of AI memory find that [irrelevant memories get more attention than the request](https://arxiv.org/abs/2601.13722). So there are now two levels:
 
-Search engines work in two steps: find a few candidates fast, then judge them. If you have more lessons than the list Claude gets at the start of a session holds, about 3,000 characters, SkillRefit now searches the rest for each message and shows Claude the 8 closest, each once a session. Claude decides whether one fits. The search is SQLite's own: rare words count more, and “writing” matches “write”. It took 4 ms for 500 lessons.
+- **A reminder**, which Claude is told to apply, needs two matching words, or one that someone chose for the lesson.
+- **An offer**, which Claude may use if it fits. For each message, a search finds up to 5 of the closest lessons Claude has not seen in this session. Claude judges them. Each is offered once.
 
-139 rules in the store. The 40 new requests share almost no word with their rule:
+When Haiku saves a rule, the same call also gives words a later request may use. Anthropic reports [49% fewer failed searches](https://www.anthropic.com/engineering/contextual-retrieval) from the same idea, combined with embeddings, on documents. The search is SQLite's own, so nothing is installed. Rare words count more, and “writing” matches “write”.
 
-| | Rule alone | With Haiku's words |
+We took 69 rules that Haiku wrote in the tests above and 50 ordinary requests, such as “Turn these notes into slides for Thursday”. Half of them fit at least one rule. They were written after the design was chosen:
+
+| 129 lessons, more than the list at the start of a session holds | 0.5.0-alpha.7 | Now |
 |---|---:|---:|
-| First 20 new requests: brought back directly | 0 | 4 |
-| Next 20, written after we chose how to use the words | 1 | 2 |
-| Among the 8 closest, first 20 | 0 | 11 |
-| Among the 8 closest, next 20 | 0 | 13 |
-| 60 requests from our earlier tests: brought back directly | 33 | 39 |
-| Unrelated requests that got a rule, of 77 | 70 | 51 |
+| Requests for which Claude had a right lesson, of 25 | 11 | **20** |
+| Wrong reminders | 59 | **1** |
+| Right reminders | 25 | 11 |
+| Unrelated requests with a reminder, of 25 | 15 | **0** |
+| Lessons offered per unrelated request | none | 1.8 |
+| Characters added per request | 373 | 420 |
 
-**Limits.** We wrote the cases, and most unrelated requests share a word with a rule on purpose, so that last row is far worse than daily use. We chose the search after seeing all the cases. Whether Claude picks the right one of the 8 is not measured. Fixed rules save without Haiku's words. Reproduce with `python3 bench/recall_learned.py`.
+Fewer right reminders is the price: 14 of them are now offers, or already in Claude's list. With only the 69 rules, Claude had a right lesson for 24 of 25 in both versions, and 270 characters were added instead of 373.
+
+Harder: 40 requests that share almost no word with their rule, among 139 rules. The right one was among the 5 closest for 23, and for none without Haiku's words. We chose the search after seeing these.
+
+**Speed.** With 500 lessons the search takes about 4 ms, and the whole step about 85 ms instead of 78.
+
+**Limits.** We wrote the requests and decided which rules fit. Whether Claude applies an offered lesson as often as a reminder is not measured. Rules saved by fixed phrases have no words from Haiku. Reproduce with `python3 bench/recall_everyday.py` and `python3 bench/recall_learned.py`.
 
 ### In real Claude Code
 

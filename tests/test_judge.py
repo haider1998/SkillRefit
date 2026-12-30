@@ -45,9 +45,9 @@ class JudgeTest(LessonsFixture, unittest.TestCase):
         rule = "Keep button text to two words, never go back to long labels."
         self.turn("we keep button text to two words", {"rule": rule, "when": "screen, form, dialog, button, meera@example.com, sk-ant-api03-abcdefghijklmnopqrstuvwxyz123456"})
         self.assertIn(rule, self.say(self.a, "n1", "Design the sign-up screen with a form"))  # Two expected words.
-        self.assertIn(rule, self.say(self.a, "n2", "Add a button"))  # One word the rule and the list share.
-        for chat, other in (("n3", "Take me back home"), ("n4", "Clean my laptop screen")):
-            self.assertNotIn(rule, self.say(self.a, chat, other))
+        for chat, other in (("n2", "Take me back home"), ("n3", "Clean my laptop screen")):
+            self.assertIn(rule, self.hook(self.a, chat, "SessionStart"))
+            self.assertNotIn(rule, self.say(self.a, chat, other))  # One word does not repeat what Claude has.
         with closing(self.database()) as db:
             kept = db.execute("SELECT triggers FROM lessons").fetchone()[0]
         self.assertFalse({"meera", "example", "ant"} & set(kept.split()) or "abcdef" in kept, kept)

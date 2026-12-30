@@ -20,6 +20,7 @@ from intent import typed_text
 from store import data_dir, digest, locate, words
 
 MAX_TEXT, MAX_LESSONS, MAX_SHOWN, MAX_CHARS, INDEX_CHARS = 400, 500, 8, 2000, 3000
+MAX_NEAR = 5  # Three more would find the right lesson in 1 of 30 further requests, for half as much text again.
 KINDS = ("preference", "rule", "fix", "pitfall", "recipe", "fact")
 BEGIN, END = "<!-- skillrefit:begin -->", "<!-- skillrefit:end -->"
 CORRECTION = re.compile(r"(?i)^\s*(?:no\b|nope|actually|instead|not like|that'?s (?:wrong|not)|wrong\b|"
@@ -547,8 +548,7 @@ def index(db, project, session):
         lines.append(f"- [{row['id']}] {row['text']}")
     if lines:
         more = len(rows) - len(lines)
-        if more:  # Only then is a search needed for each message.
-            session["listed"] = [row["id"] for row in rows[:len(lines)]]
+        session["listed"] = [row["id"] for row in rows[:len(lines)]]
         return ("Other saved lessons. Use one only if it fits the task:\n" + "\n".join(lines)
                 + (f"\n{more} more: {cli_hint()} list" if more else ""))
 
@@ -562,23 +562,32 @@ def nearest(rows, prompt):
         with closing(sqlite3.connect(":memory:")) as search:
             search.execute("CREATE VIRTUAL TABLE near USING fts5(t, tokenize='porter unicode61')")
             search.executemany("INSERT INTO near(rowid,t) VALUES(?,?)",
-                               ((number, row["text"] + " " + row["triggers"]) for number, row in enumerate(rows)))
+                               ((number, row["triggers"]) for number, row in enumerate(rows)))
             return [rows[number] for number, in search.execute(
-                "SELECT rowid FROM near WHERE near MATCH ? ORDER BY bm25(near) LIMIT ?", (query, MAX_SHOWN))]
+                "SELECT rowid FROM near WHERE near MATCH ? ORDER BY bm25(near) LIMIT ?", (query, MAX_NEAR))]
     except sqlite3.OperationalError:  # This Python's SQLite has no full-text search.
         return []
 
 
-def candidates(db, project, session, prompt):
-    """For more lessons than the list at the start holds: search finds a few, and Claude judges which one fits."""
-    if "listed" not in session:
-        return ""
+def sure(row, prompt):
+    """Firm enough to remind Claude of: two shared words, or one that someone chose for this lesson.
+
+    One word of the rule itself is weak: "take me back" is not about "never go back to long labels".
+    """
+    own, cues = set(words(row["text"])), set(row["cues"].split())
+    return not cues <= own or len(set(words(prompt)) & (cues | set(row["triggers"].split()))) > 1
+
+
+def candidates(db, project, session, weak, prompt):
+    """Lessons Claude has not seen in this session that may fit. Search finds a few, and Claude judges them."""
+    rows = unseen(db, project, session)
+    new = {row["id"] for row in rows}
     lines, size = [], 0
-    for row in nearest(unseen(db, project, session), prompt):
-        if size + len(row["text"]) > MAX_CHARS // 2:
+    for row in {row["id"]: row for row in nearest(rows, prompt) + [row for row in weak if row["id"] in new]}.values():
+        if len(lines) == MAX_NEAR or size + len(row["text"]) > MAX_CHARS // 2:
             break
         size += len(row["text"])
-        session["listed"].append(row["id"])
+        session.setdefault("listed", []).append(row["id"])
         lines.append(f"- [{row['id']}] {row['text']}")
     return "Other saved lessons. Use one only if it fits the task:\n" + "\n".join(lines) if lines else ""
 
@@ -977,8 +986,9 @@ def handle(db, event):
         output.append(session.pop("note", ""))
         if CORRECTION.search(prompt) or len(session["typed"]) > 1 and len(prompt) <= 600 and FOLLOW_UP.search(prompt):
             signal(session, "user correction")
-        output.append(deliver(db, relevant(db, project, prompt), session, project))
-        output.append(candidates(db, project, session, prompt))
+        found = relevant(db, project, prompt)
+        output.append(deliver(db, [row for row in found if sure(row, prompt)], session, project))
+        output.append(candidates(db, project, session, [row for row in found if not sure(row, prompt)], prompt))
         typed = len(prompt) <= 600 and "```" not in prompt and "?" not in prompt and "\n>" not in prompt
         request = COMMAND.sub("", prompt, count=1) if COMMAND.match(prompt) else prompt
         strong = STRONG.search(request) if typed else None
