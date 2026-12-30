@@ -5,7 +5,7 @@
 SkillRefit is a free, open-source Claude Code plugin for self-improving skills. It learns from your corrections while you work. Your next chat, your next project and the next skill update start with what it has learned.
 
 ```sh
-claude plugin install skillrefit --marketplace haider1998/SkillRefit
+claude plugin install skillrefit --marketplace https://haider1998.github.io/SkillRefit/marketplace.json
 ```
 
 Open a new Claude Code session and work as usual. There is nothing to configure. You need Claude Code 2.1.292+ and Python 3.9+. Add `--scope local` for one project only. [Check, update or remove](#install-check-update-remove)
@@ -46,15 +46,15 @@ Open a new Claude Code session and work as usual. There is nothing to configure.
 | | In your terminal |
 |---|---|
 | **Before** | `python3 --version` should print 3.9 or newer |
-| **Install** | `claude plugin install skillrefit --marketplace haider1998/SkillRefit` |
+| **Install** | `claude plugin install skillrefit --marketplace https://haider1998.github.io/SkillRefit/marketplace.json` |
 | **Update** | `claude plugin update skillrefit@skillrefit` |
 | **Remove** | `claude plugin uninstall skillrefit@skillrefit` (your lessons stay on disk) |
 
-**If the update says “GitHub didn't say whether this is still the same repository”,** nothing is broken and your lessons are safe. Older copies of SkillRefit can hit this. Add it again:
+**If the update says “GitHub didn't say whether this is still the same repository”,** you installed with the earlier command, `--marketplace haider1998/SkillRefit`. Claude Code cannot yet [update from repositories in the Git format we use](https://github.com/anthropics/claude-code/issues/117873), so the plugin list moved to our website. Your lessons are safe. Switch once, and later updates work:
 
 ```sh
 claude plugin marketplace remove skillrefit
-claude plugin install skillrefit --marketplace haider1998/SkillRefit
+claude plugin install skillrefit --marketplace https://haider1998.github.io/SkillRefit/marketplace.json
 ```
 
 Open a new Claude Code session after installing or updating. The first one says “SkillRefit is on” and that it learns with Claude Haiku. Type `/lessons` to see, edit and add what it learned, with how often each lesson was reused. Type `/skillrefit:manage` to check that it runs. For automatic updates, open `/plugin`, choose **Marketplaces**, then **skillrefit**, and turn on auto-update.

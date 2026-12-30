@@ -9,7 +9,7 @@
 You need Claude Code 2.1.292 or newer and `python3` 3.9 or newer.
 
 ```sh
-claude plugin install skillrefit --marketplace haider1998/SkillRefit
+claude plugin install skillrefit --marketplace https://haider1998.github.io/SkillRefit/marketplace.json
 ```
 
 Open a new Claude Code session and work as usual. The first one says “SkillRefit is on”. Type `/lessons` to see, edit and add what it learned, and `/skillrefit:manage` to check that it runs. Add `--scope local` for one project only. [Update, remove and fix problems](https://github.com/haider1998/SkillRefit#install-check-update-remove).

@@ -1,0 +1,22 @@
+{
+  "name": "skillrefit",
+  "owner": {
+    "name": "haider1998"
+  },
+  "plugins": [
+    {
+      "name": "skillrefit",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/haider1998/SkillRefit.git",
+        "path": "plugins/skillrefit",
+        "ref": "main"
+      },
+      "description": "Claude remembers your project. SkillRefit personalizes your skills: say a rule once and it stays with the skill, in every project and after every update.",
+      "version": "0.5.0-alpha.7"
+    }
+  ],
+  "metadata": {
+    "description": "Self-improving AI skills for Claude Code"
+  }
+}

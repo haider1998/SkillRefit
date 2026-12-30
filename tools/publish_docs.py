@@ -7,7 +7,7 @@ import re
 from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree
 
-from catalog import RAW, REPO, ROOT, SITE, URL, VERSION, recipes
+from catalog import INSTALL, RAW, REPO, ROOT, SITE, URL, VERSION, recipes
 
 ROWS = list(recipes())
 TITLE = "Claude Code skill examples and prompts for SkillRefit"
@@ -151,6 +151,16 @@ def html():
 """
 
 
+def plugin_list():
+    """The list people install from. Claude Code cannot refresh it from GitHub, because this repository uses
+    Git's SHA-256 format (anthropics/claude-code issue 117873). It can refresh a list on a website."""
+    data = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
+    for plugin in data["plugins"]:
+        plugin["source"] = {"source": "git-subdir", "url": REPO + ".git",
+                            "path": plugin["source"].removeprefix("./"), "ref": "main"}
+    return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+
+
 def replace_block(text, name, body):
     start, end = f"<!-- sync:{name} -->", f"<!-- /sync:{name} -->"
     if text.count(start) != 1 or text.count(end) != 1:
@@ -201,7 +211,7 @@ def build():
 - [Architecture diagram]({URL}architecture.svg)
 - [Project and interactive demo]({URL}#demo)
 - [Replay the eighteen demo cases with local hooks]({REPO}/blob/main/bench/site_demo.py)
-- Install: `claude plugin install skillrefit --marketplace haider1998/SkillRefit` ([setup options]({URL}#start))
+- Install: `{INSTALL}` ([setup options]({URL}#start))
 - [Setup, controls, data storage and removal]({RAW}docs/usage.md)
 - [Claude Code skills and prompt examples]({PAGE}) — {', '.join(r['skill'] for r in ROWS)}.
 - [Markdown prompt guide]({RAW}docs/skills.md)
@@ -236,6 +246,7 @@ SkillRefit can store a verified test recovery as a project rule in local SQLite.
 """
     return {ROOT / "README.md": readme, ROOT / "docs/skills.md": markdown(),
             SITE / "skills.html": html(), SITE / "index.html": home, SITE / "llms.txt": llms,
+            SITE / "marketplace.json": plugin_list(),
             SITE / "sitemap.xml": "\n".join(sitemap + ["</urlset>", ""])}
 
 
@@ -264,6 +275,12 @@ def validate():
     marketplace = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
     if marketplace["plugins"][0]["version"] != VERSION:
         raise ValueError("Marketplace and plugin versions differ")
+    for path in (ROOT / "README.md", ROOT / "plugins/skillrefit/README.md", SITE / "index.html",
+                 ROOT / "plugins/skillrefit/skills/manage/SKILL.md"):
+        commands = re.findall(r"claude plugin install skillrefit --marketplace [^\s`<]+",
+                              re.sub(r"</?span[^>]*>", "", path.read_text(encoding="utf-8")))
+        if not commands or set(commands) != {INSTALL}:
+            raise ValueError(f"{path.name} must give the install command from catalog.py")
     pages = {}
     for path in SITE.glob("*.html"):
         page = Links()
