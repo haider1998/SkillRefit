@@ -16,6 +16,8 @@ HOW = ("Two matching replies can establish a preference. "
        "“From now on” can start a trial after one matching reply.")
 LIMIT = "The offline test checks reminders using sample replies. Claude chooses the final format."
 PAGE = URL + "skills.html"
+AUTHOR = {"@type": "Person", "@id": "https://haider1998.github.io/#person", "name": "Syed Mohd Haider Rizvi",
+          "url": "https://haider1998.github.io/"}
 
 
 def cards(prefix):
@@ -95,7 +97,7 @@ def markdown():
 
 def html():
     data = json.dumps({"@context": "https://schema.org", "@type": "TechArticle", "headline": TITLE,
-                       "url": PAGE, "description": INTRO, "image": URL + "skillrefit-social.png",
+                       "url": PAGE, "description": INTRO, "image": URL + "skillrefit-social.png", "author": AUTHOR,
                        "about": {"@type": "SoftwareApplication", "@id": URL + "#plugin", "name": "SkillRefit"},
                        "articleSection": [r["title"] for r in ROWS]}, ensure_ascii=False, indent=2)
     text = f"""<!doctype html>
@@ -113,7 +115,7 @@ def html():
 <meta property="og:image" content="{URL}skillrefit-social.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=learn">
+<link rel="stylesheet" href="style.css?v=film">
 <script src="guide.js" defer></script>
 <script type="application/ld+json">{data}</script>
 </head><body>
@@ -171,7 +173,7 @@ def build():
         data = {"@context": data["@context"], **data["@graph"][0]}
     data.update({"codeRepository": REPO, "@type": ["SoftwareApplication", "SoftwareSourceCode"],
                  "programmingLanguage": "Python", "description": "Free Claude Code plugin that learns your preferences and working fixes, and gives them back when a skill runs, in every project and after skill updates.",
-                 "@id": URL + "#plugin", "softwareVersion": VERSION, "isAccessibleForFree": True,
+                 "@id": URL + "#plugin", "softwareVersion": VERSION, "isAccessibleForFree": True, "author": AUTHOR,
                  "subjectOf": {"@type": "TechArticle", "url": PAGE, "name": TITLE}})
     # The same questions and answers a visitor reads, for search and answer engines.
     faq = home[home.index('id="questions"'):home.index('id="feedback"')]
@@ -184,7 +186,11 @@ def build():
     pages = sorted({p.name for p in SITE.glob("*.html")} | {"skills.html"})
     locations = [URL + ("" if name == "index.html" else name) for name in pages]
     sitemap = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    sitemap += [f"  <url><loc>{escape(url)}</loc></url>" for url in sorted(locations)]
+    for url in sorted(locations):
+        # Search engines trust lastmod only when it is true, so it comes from the date each guide states.
+        path = SITE / (url[len(URL):] or "index.html")
+        dated = re.search(r'"dateModified": ?"([\d-]+)"', path.read_text(encoding="utf-8")) if path.exists() else None
+        sitemap.append(f"  <url><loc>{escape(url)}</loc>" + (f"<lastmod>{dated[1]}</lastmod>" if dated else "") + "</url>")
     llms = f"""# SkillRefit
 
 > Open-source Claude Code plugin {VERSION}. Claude Code memory keeps notes per repository. SkillRefit keeps a person's rules per skill, uses them in every project where it is installed and compares them with the skill when it updates. It learns in three steps: fixed rules, then Claude Haiku in the background through the user's own Claude account, then Claude itself if Haiku cannot run. Reminders enter normal model context. No edits to installed skills.
@@ -201,6 +207,10 @@ def build():
 - [Markdown prompt guide]({RAW}docs/skills.md)
 - [Meeting recaps, expenses, model changes and pnpm]({URL}examples.html)
 - [Short summaries]({URL}short-summaries.html)
+- [How Claude Code memory works, and why Claude still forgets]({URL}claude-code-memory.html)
+- [Customize Anthropic’s frontend-design skill, with its update history]({URL}frontend-design-skill.html)
+- [Four ways to build self-improving Claude skills]({URL}self-improving-skills.html)
+- [Film with chapters and full text]({URL}film.html)
 - [How to customize a Claude skill and keep it when it updates]({URL}skill-updates.html)
 - [Project README]({RAW}README.md)
 
@@ -213,6 +223,7 @@ SkillRefit can store a verified test recovery as a project rule in local SQLite.
 
 ## Evidence and limitations
 
+- [Four open tests of what a coding agent should learn, with limits and open questions]({URL}research.html)
 - [What should be learned]({RAW}docs/results.md) — on 60 unseen messages, live calls to Claude Haiku 5.5 saved 25 of 28 lasting rules and fixed phrases saved 0. On 48 unseen failures, rules and Haiku used 15 of 24 useful fixes at once, kept 8 waiting and missed one. Four of 24 others were kept for that project by mistake. One live run.
 - [Replay of 289 published updates of 27 popular skills]({RAW}docs/results.md) — editing the installed file means 289 edits to redo, a fork 289 merges, SkillRefit no user action. On 10 held-out skills, 72 of 90 quoted skill lines were about the same subject as the rule and 18 were no use. Upkeep only. Effect on answer quality is unmeasured.
 - [Retry experiment]({URL}#retry-results) — SkillRefit on both sides, simulated tool events. A pnpm reminder appeared on 3/6 test requests after a verified retry versus 0/6 after failure alone. No reminders on 9 controls. Live command success and time savings are unknown.

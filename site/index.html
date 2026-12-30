@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Claude skills that learn from your corrections | SkillRefit</title>
+<title>Self-improving Claude skills that learn from you | SkillRefit</title>
+<meta name="author" content="Syed Mohd Haider Rizvi">
 <meta name="description" content="Correct Claude once and your skills remember. SkillRefit is a free Claude Code plugin that keeps your rules through new chats, new projects and skill updates.">
 <link rel="canonical" href="https://haider1998.github.io/SkillRefit/">
 <meta name="theme-color" content="#f8f8f2">
@@ -53,7 +54,13 @@
         "name": "Claude Code skill examples and prompts for SkillRefit"
       },
       "codeRepository": "https://github.com/haider1998/SkillRefit",
-      "programmingLanguage": "Python"
+      "programmingLanguage": "Python",
+      "author": {
+        "@type": "Person",
+        "@id": "https://haider1998.github.io/#person",
+        "name": "Syed Mohd Haider Rizvi",
+        "url": "https://haider1998.github.io/"
+      }
     },
     {
       "@type": "FAQPage",
@@ -64,7 +71,7 @@
           "name": "Why does Claude keep forgetting my preferences?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Every Claude Code session starts with an empty context. It reads CLAUDE.md and an index of auto memory, which is kept per repository. A preference you only typed in a chat, or one saved in another project, may not be there. SkillRefit saves the rule once and gives it back in any project where the plugin is on."
+            "text": "Every Claude Code session starts with an empty context. It reads CLAUDE.md and an index of auto memory, which is kept per repository. A preference you only typed in a chat, or one saved in another project, may not be there. SkillRefit saves the rule once and gives it back in any project where the plugin is on. Find your cause and fix."
           }
         },
         {
@@ -80,7 +87,7 @@
           "name": "What is a self-improving Claude skill?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "A skill that uses what earlier sessions taught. SkillRefit does this without changing the skill or the model. It adds your rules when the skill runs. See how it works."
+            "text": "A skill that uses what earlier sessions taught. SkillRefit does this without changing the skill or the model. It adds your rules when the skill runs. Compare four ways to build one."
           }
         },
         {
@@ -101,10 +108,10 @@
         },
         {
           "@type": "Question",
-          "name": "Does it work with Codex or Cursor?",
+          "name": "Does it work with Codex, GitHub Copilot or Cursor?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Learning works only in Claude Code. You can export your lessons as an Agent Skill or to AGENTS.md for other tools."
+            "text": "Not yet. Learning works only in Claude Code. You can export your lessons as an Agent Skill or to AGENTS.md for other tools. Codex is next, and you can help."
           }
         },
         {
@@ -177,42 +184,59 @@
 }
 </script>
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=steps">
+<link rel="stylesheet" href="style.css?v=film">
 <script src="setup.js?v=1" defer></script>
-<script src="site.js?v=learn" defer></script>
+<script src="site.js?v=film" defer></script>
 <noscript><style>.interactive,.copy-command,#clipboard,.controls{display:none!important}.replay+.replay{margin-top:32px}</style></noscript>
 </head>
 <body id="top">
 <header><nav class="wrap" aria-label="Main">
 <a class="brand" href="#top"><img width="32" height="32" src="logo.svg" alt="">SkillRefit</a>
-<a href="#architecture">How it works</a><a href="#demo">Demo</a><a href="#updates">Results</a><a href="skills.html">Skill guide</a>
+<a href="#architecture">How it works</a><a href="#demo">Demo</a><a href="research.html">Research</a><a href="skills.html">Skill guide</a>
 <a href="https://github.com/haider1998/SkillRefit" class="repo"><img src="github.svg" alt="" width="19" height="19">GitHub ↗</a>
 <a class="btn install" href="#start" aria-haspopup="dialog">Install <span aria-hidden="true">⌄</span></a>
 </nav></header>
 <main class="wrap">
 <div class="hero">
-<div class="intro">
+<div class="intro opening">
 <span class="host"><img src="claude.svg" width="25" height="25" alt="">Claude Code <span>Open-source plugin · Alpha</span></span>
 <h1>Correct Claude once.<br><em>Your skills remember.</em></h1>
+</div>
+<figure class="story" aria-label="The SkillRefit film">
+<dialog class="player" id="player" role="group" aria-label="SkillRefit film">
+<div class="screen">
+<video id="preview" muted playsinline preload="none" aria-label="SkillRefit film with narration, on-screen text and music" aria-describedby="filmStory"><track kind="captions" srclang="en" label="English" src="film.vtt"></video>
+<div class="played" aria-hidden="true"><i></i></div>
+</div>
+<div class="strip"><button class="toggle interactive" aria-label="Play the film without sound"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="go" d="M8 5.500v13l11-6.500z"/><path class="stop" d="M7 5.500h3.500v13H7zM13.500 5.500H17v13h-3.500z"/></svg></button><span class="line">A three-minute story about a great cook who forgets.</span>
+<a class="watch" href="film.mp4" data-phone="film-phone.mp4" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>Watch with sound <span class="runtime">3:04</span></a>
+<button class="link read">Read the story</button><button class="close" aria-label="Close the large player">×</button></div>
+</dialog>
+</figure>
+<div class="intro start">
 <p>SkillRefit learns how you work while you work. Your next chat, your next project and the next skill update start with what it has learned.</p>
 <div class="oneline"><div class="bar"><small>Paste in your terminal, then use Claude as usual</small><button class="copy-command"><span aria-live="polite">Copy</span></button></div><pre><code>claude plugin install skillrefit <span class="keep-together">--marketplace</span> haider1998/SkillRefit</code></pre></div>
-<div class="actions"><a href="#start" class="btn install" aria-haspopup="dialog">Setup options <span aria-hidden="true">⌄</span></a><a class="btn secondary" href="#demo">Try it here ↓</a>
-<a class="watch" href="film.mp4" data-phone="film-phone.mp4" aria-haspopup="dialog"><span aria-hidden="true">▶</span> Watch the film <span class="runtime">3:04</span></a></div>
+<div class="actions"><a href="#start" class="btn secondary install" aria-haspopup="dialog">Setup options <span aria-hidden="true">⌄</span></a><a class="btn secondary" href="#demo">Try it here ↓</a></div>
 <p class="sub">Free · Claude Code 2.1.292+ · Python 3.9+ · macOS, Windows &amp; Linux</p>
 </div>
+</div>
 <figure class="fix keep" aria-labelledby="fix-title">
+<div>
 <figcaption id="fix-title"><b>Monday</b> in your shop project</figcaption>
 <ol>
 <li><img class="mark" src="figma.svg" width="22" height="22" alt=""><small>You say</small><b>“From now on, start in Figma.”</b></li>
 <li><small>A retry works</small><b><code>pip install</code>, through the company proxy</b></li>
 </ol>
+</div>
+<div>
 <p class="day"><b>Friday</b> in your blog project, new chat</p>
 <ol>
 <li><small>You say</small><b>“Build a pricing page.”</b></li>
 <li class="kept"><small><img src="logo.svg" width="16" height="16" alt="">Claude already has</small><b>✓ Start in Figma<br>✓ Use the company proxy</b></li>
 </ol>
+</div>
 <a href="https://github.com/haider1998/SkillRefit/blob/main/bench/keep_demo.py">Run this example, no account needed ↗</a>
-</figure></div>
+</figure>
 <div class="facts">
 <p><strong>47%</strong><span>of reused skills get changed locally. That is 1,167 of 2,462 in a <a href="https://arxiv.org/abs/2607.00911">2026 study</a>.</span></p>
 <p><strong>289</strong><span>real skill updates replayed. SkillRefit left <a href="#updates">nothing for you to redo</a>.</span></p>
@@ -513,12 +537,12 @@
 </section>
 <section class="faq" id="questions">
 <h2>Common questions</h2>
-<details open><summary>Why does Claude keep forgetting my preferences?</summary><p>Every Claude Code session starts with an empty context. It reads <code>CLAUDE.md</code> and an index of auto memory, which is kept per repository. A preference you only typed in a chat, or one saved in another project, may not be there. SkillRefit saves the rule once and gives it back in any project where the plugin is on.</p></details>
+<details open><summary>Why does Claude keep forgetting my preferences?</summary><p>Every Claude Code session starts with an empty context. It reads <code>CLAUDE.md</code> and an index of auto memory, which is kept per repository. A preference you only typed in a chat, or one saved in another project, may not be there. SkillRefit saves the rule once and gives it back in any project where the plugin is on. <a href="claude-code-memory.html">Find your cause and fix.</a></p></details>
 <details><summary>How do I customize a Claude skill without losing it on update?</summary><p>Keep your rule outside the skill file. An update to an installed plugin replaces that file, and your edit with it. SkillRefit stores the rule separately and gives it to Claude when the skill runs. <a href="skill-updates.html">Compare all the ways to do it.</a></p></details>
-<details><summary>What is a self-improving Claude skill?</summary><p>A skill that uses what earlier sessions taught. SkillRefit does this without changing the skill or the model. It adds your rules when the skill runs. <a href="#architecture">See how it works.</a></p></details>
+<details><summary>What is a self-improving Claude skill?</summary><p>A skill that uses what earlier sessions taught. SkillRefit does this without changing the skill or the model. It adds your rules when the skill runs. <a href="self-improving-skills.html">Compare four ways to build one.</a></p></details>
 <details><summary>What does SkillRefit add to Claude Code auto memory?</summary><p>Rules tied to a skill, used in all your projects, and shown next to the skill’s own line when the two differ. Auto memory keeps notes about one repository. <a href="memory-comparison.html">Compare them side by side.</a></p></details>
 <details><summary>How is it different from claude-mem, claude-reflect or claude-smart?</summary><p>claude-mem brings back what happened in past sessions. claude-reflect writes your corrections to <code>CLAUDE.md</code>. claude-smart turns them into new skills. SkillRefit personalizes the skills you already installed. <a href="memory-comparison.html#others">See the table.</a></p></details>
-<details><summary>Does it work with Codex or Cursor?</summary><p>Learning works only in Claude Code. You can export your lessons as an Agent Skill or to <code>AGENTS.md</code> for other tools.</p></details>
+<details><summary>Does it work with Codex, GitHub Copilot or Cursor?</summary><p>Not yet. Learning works only in Claude Code. You can export your lessons as an Agent Skill or to <code>AGENTS.md</code> for other tools. Codex is next, and <a href="https://github.com/haider1998/SkillRefit/blob/main/CONTRIBUTING.md#bring-skillrefit-to-another-agent">you can help</a>.</p></details>
 <details><summary>Do I need to repeat a preference?</summary><p>No. “From now on” and “remember” are saved at once. For everyday wording, such as “our decks have no stock photos”, Claude Haiku decides in the background whether it is a lasting rule.</p></details>
 <details><summary>What happens when Claude fixes a mistake?</summary><p>If a command fails and then works with another option, such as a proxy, SkillRefit saves the version that worked, for every project. If Claude found another way round, such as starting a service first, Haiku decides whether that is worth keeping. It is used in this project, and everywhere once a second session shows it again. Fixes that weaken a safeguard wait for your OK.</p></details>
 <details><summary>Can lessons follow me across projects?</summary><p>Yes, by default. Say “in this project” to keep one local.</p></details>
@@ -594,9 +618,8 @@ python3 bench/scenarios.py</code></pre></div>
 <p class="note">Sample replies illustrate the workflow. <a href="#offline">Run the hooks locally →</a></p>
 </details>
 <dialog id="film" aria-labelledby="filmTitle">
-<div class="bar"><h2 id="filmTitle">Less salt</h2><button class="close" aria-label="Close video">×</button></div>
-<video controls playsinline preload="none" width="1920" height="1080" aria-label="SkillRefit film with narration, on-screen text and music" aria-describedby="filmStory"><track kind="captions" srclang="en" label="English" src="film.vtt"></video>
-<details><summary>Read the walkthrough</summary>
+<div class="bar"><h2 id="filmTitle">Less salt</h2><button class="close" aria-label="Close">×</button></div>
+<div class="told">
 <p id="filmStory">Imagine you hire a brilliant cook. On Monday the soup is too salty, so you say: less salt, please. “Of course!” And it’s perfect. On Tuesday it’s salty again. On Wednesday, too. It’s a great cook. It just forgets you, every single night.</p>
 <p>Working with AI can feel just like that. Ask Claude for a pricing page and it builds one. For a job like that it can follow a skill, which is a bit like a recipe. A good recipe, but written for everyone. So you tell it the rest: start in Figma, use our green, three plans, not four. Next week, in a new project with the same skill, you say it all again.</p>
 <p>It’s not just you. <a class="link" href="https://arxiv.org/abs/2604.20779">Researchers at Stanford</a> studied thousands of real coding sessions. In half of all messages, people were correcting the AI, reporting a problem or stopping it. Not all of those were repeats.</p>
@@ -607,7 +630,7 @@ python3 bench/scenarios.py</code></pre></div>
 <p>Does it work? We <a class="link" href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md">replayed 289 real updates</a> to popular skills, and no rule had to be redone. In <a class="link" href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md#what-should-be-learned">another test</a>, Haiku kept 27 of 28 lasting rules and none of the 32 messages that weren’t. You can check every test yourself.</p>
 <p>On Sunday the soup arrives. You take a breath to say it. “Less salt,” says the cook. “I know.” So, what do you keep telling Claude?</p>
 <p>The studies describe the problem and did not test SkillRefit. The universities are cited, not involved. Our tests measure what is kept. Better answers are not measured yet. The kitchen, chats, pages and day counts are examples, and the narrator is synthetic. SkillRefit gives Claude your rules, and Claude decides how to use them.</p>
-</details>
+</div>
 <div class="bar film-actions"><a href="#demo?figma=0" class="btn">Try Figma</a><a href="#demo?proxy=0" class="btn">Try proxy</a><a class="link" href="film.mp4" download>Download wide</a><a class="link" href="film-phone.mp4" download>Download tall</a><a class="link" href="film-short.mp4" download>Download short cut (1:07)</a></div>
 </dialog>
 <dialog id=setup aria-labelledby=title><div class=bar><h2 id=title>Install SkillRefit</h2><button class=close aria-label=Close>×</button></div>
@@ -627,5 +650,5 @@ python3 bench/scenarios.py</code></pre></div>
 </dialog>
 </main>
 <div class="phone-actions interactive"><a class="btn secondary" href="#demo">Try the demo</a><a class="btn install" href="#start" aria-haspopup="dialog">Install SkillRefit ⌄</a></div>
-<footer class="wrap"><a href="#top" class="brand"><img src="logo.svg" alt="" width="26" height="26">SkillRefit</a><a href="skills.html">Skill examples</a><a href="#feedback">Feedback</a><a href="#examples">Workflows</a><a href="short-summaries.html">Short summaries</a><a href="skill-updates.html">Skill updates</a><a href="https://github.com/haider1998/SkillRefit/blob/main/CONTRIBUTING.md">Contribute ↗</a><a href="https://github.com/haider1998/SkillRefit/blob/main/LICENSE">Apache 2.0 ↗</a><a href="credits.txt">Credits</a></footer>
+<footer class="wrap"><a href="#top" class="brand"><img src="logo.svg" alt="" width="26" height="26">SkillRefit</a><a href="skills.html">Skill examples</a><a href="#feedback">Feedback</a><a href="#examples">Workflows</a><a href="short-summaries.html">Short summaries</a><a href="skill-updates.html">Skill updates</a><a href="frontend-design-skill.html">frontend-design skill</a><a href="https://github.com/haider1998/SkillRefit/blob/main/CONTRIBUTING.md">Contribute ↗</a><a href="https://github.com/haider1998/SkillRefit/blob/main/LICENSE">Apache 2.0 ↗</a><a href="credits.txt">Credits</a><a href="film.html">Film</a><a href="research.html">Research</a><a href="claude-code-memory.html">Claude Code memory</a><a href="self-improving-skills.html">Self-improving skills</a><span class="made">Made by <a href="https://haider1998.github.io/" rel="author">Syed Mohd Haider Rizvi</a></span></footer>
 </body></html>

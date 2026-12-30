@@ -14,6 +14,10 @@
 - [Markdown prompt guide](https://raw.githubusercontent.com/haider1998/SkillRefit/main/docs/skills.md)
 - [Meeting recaps, expenses, model changes and pnpm](https://haider1998.github.io/SkillRefit/examples.html)
 - [Short summaries](https://haider1998.github.io/SkillRefit/short-summaries.html)
+- [How Claude Code memory works, and why Claude still forgets](https://haider1998.github.io/SkillRefit/claude-code-memory.html)
+- [Customize Anthropic’s frontend-design skill, with its update history](https://haider1998.github.io/SkillRefit/frontend-design-skill.html)
+- [Four ways to build self-improving Claude skills](https://haider1998.github.io/SkillRefit/self-improving-skills.html)
+- [Film with chapters and full text](https://haider1998.github.io/SkillRefit/film.html)
 - [How to customize a Claude skill and keep it when it updates](https://haider1998.github.io/SkillRefit/skill-updates.html)
 - [Project README](https://raw.githubusercontent.com/haider1998/SkillRefit/main/README.md)
 
@@ -26,6 +30,7 @@ SkillRefit can store a verified test recovery as a project rule in local SQLite.
 
 ## Evidence and limitations
 
+- [Four open tests of what a coding agent should learn, with limits and open questions](https://haider1998.github.io/SkillRefit/research.html)
 - [What should be learned](https://raw.githubusercontent.com/haider1998/SkillRefit/main/docs/results.md) — on 60 unseen messages, live calls to Claude Haiku 5.5 saved 25 of 28 lasting rules and fixed phrases saved 0. On 48 unseen failures, rules and Haiku used 15 of 24 useful fixes at once, kept 8 waiting and missed one. Four of 24 others were kept for that project by mistake. One live run.
 - [Replay of 289 published updates of 27 popular skills](https://raw.githubusercontent.com/haider1998/SkillRefit/main/docs/results.md) — editing the installed file means 289 edits to redo, a fork 289 merges, SkillRefit no user action. On 10 held-out skills, 72 of 90 quoted skill lines were about the same subject as the rule and 18 were no use. Upkeep only. Effect on answer quality is unmeasured.
 - [Retry experiment](https://haider1998.github.io/SkillRefit/#retry-results) — SkillRefit on both sides, simulated tool events. A pnpm reminder appeared on 3/6 test requests after a verified retry versus 0/6 after failure alone. No reminders on 9 controls. Live command success and time savings are unknown.

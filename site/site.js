@@ -269,24 +269,141 @@ if ('IntersectionObserver' in window) {
   observer.observe(document.querySelector('.actions'))
 }
 
+// One player for the whole film: silent and captioned beside the headline, then the same video
+// grows and turns its sound on. Nothing loads twice, so there is no wait.
 const watch = document.querySelector('.watch')
 const film = el('film')
-const video = film.querySelector('video')
-watch.onclick = event => {
-  if (!film.showModal || event.metaKey || event.ctrlKey || event.shiftKey) return
-  event.preventDefault()
-  film.showModal()
-  if (!video.src) video.src = matchMedia('(max-width: 700px)').matches ? watch.dataset.phone : watch.href
-  video.play().catch(() => video.focus())
+const player = el('player')
+const preview = el('preview')
+const toggle = document.querySelector('.toggle')
+const line = document.querySelector('.line')
+const captions = preview.querySelector('track')
+const narrow = matchMedia('(max-width: 600px)')
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+const pausedBefore = {
+  get() { try { return localStorage.getItem('filmPaused') === '1' } catch { return false } },
+  set(value) { try { localStorage.setItem('filmPaused', value ? '1' : '0') } catch {} }
 }
+let onScreen = false
+// Leave it still for people who ask for less motion or data, or who paused it last time.
+let stopped = calm || Boolean(navigator.connection?.saveData) || pausedBefore.get()
+
+function load() {
+  if (preview.src) return
+  preview.src = narrow.matches ? watch.dataset.phone : watch.href
+  preview.preload = 'auto'
+  captions.track.mode = 'hidden'
+}
+async function start() {
+  load()
+  try {
+    await preview.play()
+  } catch (error) {
+    // Low Power Mode and some browser settings refuse. The first frame and play button stay.
+    if (error.name !== 'AbortError') stopped = true
+  }
+}
+function syncPreview() {
+  if (player.open) return
+  if (stopped || !onScreen || document.hidden || document.querySelector('dialog[open]')) preview.pause()
+  else start()
+}
+function showState() {
+  const playing = !preview.paused && !preview.ended
+  toggle.classList.toggle('playing', playing)
+  toggle.setAttribute('aria-label', playing ? 'Pause the film' : preview.ended ? 'Play the film again without sound' : 'Play the film without sound')
+}
+for (const name of ['play', 'pause', 'ended']) preview.addEventListener(name, showState)
+preview.addEventListener('ended', () => { stopped = true })
+preview.addEventListener('timeupdate', () => {
+  document.querySelector('.played i').style.transform = `scaleX(${preview.currentTime / preview.duration || 0})`
+})
+captions.addEventListener('cuechange', () => {
+  const cue = captions.track.activeCues[0]
+  if (cue) line.textContent = cue.text
+})
+toggle.onclick = () => {
+  stopped = !preview.paused
+  pausedBefore.set(stopped)
+  syncPreview()
+}
+document.addEventListener('visibilitychange', syncPreview)
+const dialogs = new MutationObserver(syncPreview)
+for (const dialog of [film, setup]) dialogs.observe(dialog, {attributeFilter: ['open']})
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting
+    syncPreview()
+  }, {threshold: .4}).observe(preview)
+}
+// Turning a phone swaps the tall and wide films at the same moment of the story.
+narrow.addEventListener('change', () => {
+  if (!preview.src) return
+  const time = preview.currentTime
+  const playing = !preview.paused
+  preview.removeAttribute('src')
+  load()
+  preview.addEventListener('loadedmetadata', () => { preview.currentTime = time }, {once: true})
+  if (playing) start()
+})
+
+function glide(from) {
+  if (calm || !player.animate) return
+  const to = player.getBoundingClientRect()
+  player.animate([
+    {transformOrigin: '0 0', transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`},
+    {transformOrigin: '0 0', transform: 'none'}
+  ], {duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)'})
+}
+function shrink() {
+  const from = player.getBoundingClientRect()
+  player.close()
+  glide(from)
+}
+// Start fetching when a pointer or the keyboard reaches the button, for people who had it paused.
+for (const name of ['pointerenter', 'focus']) watch.addEventListener(name, load)
+watch.onclick = event => {
+  if (!player.showModal || event.metaKey || event.ctrlKey || event.shiftKey) return
+  event.preventDefault()
+  const from = player.getBoundingClientRect()
+  preview.muted = false
+  preview.controls = true
+  // Early on, start again so the story is heard whole. Later, carry on from the same moment.
+  if (preview.ended || preview.currentTime < 20) preview.currentTime = 0
+  start()
+  player.parentElement.style.height = from.height + 'px'
+  player.removeAttribute('role')
+  player.showModal()
+  preview.focus({preventScroll: true})
+  glide(from)
+}
+player.addEventListener('cancel', event => {
+  event.preventDefault()
+  shrink()
+})
+player.addEventListener('click', event => {
+  if (event.target === player) shrink()
+})
+player.querySelector('.close').onclick = shrink
+player.querySelector('.read').onclick = () => {
+  preview.pause()
+  player.close()
+  film.showModal()
+}
+// Back beside the headline: silent again, and still playing if it was.
+player.addEventListener('close', () => {
+  preview.muted = true
+  preview.controls = false
+  player.setAttribute('role', 'group')
+  player.parentElement.style.height = ''
+  stopped = preview.paused
+  syncPreview()
+})
+
 film.querySelector('.close').onclick = () => film.close()
 for (const link of film.querySelectorAll('a[href^="#demo?"]')) {
   link.onclick = () => {
     film.close()
     if (location.hash === link.hash) readReplay()
   }
-}
-film.onclose = () => {
-  video.pause()
-  if (video.readyState) video.currentTime = 0
 }

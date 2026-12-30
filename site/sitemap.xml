@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://haider1998.github.io/SkillRefit/</loc></url>
-  <url><loc>https://haider1998.github.io/SkillRefit/examples.html</loc></url>
-  <url><loc>https://haider1998.github.io/SkillRefit/memory-comparison.html</loc></url>
+  <url><loc>https://haider1998.github.io/SkillRefit/claude-code-memory.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://haider1998.github.io/SkillRefit/examples.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://haider1998.github.io/SkillRefit/film.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://haider1998.github.io/SkillRefit/frontend-design-skill.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://haider1998.github.io/SkillRefit/memory-comparison.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://haider1998.github.io/SkillRefit/research.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://haider1998.github.io/SkillRefit/self-improving-skills.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://haider1998.github.io/SkillRefit/short-summaries.html</loc></url>
-  <url><loc>https://haider1998.github.io/SkillRefit/skill-updates.html</loc></url>
+  <url><loc>https://haider1998.github.io/SkillRefit/skill-updates.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://haider1998.github.io/SkillRefit/skills.html</loc></url>
 </urlset>

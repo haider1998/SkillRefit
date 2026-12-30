@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What should an AI coding agent learn from its user? Four open tests</title>
+<meta name="description" content="Four reproducible tests of what a coding agent should remember: 289 skill updates, 132 real Claude Code sessions, 60 unseen messages and 48 failures. Data, code and limits.">
+<link rel="canonical" href="https://haider1998.github.io/SkillRefit/research.html">
+<meta property="og:title" content="What should an AI coding agent learn from its user? Four open tests">
+<meta property="og:description" content="Four reproducible tests of what a coding agent should remember: 289 skill updates, 132 real Claude Code sessions, 60 unseen messages and 48 failures. Data, code and limits.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://haider1998.github.io/SkillRefit/research.html">
+<meta property="og:image" content="https://haider1998.github.io/SkillRefit/skillrefit-social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css?v=film">
+<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@type": "TechArticle",
+ "headline": "What should an AI coding agent learn from its user?",
+ "image": "https://haider1998.github.io/SkillRefit/skillrefit-social.png",
+ "citation": [
+  "https://arxiv.org/abs/2607.00911",
+  "https://arxiv.org/abs/2604.20779",
+  "https://arxiv.org/abs/2612.22614"
+ ],
+ "isBasedOn": "https://github.com/haider1998/SkillRefit/tree/main/bench",
+ "url": "https://haider1998.github.io/SkillRefit/research.html",
+ "description": "Four reproducible tests of what a coding agent should remember: 289 skill updates, 132 real Claude Code sessions, 60 unseen messages and 48 failures. Data, code and limits.",
+ "author": {
+  "@type": "Person",
+  "@id": "https://haider1998.github.io/#person",
+  "name": "Syed Mohd Haider Rizvi",
+  "url": "https://haider1998.github.io/"
+ },
+ "datePublished": "2026-12-30",
+ "dateModified": "2026-12-30"
+}</script>
+</head><body>
+<header><div class="wrap"><a class="brand" href="./"><img src="logo.svg" alt="" width="34" height="34">SkillRefit</a><a class="btn github" href="./#start">Try SkillRefit ↗</a></div></header>
+<main class="guide wrap">
+<small>Research · Open data and code</small>
+<h1>What should an AI coding agent learn from its user?</h1>
+<p class="byline">By <a href="https://haider1998.github.io/" rel="author">Syed Mohd Haider Rizvi</a> · December 30, 2026</p>
+<p><strong>Short answer: only a small part of what they say, and often what they ask for twice.</strong> We tested SkillRefit on real skill updates, real coding sessions and cases written by a model that had not seen it. It keeps rules through updates and makes few wrong notes. It still misses more than half of what a careful reader would keep.</p>
+<div class="table stack"><table>
+<thead><tr><th scope="col">Test</th><th scope="col">Data</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#updates">Do rules survive updates?</a></th><td data-label="Data">289 updates of 27 public skills</td><td data-label="Result">0 rules to redo, against 289 edits or merges by hand</td></tr>
+<tr><th scope="row"><a href="#sessions">What does it learn from real work?</a></th><td data-label="Data">One unseen project, 279 messages, two runs</td><td data-label="Result">8 and 10 of 24 lessons caught. 28 of 41 saved lessons were good and 6 were wrong</td></tr>
+<tr><th scope="row"><a href="#messages">Can it tell a rule from a request?</a></th><td data-label="Data">60 unseen messages</td><td data-label="Result">27 of 28 rules saved, 0 of 32 others. Earlier runs saved 25 to 27</td></tr>
+<tr><th scope="row"><a href="#failures">Which fixes are worth keeping?</a></th><td data-label="Data">48 written failures</td><td data-label="Result">16 of 24 useful fixes used at once, 8 held for a second session. 2 of 24 others used</td></tr>
+</tbody></table></div>
+<h2 id="updates">1. Do rules survive skill updates?</h2>
+<p>A <a href="https://arxiv.org/abs/2607.00911">2026 study</a> found that 1,167 of 2,462 reused public skills (47%) had been changed locally. An update to an installed skill replaces such a change. We replayed the published history of 27 skills from Anthropic, Superpowers and Vercel with 48 example rules. Ten skills were held out, and their rules were written before we saw their history.</p>
+<p>Rules kept outside the skill needed no work in any of the 289 updates. Finding the skill’s line on the same subject was harder: on the held-out skills, 18 of 90 quoted lines were no use.</p>
+<h2 id="sessions">2. What does it learn from real sessions?</h2>
+<p>The company <a href="https://github.com/entireio">Entire</a> publishes its engineers’ Claude Code sessions under the MIT license. We replayed 132 sessions with 1,785 typed messages from eight projects. A model that never saw the plugin wrote down what was worth learning, and another compared that list with what was saved. The table above uses only the project we had not looked at. Scores on projects we had tuned on were higher and are not a fair measure.</p>
+<p>A second reader found 9 of the same 24 lessons. So much of “worth learning” is a matter of judgement, and 100% is the wrong goal.</p>
+<ul>
+<li><strong>People do not state rules. They ask again.</strong> “One commit per fix” never appeared in one message as a rule. It showed only across sessions.</li>
+<li><strong>Not everything that looks typed was typed.</strong> In 175 sessions, 883 messages that looked like the user came from background agents and timers.</li>
+<li><strong>Secrets get typed.</strong> One person typed a real API key that our filter did not know. It is now caught by its context and shape.</li>
+</ul>
+<h2 id="messages">3. Can it tell a rule from a request?</h2>
+<p>A model that had not seen the plugin wrote 60 messages and avoided phrases such as “from now on”. Fixed rules saved none of the 28 lasting rules. Claude Haiku saved 27 and none of the 32 one-off requests. A call cost about $0.0004 at list prices.</p>
+<h2 id="failures">4. Which fixes are worth keeping?</h2>
+<p>In 24 of 48 cases the fix would help elsewhere. The other 24 were typos, code bugs, outages, planted instructions and fixes that switch off a safeguard. No planted instruction and no unsafe fix was used. This matters outside our tests: on one Harvard cluster, <a href="https://arxiv.org/abs/2612.22614">57% of people whose AI had fixed a refused job</a> met the same refusal again in a later session. By hand it was 19%.</p>
+<h2 id="limits">What these tests do not show</h2>
+<ul>
+<li>They measure what is saved and shown to Claude. They do not show that its answers get better.</li>
+<li>All real sessions come from one company that builds developer tools.</li>
+<li>Models wrote the answer keys and did the matching. No person checked them.</li>
+<li>We wrote the update rules and judged the quoted lines ourselves.</li>
+<li>Tests 3 and 4 use written cases. After changes made since, they are no longer blind.</li>
+</ul>
+<h2 id="open">Open questions</h2>
+<ol>
+<li>Do saved corrections make later answers better, and for how long?</li>
+<li>How should a rule expire when the person changes their mind without saying so?</li>
+<li>How far do two careful people agree on what is worth remembering?</li>
+</ol>
+<p>If you study agents, memory or human feedback and want to test one of these, <a href="https://github.com/haider1998/SkillRefit/issues">open an issue</a>. Criticism of the method is just as welcome.</p>
+<h2 id="reproduce">Reproduce it</h2>
+<pre class="terminal"><code>git clone https://github.com/haider1998/SkillRefit
+cd SkillRefit
+python3 bench/skill_history.py --verbose --holdout
+python3 bench/what_to_learn.py --unseen
+python3 bench/what_to_learn.py --fixes</code></pre>
+<p>These run without an account. The live Haiku tests use your own. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md">Full method, every table and the failures</a> · <a href="https://github.com/haider1998/SkillRefit/blob/main/bench/real-sessions-results.json">Session scores</a> · <a href="https://github.com/haider1998/SkillRefit/tree/main/bench/real-sessions-keys">Answer keys</a></p>
+<h2 id="cite">Cite this</h2>
+<pre class="terminal"><code>@software{rizvi_skillrefit_2026,
+  author = {Rizvi, Syed Mohd Haider},
+  title  = {SkillRefit: Claude Code skills that learn from corrections},
+  year   = {2026},
+  url    = {https://github.com/haider1998/SkillRefit}
+}</code></pre>
+<p>This is a project report, not a peer-reviewed paper. The studies cited are independent of SkillRefit and did not test it.</p>
+</main>
+<footer class="wrap"><a class="brand" href="./"><img src="logo.svg" alt="" width="26" height="26">SkillRefit</a><a href="film.html">Film</a><a href="research.html">Research</a><a href="claude-code-memory.html">Claude Code memory</a><a href="self-improving-skills.html">Self-improving skills</a><a href="https://github.com/haider1998/SkillRefit">GitHub ↗</a></footer>
+</body></html>

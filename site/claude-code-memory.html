@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code memory: how it works, and why Claude still forgets</title>
+<meta name="description" content="Where Claude Code memory is stored, what loads in a new session, how to view or turn it off, and a fix for each reason Claude forgets your instructions.">
+<link rel="canonical" href="https://haider1998.github.io/SkillRefit/claude-code-memory.html">
+<meta property="og:title" content="Claude Code memory: how it works, and why Claude still forgets">
+<meta property="og:description" content="Where Claude Code memory is stored, what loads in a new session, how to view or turn it off, and a fix for each reason Claude forgets your instructions.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://haider1998.github.io/SkillRefit/claude-code-memory.html">
+<meta property="og:image" content="https://haider1998.github.io/SkillRefit/skillrefit-social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css?v=film">
+<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@type": "TechArticle",
+ "headline": "How does Claude Code memory work, and why does Claude still forget?",
+ "image": "https://haider1998.github.io/SkillRefit/skillrefit-social.png",
+ "url": "https://haider1998.github.io/SkillRefit/claude-code-memory.html",
+ "description": "Where Claude Code memory is stored, what loads in a new session, how to view or turn it off, and a fix for each reason Claude forgets your instructions.",
+ "author": {
+  "@type": "Person",
+  "@id": "https://haider1998.github.io/#person",
+  "name": "Syed Mohd Haider Rizvi",
+  "url": "https://haider1998.github.io/"
+ },
+ "datePublished": "2026-12-30",
+ "dateModified": "2026-12-30"
+}</script>
+</head><body>
+<header><div class="wrap"><a class="brand" href="./"><img src="logo.svg" alt="" width="34" height="34">SkillRefit</a><a class="btn github" href="./#start">Try SkillRefit ↗</a></div></header>
+<main class="guide wrap">
+<small>Practical guide · December 2026</small>
+<h1>How does Claude Code memory work, and why does Claude still forget?</h1>
+<p class="byline">By <a href="https://haider1998.github.io/" rel="author">Syed Mohd Haider Rizvi</a> · December 30, 2026</p>
+<p><strong>Every Claude Code session starts without the last one.</strong> Claude knows only what gets loaded again: <code>CLAUDE.md</code>, its own notes for that repository, and any skill it runs. So a forgotten rule was never saved, was saved where this session does not look, or was loaded and not followed.</p>
+<h2>What Claude Code remembers</h2>
+<div class="table stack"><table>
+<thead><tr><th scope="col">Memory</th><th scope="col">Who writes it</th><th scope="col">Where it is</th><th scope="col">When it loads</th></tr></thead>
+<tbody>
+<tr><th scope="row">Your rules for every project</th><td data-label="Who writes it">You</td><td data-label="Where it is"><code>~/.claude/CLAUDE.md</code></td><td data-label="When it loads">Every session</td></tr>
+<tr><th scope="row">Rules for one project</th><td data-label="Who writes it">You or your team</td><td data-label="Where it is"><code>CLAUDE.md</code> in the project</td><td data-label="When it loads">Every session in that project</td></tr>
+<tr><th scope="row">Auto memory</th><td data-label="Who writes it">Claude</td><td data-label="Where it is"><code>~/.claude/projects/&lt;project&gt;/memory/</code></td><td data-label="When it loads">The first 200 lines or 25 KB of its index, in that repository</td></tr>
+</tbody></table></div>
+<p>Type <code>/memory</code> to see, open or edit these files, and to turn auto memory on or off. They are plain Markdown, so to clear a memory you delete the line or the file. This is how <a href="https://code.claude.com/docs/en/memory">Anthropic’s documentation</a> describes it on December 30, 2026.</p>
+<h2 id="forgets">Why does Claude keep forgetting my instructions?</h2>
+<div class="table stack"><table>
+<thead><tr><th scope="col">What you see</th><th scope="col">Likely cause</th><th scope="col">What to do</th></tr></thead>
+<tbody>
+<tr><th scope="row">You said it in a chat, and the next chat doesn’t know</th><td data-label="Likely cause">It was never saved</td><td data-label="What to do">Ask Claude to remember it, or write it in <code>CLAUDE.md</code></td></tr>
+<tr><th scope="row">It works in one project, not in another</th><td data-label="Likely cause">Auto memory is <a href="https://code.claude.com/docs/en/memory">kept per repository</a></td><td data-label="What to do">Put the rule in <code>~/.claude/CLAUDE.md</code>, which loads in every project</td></tr>
+<tr><th scope="row">It is in <code>CLAUDE.md</code>, and Claude ignores it</th><td data-label="Likely cause">The file is long, vague or contradicts itself, or it did not load</td><td data-label="What to do">See the checks below</td></tr>
+<tr><th scope="row">It goes wrong only when a skill runs</th><td data-label="Likely cause">The skill says something else</td><td data-label="What to do"><a href="skill-updates.html">Keep your rule beside the skill</a>, not inside it</td></tr>
+</tbody></table></div>
+<h2>Claude ignores CLAUDE.md. What now?</h2>
+<p>The docs describe <code>CLAUDE.md</code> as context, <a href="https://code.claude.com/docs/en/memory">not enforced configuration</a>. Claude reads it and usually follows it. Try these in order:</p>
+<ol>
+<li><strong>Check that it loaded.</strong> Run <code>/context all</code> and look under Memory files.</li>
+<li><strong>Make it shorter.</strong> The docs suggest under 200 lines per file.</li>
+<li><strong>Be specific.</strong> “Use pnpm, not npm” works better than “use the right tools”.</li>
+<li><strong>Remove contradictions.</strong> If two rules disagree, Claude may pick either one.</li>
+<li><strong>Use a hook for anything that must never happen.</strong> A <code>PreToolUse</code> hook can block a command. No memory can.</li>
+</ol>
+<h2>Why isn’t auto memory enough?</h2>
+<p>Often it is. It is on by default and needs no setup. Its main limit is that the notes stay with one repository, so a preference saved in your shop project is missing in your blog project.</p>
+<h2>How common is it to correct an AI again?</h2>
+<p>In almost 18,000 recorded coding sessions, users corrected the AI, reported a failure or interrupted it in <a href="https://arxiv.org/abs/2604.20779">about half of all messages</a>. Not all of those were repeats. When we replayed real sessions, we noticed something else: <strong>people rarely state a rule. They ask for the same thing again.</strong> That is why a tool that waits for “always do this” misses most of it. <a href="research.html">See what we measured</a>.</p>
+<h2>When SkillRefit helps</h2>
+<p>SkillRefit is a free Claude Code plugin for the last row of the table. It keeps a correction you made while a skill ran, gives it back when that skill runs in any project, and still has it after the skill updates. It cannot force Claude to follow a rule either, and it is in alpha.</p>
+<p>If you have three rules that apply to everything, write them in <code>~/.claude/CLAUDE.md</code>. You don’t need a plugin for that.</p>
+<p><a class="btn" href="./#start">Install SkillRefit</a> · <a href="memory-comparison.html">Compare memory plugins</a> · <a href="film.html">Watch the 3-minute film</a></p>
+</main>
+<footer class="wrap"><a class="brand" href="./"><img src="logo.svg" alt="" width="26" height="26">SkillRefit</a><a href="film.html">Film</a><a href="research.html">Research</a><a href="claude-code-memory.html">Claude Code memory</a><a href="self-improving-skills.html">Self-improving skills</a><a href="https://github.com/haider1998/SkillRefit">GitHub ↗</a></footer>
+</body></html>
