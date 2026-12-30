@@ -7,6 +7,8 @@ SITE = ROOT / "site"
 URL = "https://haider1998.github.io/SkillRefit/"
 REPO = "https://github.com/haider1998/SkillRefit"
 RAW = "https://raw.githubusercontent.com/haider1998/SkillRefit/main/"
+PLUGIN_LIST = URL + "marketplace.json"
+INSTALL = "claude plugin install skillrefit --marketplace " + PLUGIN_LIST
 VERSION = json.loads((ROOT / "plugins/skillrefit/.claude-plugin/plugin.json").read_text())["version"]
 
 

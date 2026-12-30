@@ -8,7 +8,7 @@
 - [Architecture diagram](https://haider1998.github.io/SkillRefit/architecture.svg)
 - [Project and interactive demo](https://haider1998.github.io/SkillRefit/#demo)
 - [Replay the eighteen demo cases with local hooks](https://github.com/haider1998/SkillRefit/blob/main/bench/site_demo.py)
-- Install: `claude plugin install skillrefit --marketplace haider1998/SkillRefit` ([setup options](https://haider1998.github.io/SkillRefit/#start))
+- Install: `claude plugin install skillrefit --marketplace https://haider1998.github.io/SkillRefit/marketplace.json` ([setup options](https://haider1998.github.io/SkillRefit/#start))
 - [Setup, controls, data storage and removal](https://raw.githubusercontent.com/haider1998/SkillRefit/main/docs/usage.md)
 - [Claude Code skills and prompt examples](https://haider1998.github.io/SkillRefit/skills.html) — frontend-design, internal-comms, xlsx, pptx, pdf, webapp-testing, doc-coauthoring, skill-creator.
 - [Markdown prompt guide](https://raw.githubusercontent.com/haider1998/SkillRefit/main/docs/skills.md)

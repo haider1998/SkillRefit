@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Updates work again. Claude Code could install SkillRefit from GitHub but never update it, because it [cannot yet refresh repositories in the Git format we use](https://github.com/anthropics/claude-code/issues/117873). The plugin list is now on our website. If you installed before this change, [switch once with two commands](README.md#install-check-update-remove). Your lessons stay. The note in alpha.5 that only older copies were affected was wrong.
+
 ## 0.5.0-alpha.7
 
 ### Added

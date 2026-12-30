@@ -1,8 +1,12 @@
 """Install from a real local Claude marketplace, then verify a skill update via actual hooks.
 
-Uses temporary Claude settings and disposable repositories. No model calls or listeners.
+Also updates SkillRefit itself from an older version, through a plugin list on a local web server, as people do
+from our website. A fresh install passes even when every update fails, so this step starts from an older copy.
+Uses temporary Claude settings and disposable repositories. No model calls.
 This proves installation, inventory, update and hook behavior, not model compliance.
 """
+import functools
+import http.server
 import json
 import os
 from pathlib import Path
@@ -10,9 +14,63 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 
 ROOT = Path(__file__).resolve().parents[1]
 LESSONS = ROOT / "plugins/skillrefit/scripts/lessons.py"
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def check_update(run, claude, root):
+    """Install an older copy from a web-hosted list, publish the current one, update, compare every file."""
+    repo, web = root / "repo", root / "web"
+    web.mkdir()
+    source = ROOT / "plugins/skillrefit"
+    target = repo / "plugins/skillrefit"
+    shutil.copytree(source, target, ignore=shutil.ignore_patterns("__pycache__"))
+    current = json.loads((source / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+    listing = json.loads((ROOT / "site/marketplace.json").read_text(encoding="utf-8"))
+    git = ("git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false",
+           "-c", "core.autocrlf=false")
+
+    def publish(version):
+        (target / ".claude-plugin/plugin.json").write_text(json.dumps({**current, "version": version}), encoding="utf-8")
+        run(*git, "add", "-A")
+        run(*git, "commit", "-qm", version)
+        listing["plugins"][0]["version"] = version
+        listing["plugins"][0]["source"]["url"] = repo.as_uri()
+        (web / "marketplace.json").write_text(json.dumps(listing), encoding="utf-8")
+
+    # The same Git format as our repository, which is what broke updates from GitHub.
+    run("git", "init", "-q", "--object-format=sha256", "-b", "main", str(repo))
+    publish("0.0.1")
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(web)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+
+    def installed():
+        rows = json.loads(run(claude, "plugin", "list", "--json"))
+        return next(row for row in rows if row["id"] == "skillrefit@skillrefit")
+
+    try:
+        run(claude, "plugin", "install", "skillrefit", "--marketplace",
+            f"http://127.0.0.1:{server.server_port}/marketplace.json")
+        assert installed()["version"] == "0.0.1"
+        publish(current["version"])
+        run(claude, "plugin", "update", "skillrefit@skillrefit")
+        item = installed()
+        assert item["version"] == current["version"] and item["enabled"], item
+        for path in target.rglob("*"):
+            if path.is_file():
+                assert (Path(item["installPath"]) / path.relative_to(target)).read_bytes() == path.read_bytes(), path
+    finally:
+        server.shutdown()
+        server.server_close()
+    run(claude, "plugin", "marketplace", "remove", "skillrefit")
+    print("PASS: SkillRefit updated from 0.0.1 to", item["version"], "through a web-hosted plugin list")
 
 
 def main():
@@ -38,6 +96,7 @@ def main():
                                     timeout=60, check=True)
             return result.stdout
 
+        check_update(run, claude, root)
         run(claude, "plugin", "marketplace", "add", str(ROOT), "--scope", "local")
         run(claude, "plugin", "install", "skillrefit@skillrefit", "--scope", "local")
         inventory = json.loads(run(claude, "plugin", "list", "--json"))

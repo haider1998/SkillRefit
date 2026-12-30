@@ -215,7 +215,7 @@
 </figure>
 <div class="intro start">
 <p>SkillRefit learns how you work while you work. Your next chat, your next project and the next skill update start with what it has learned.</p>
-<div class="oneline"><div class="bar"><small>Paste in your terminal, then use Claude as usual</small><button class="copy-command"><span aria-live="polite">Copy</span></button></div><pre><code>claude plugin install skillrefit <span class="keep-together">--marketplace</span> haider1998/SkillRefit</code></pre></div>
+<div class="oneline"><div class="bar"><small>Paste in your terminal, then use Claude as usual</small><button class="copy-command"><span aria-live="polite">Copy</span></button></div><pre><code>claude plugin install skillrefit <span class="keep-together">--marketplace</span> https://haider1998.github.io/SkillRefit/marketplace.json</code></pre></div>
 <div class="actions"><a href="#start" class="btn secondary install" aria-haspopup="dialog">Setup options <span aria-hidden="true">⌄</span></a><a class="btn secondary" href="#demo">Try it here ↓</a></div>
 <p class="sub">Free · Claude Code 2.1.292+ · Python 3.9+ · macOS, Windows &amp; Linux</p>
 </div>
@@ -524,7 +524,7 @@
 <a class="link" href="skills.html">Open the prompt guide →</a>
 </section>
 <section class="row" id="start">
-<div><small>Installation</small><h2>One line. Then work as usual.</h2><p>You need Claude Code 2.1.292 or newer and Python 3.9+. Then open a new session. Type <code>/skillrefit:manage</code> to check that it runs.</p><pre>claude plugin install skillrefit --marketplace haider1998/SkillRefit</pre>
+<div><small>Installation</small><h2>One line. Then work as usual.</h2><p>You need Claude Code 2.1.292 or newer and Python 3.9+. Then open a new session. Type <code>/skillrefit:manage</code> to check that it runs.</p><pre>claude plugin install skillrefit --marketplace https://haider1998.github.io/SkillRefit/marketplace.json</pre>
 <a class="btn install" href="#start" aria-haspopup="dialog">Setup for one project ⌄</a>
 <details><summary>Manual setup commands</summary><p>From a trusted project, clone once (skip if already cloned to this location).</p><pre>git clone https://github.com/haider1998/SkillRefit.git ~/SkillRefit</pre><p>To disable reporting across projects before activation, run:</p><pre>python3 ~/SkillRefit/skillrefit.py analytics off</pre><p>Start a session:</p><pre>python3 ~/SkillRefit/skillrefit.py quickstart</pre><a class="link" href="https://github.com/haider1998/SkillRefit#use-it-in-one-project">Windows setup and first task ↗</a></details>
 <p class="note">Usage and diagnostics are off for new installations. Existing reporting settings are preserved. You can turn them off before setup. <a class="link" href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics">Data and reporting ↗</a></p></div>
@@ -634,7 +634,7 @@ python3 bench/scenarios.py</code></pre></div>
 <div class="bar film-actions"><a href="#demo?figma=0" class="btn">Try Figma</a><a href="#demo?proxy=0" class="btn">Try proxy</a><a class="link" href="film.mp4" download>Download wide</a><a class="link" href="film-phone.mp4" download>Download tall</a><a class="link" href="film-short.mp4" download>Download short cut (1:07)</a></div>
 </dialog>
 <dialog id=setup aria-labelledby=title><div class=bar><h2 id=title>Install SkillRefit</h2><button class=close aria-label=Close>×</button></div>
-<p><strong>For all projects,</strong> run this once, then open a new session (Python 3.9+, Claude Code 2.1.292+. On Windows, <code>python3 --version</code> must work):</p><pre>claude plugin install skillrefit --marketplace haider1998/SkillRefit</pre><p><strong>For one project,</strong> run the setup below. It also turns on pattern learning.</p>
+<p><strong>For all projects,</strong> run this once, then open a new session (Python 3.9+, Claude Code 2.1.292+. On Windows, <code>python3 --version</code> must work):</p><pre>claude plugin install skillrefit --marketplace https://haider1998.github.io/SkillRefit/marketplace.json</pre><p><strong>For one project,</strong> run the setup below. It also turns on pattern learning.</p>
 <div class="handoff"><button id="share" class="btn secondary">Send to my computer ↗</button><span id="shared" role="status"></span></div>
 <div class="switch" role="group" aria-label="Computer platform"><button id="unix">macOS / Linux</button><button id="win">Windows</button></div>
 <p>Usage and diagnostics are off for new installations. Existing reporting settings are preserved. When enabled, reports contain a random ID and activity. Optional diagnostics include version and diagnostic categories. The collector sees your IP. Prompts and project data are excluded. <a class=link href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics" target=_blank rel=noopener>Details ↗</a></p>
