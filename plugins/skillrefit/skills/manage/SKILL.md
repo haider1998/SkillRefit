@@ -11,7 +11,7 @@ Start with this read-only command, then answer in a few plain lines: is it runni
 python3 -I -S "${CLAUDE_PLUGIN_ROOT}/scripts/lessons.py" status
 ```
 
-**Lessons** work in every project as soon as the plugin is installed. Use the same script with `list` to show them. Show each lesson's text and ID. Run `forget ID` or `approve ID [--project|--global]` only when the user asked for that change and it is clear which lesson they mean. Otherwise ask.
+**Lessons** work in every project as soon as the plugin is installed. To browse, edit or add them, the user types `/lessons`, which opens a panel beside the chat. You cannot open it for them. Use the same script with `list` to show them. Show each lesson's text and ID. Run `forget ID` or `approve ID [--project|--global]` only when the user asked for that change and it is clear which lesson they mean. Otherwise ask.
 
 **Claude Haiku** decides in the background what fixed rules cannot. `judge` shows whether it is on and worked. Run `judge off` or `judge on` only when the user asks.
 

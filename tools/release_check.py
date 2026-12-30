@@ -39,6 +39,8 @@ def main():
     checks.append(('Contextual recall regression', [python, 'bench/recall_challenge.py', '--check']))
     checks.append(('Additional recall probes', [python, 'bench/recall_followups.py', '--check']))
     checks.append(('Frontend testing recall', [python, 'bench/recall_frontend_testing.py', '--check']))
+    if shutil.which('claude'):
+        checks.append(('Lessons panel', ['claude', 'plugin', 'test', 'plugins/skillrefit']))
     if args.marketplace:
         checks.append(('Local marketplace', [python, 'bench/marketplace_offline.py']))
     if args.loopback:

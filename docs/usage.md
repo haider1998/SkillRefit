@@ -172,6 +172,26 @@ Inside a Claude Code session, a lesson counts as yours only if it quotes words y
 
 **Lessons from earlier versions** keep their scope, so previously saved global lessons still apply everywhere. Check them with `list`. They are also not scrubbed again: use `forget ID` on any that contain a credential. Linked worktrees are separate projects, so a lesson limited to one does not reach the others.
 
+### The lessons panel
+
+Type `/lessons` in Claude Code. A panel opens beside the chat with the lessons for all projects and for this one. In a narrow terminal it sits above the prompt. The pictures show example lessons in a terminal.
+
+<img src="images/lessons-panel.png" width="640" alt="Lessons in use, sorted by most reused, each with a bar, its reuse count, where it came from, and Edit and Forget buttons.">
+
+**Add or edit.** Type a lesson at the top and press Enter. *Edit* opens the text in place and lets you choose all projects or only this one. What you type counts as yours and applies at once, after the same checks as any other lesson.
+
+<img src="images/lessons-edit.png" width="640" alt="A lesson open for editing, with a choice of where it applies and Save and Cancel buttons.">
+
+**Waiting lessons.** Claude worked these out by itself. Each is used once a second session shows it again, or when you press *Use it*.
+
+<img src="images/lessons-waiting.png" width="640" alt="Two waiting lessons that Claude worked out, each with Use it, Edit and Forget buttons.">
+
+**Forget.** This deletes the lesson and its counts. *Undo* brings both back until the panel shows another message.
+
+**How often it was reused.** SkillRefit counts each time it gives a lesson to Claude, usually once per session. It does not show that Claude followed it or that the answer got better. The total covers a lesson's whole life. *This week* (the last 7 days), last use and number of projects are counted from 0.5.0-alpha.7 on. For this it keeps one local count per lesson, day and project for a year, with the project stored as a hash.
+
+### Lesson commands
+
 **Commands** (`python3 skillrefit.py lesson <command>` from a clone, or `python3 ~/.local/share/skillrefit/lessons/cli.py <command>` after a plugin install. On Windows the script is `%LOCALAPPDATA%\SkillRefit\lessons\cli.py`)
 
 | Command | Effect |

@@ -12,7 +12,7 @@ You need Claude Code 2.1.292 or newer and `python3` 3.9 or newer.
 claude plugin install skillrefit --marketplace haider1998/SkillRefit
 ```
 
-Open a new Claude Code session and work as usual. The first one says “SkillRefit is on”. Type `/skillrefit:manage` to check it and see what it learned. Add `--scope local` for one project only. [Update, remove and fix problems](https://github.com/haider1998/SkillRefit#install-check-update-remove).
+Open a new Claude Code session and work as usual. The first one says “SkillRefit is on”. Type `/lessons` to see, edit and add what it learned, and `/skillrefit:manage` to check that it runs. Add `--scope local` for one project only. [Update, remove and fix problems](https://github.com/haider1998/SkillRefit#install-check-update-remove).
 
 This covers lessons and skill updates. The optional pattern engine needs more setup. To try it without installing, use the launcher from a clone. It activates adaptive learning and preserves existing project settings:
 
@@ -33,7 +33,7 @@ Say “From now on, …” once. It is saved for every project, and Claude confi
 
 SkillRefit can also capture supported corrections and successful recoveries, such as switching from a failed test command to the package manager declared by the project. It does not guarantee that every preference or paraphrase will be captured or recalled.
 
-Use `/skillrefit:manage` to check that it runs and see your lessons, and the `remember` skill to save or manage reusable lessons. From a clone you can also run `python3 ~/SkillRefit/skillrefit.py status`, `lesson list` or `pause` from the project. [Full command reference and removal instructions](https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md).
+Use `/lessons` to manage your lessons in a panel, `/skillrefit:manage` to check that it runs, and the `remember` skill to save a lesson by asking. From a clone you can also run `python3 ~/SkillRefit/skillrefit.py status`, `lesson list` or `pause` from the project. [Full command reference and removal instructions](https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md).
 
 ## Demo and visuals
 

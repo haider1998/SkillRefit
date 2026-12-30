@@ -34,7 +34,7 @@ Open a new Claude Code session and work as usual. There is nothing to configure.
 
 <!-- sync:release -->
 
-**0.5.0-alpha.6** · Windows, macOS and Linux · Python 3.9+ · Apache 2.0 · Learns with rules first, then Claude Haiku
+**0.5.0-alpha.7** · Windows, macOS and Linux · Python 3.9+ · Apache 2.0 · Learns with rules first, then Claude Haiku
 
 <!-- /sync:release -->
 
@@ -57,7 +57,7 @@ claude plugin marketplace remove skillrefit
 claude plugin install skillrefit --marketplace haider1998/SkillRefit
 ```
 
-Open a new Claude Code session after installing or updating. The first one says “SkillRefit is on” and that it learns with Claude Haiku. Type `/skillrefit:manage` at any time to check that it runs and see what it learned. For automatic updates, open `/plugin`, choose **Marketplaces**, then **skillrefit**, and turn on auto-update.
+Open a new Claude Code session after installing or updating. The first one says “SkillRefit is on” and that it learns with Claude Haiku. Type `/lessons` to see, edit and add what it learned, with how often each lesson was reused. Type `/skillrefit:manage` to check that it runs. For automatic updates, open `/plugin`, choose **Marketplaces**, then **skillrefit**, and turn on auto-update.
 
 **What Claude Code tells you at install.** “A hook reads every prompt you send” is correct: that is how SkillRefit notices “From now on…”. Fixed rules read them on your computer. When those cannot decide, Claude Haiku reads the message through your own Claude account. Every few sessions it also reads your short requests of the last week. To turn Haiku off, ask Claude to “turn off Haiku in SkillRefit”. The hooks never approve, block or rewrite a tool call. [What is stored](docs/usage.md#data-and-recovery).
 
@@ -66,6 +66,14 @@ Open a new Claude Code session after installing or updating. The first one says 
 - *`python3` is missing.* Claude Code reports a hook error such as `Executable not found in $PATH: "python3"`. On a Mac, run `xcode-select --install`. On Linux, use your package manager. On Windows, `python3 --version` must work in the terminal that starts Claude. If you only have `py`, use the [Windows launcher](#or-load-for-individual-sessions).
 - *It was installed in an open session.* Start a new one, or run `/reload-plugins`.
 - *`/skillrefit:manage` says lessons are off here.* The project was paused or disabled, or it uses a workflow profile.
+
+## See what it learned
+
+Type `/lessons`. A panel opens beside the chat with every lesson, where it came from and how often it was reused.
+
+<img src="docs/images/lessons-panel.png" width="640" alt="The lessons panel in Claude Code. Four lessons are in use, sorted by most reused. The first, Start website designs in Figma, was reused 14 times, 5 this week, in 3 projects. Each lesson has Edit and Forget buttons.">
+
+Search, add, edit or forget lessons, and undo a mistake. *Reused* means Claude was given the lesson again. It does not prove the answer got better. The lessons in the picture are examples. [More about the panel](docs/usage.md#the-lessons-panel)
 
 ## See it work in 30 seconds
 
