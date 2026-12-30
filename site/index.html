@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Claude skills that learn from your corrections | SkillRefit</title>
+<title>Self-improving Claude skills that learn from you | SkillRefit</title>
+<meta name="author" content="Syed Mohd Haider Rizvi">
 <meta name="description" content="Correct Claude once and your skills remember. SkillRefit is a free Claude Code plugin that keeps your rules through new chats, new projects and skill updates.">
 <link rel="canonical" href="https://haider1998.github.io/SkillRefit/">
 <meta name="theme-color" content="#f8f8f2">
@@ -53,7 +54,13 @@
         "name": "Claude Code skill examples and prompts for SkillRefit"
       },
       "codeRepository": "https://github.com/haider1998/SkillRefit",
-      "programmingLanguage": "Python"
+      "programmingLanguage": "Python",
+      "author": {
+        "@type": "Person",
+        "@id": "https://haider1998.github.io/#person",
+        "name": "Syed Mohd Haider Rizvi",
+        "url": "https://haider1998.github.io/"
+      }
     },
     {
       "@type": "FAQPage",
@@ -64,7 +71,7 @@
           "name": "Why does Claude keep forgetting my preferences?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Every Claude Code session starts with an empty context. It reads CLAUDE.md and an index of auto memory, which is kept per repository. A preference you only typed in a chat, or one saved in another project, may not be there. SkillRefit saves the rule once and gives it back in any project where the plugin is on."
+            "text": "Every Claude Code session starts with an empty context. It reads CLAUDE.md and an index of auto memory, which is kept per repository. A preference you only typed in a chat, or one saved in another project, may not be there. SkillRefit saves the rule once and gives it back in any project where the plugin is on. Find your cause and fix."
           }
         },
         {
@@ -80,7 +87,7 @@
           "name": "What is a self-improving Claude skill?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "A skill that uses what earlier sessions taught. SkillRefit does this without changing the skill or the model. It adds your rules when the skill runs. See how it works."
+            "text": "A skill that uses what earlier sessions taught. SkillRefit does this without changing the skill or the model. It adds your rules when the skill runs. Compare four ways to build one."
           }
         },
         {
@@ -101,10 +108,10 @@
         },
         {
           "@type": "Question",
-          "name": "Does it work with Codex or Cursor?",
+          "name": "Does it work with Codex, GitHub Copilot or Cursor?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Learning works only in Claude Code. You can export your lessons as an Agent Skill or to AGENTS.md for other tools."
+            "text": "Not yet. Learning works only in Claude Code. You can export your lessons as an Agent Skill or to AGENTS.md for other tools. Codex is next, and you can help."
           }
         },
         {
@@ -185,7 +192,7 @@
 <body id="top">
 <header><nav class="wrap" aria-label="Main">
 <a class="brand" href="#top"><img width="32" height="32" src="logo.svg" alt="">SkillRefit</a>
-<a href="#architecture">How it works</a><a href="#demo">Demo</a><a href="#updates">Results</a><a href="skills.html">Skill guide</a>
+<a href="#architecture">How it works</a><a href="#demo">Demo</a><a href="research.html">Research</a><a href="skills.html">Skill guide</a>
 <a href="https://github.com/haider1998/SkillRefit" class="repo"><img src="github.svg" alt="" width="19" height="19">GitHub ↗</a>
 <a class="btn install" href="#start" aria-haspopup="dialog">Install <span aria-hidden="true">⌄</span></a>
 </nav></header>
@@ -530,12 +537,12 @@
 </section>
 <section class="faq" id="questions">
 <h2>Common questions</h2>
-<details open><summary>Why does Claude keep forgetting my preferences?</summary><p>Every Claude Code session starts with an empty context. It reads <code>CLAUDE.md</code> and an index of auto memory, which is kept per repository. A preference you only typed in a chat, or one saved in another project, may not be there. SkillRefit saves the rule once and gives it back in any project where the plugin is on.</p></details>
+<details open><summary>Why does Claude keep forgetting my preferences?</summary><p>Every Claude Code session starts with an empty context. It reads <code>CLAUDE.md</code> and an index of auto memory, which is kept per repository. A preference you only typed in a chat, or one saved in another project, may not be there. SkillRefit saves the rule once and gives it back in any project where the plugin is on. <a href="claude-code-memory.html">Find your cause and fix.</a></p></details>
 <details><summary>How do I customize a Claude skill without losing it on update?</summary><p>Keep your rule outside the skill file. An update to an installed plugin replaces that file, and your edit with it. SkillRefit stores the rule separately and gives it to Claude when the skill runs. <a href="skill-updates.html">Compare all the ways to do it.</a></p></details>
-<details><summary>What is a self-improving Claude skill?</summary><p>A skill that uses what earlier sessions taught. SkillRefit does this without changing the skill or the model. It adds your rules when the skill runs. <a href="#architecture">See how it works.</a></p></details>
+<details><summary>What is a self-improving Claude skill?</summary><p>A skill that uses what earlier sessions taught. SkillRefit does this without changing the skill or the model. It adds your rules when the skill runs. <a href="self-improving-skills.html">Compare four ways to build one.</a></p></details>
 <details><summary>What does SkillRefit add to Claude Code auto memory?</summary><p>Rules tied to a skill, used in all your projects, and shown next to the skill’s own line when the two differ. Auto memory keeps notes about one repository. <a href="memory-comparison.html">Compare them side by side.</a></p></details>
 <details><summary>How is it different from claude-mem, claude-reflect or claude-smart?</summary><p>claude-mem brings back what happened in past sessions. claude-reflect writes your corrections to <code>CLAUDE.md</code>. claude-smart turns them into new skills. SkillRefit personalizes the skills you already installed. <a href="memory-comparison.html#others">See the table.</a></p></details>
-<details><summary>Does it work with Codex or Cursor?</summary><p>Learning works only in Claude Code. You can export your lessons as an Agent Skill or to <code>AGENTS.md</code> for other tools.</p></details>
+<details><summary>Does it work with Codex, GitHub Copilot or Cursor?</summary><p>Not yet. Learning works only in Claude Code. You can export your lessons as an Agent Skill or to <code>AGENTS.md</code> for other tools. Codex is next, and <a href="https://github.com/haider1998/SkillRefit/blob/main/CONTRIBUTING.md#bring-skillrefit-to-another-agent">you can help</a>.</p></details>
 <details><summary>Do I need to repeat a preference?</summary><p>No. “From now on” and “remember” are saved at once. For everyday wording, such as “our decks have no stock photos”, Claude Haiku decides in the background whether it is a lasting rule.</p></details>
 <details><summary>What happens when Claude fixes a mistake?</summary><p>If a command fails and then works with another option, such as a proxy, SkillRefit saves the version that worked, for every project. If Claude found another way round, such as starting a service first, Haiku decides whether that is worth keeping. It is used in this project, and everywhere once a second session shows it again. Fixes that weaken a safeguard wait for your OK.</p></details>
 <details><summary>Can lessons follow me across projects?</summary><p>Yes, by default. Say “in this project” to keep one local.</p></details>
@@ -643,5 +650,5 @@ python3 bench/scenarios.py</code></pre></div>
 </dialog>
 </main>
 <div class="phone-actions interactive"><a class="btn secondary" href="#demo">Try the demo</a><a class="btn install" href="#start" aria-haspopup="dialog">Install SkillRefit ⌄</a></div>
-<footer class="wrap"><a href="#top" class="brand"><img src="logo.svg" alt="" width="26" height="26">SkillRefit</a><a href="skills.html">Skill examples</a><a href="#feedback">Feedback</a><a href="#examples">Workflows</a><a href="short-summaries.html">Short summaries</a><a href="skill-updates.html">Skill updates</a><a href="https://github.com/haider1998/SkillRefit/blob/main/CONTRIBUTING.md">Contribute ↗</a><a href="https://github.com/haider1998/SkillRefit/blob/main/LICENSE">Apache 2.0 ↗</a><a href="credits.txt">Credits</a></footer>
+<footer class="wrap"><a href="#top" class="brand"><img src="logo.svg" alt="" width="26" height="26">SkillRefit</a><a href="skills.html">Skill examples</a><a href="#feedback">Feedback</a><a href="#examples">Workflows</a><a href="short-summaries.html">Short summaries</a><a href="skill-updates.html">Skill updates</a><a href="frontend-design-skill.html">frontend-design skill</a><a href="https://github.com/haider1998/SkillRefit/blob/main/CONTRIBUTING.md">Contribute ↗</a><a href="https://github.com/haider1998/SkillRefit/blob/main/LICENSE">Apache 2.0 ↗</a><a href="credits.txt">Credits</a><a href="film.html">Film</a><a href="research.html">Research</a><a href="claude-code-memory.html">Claude Code memory</a><a href="self-improving-skills.html">Self-improving skills</a><span class="made">Made by <a href="https://haider1998.github.io/" rel="author">Syed Mohd Haider Rizvi</a></span></footer>
 </body></html>

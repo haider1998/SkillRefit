@@ -12,9 +12,9 @@
 <meta property="og:image" content="https://haider1998.github.io/SkillRefit/skillrefit-social.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=learn">
+<link rel="stylesheet" href="style.css?v=film">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"How to customize a Claude skill and keep it when it updates","url":"https://haider1998.github.io/SkillRefit/skill-updates.html","description":"Edits to an installed Claude Code skill are replaced when its plugin updates. Compare five ways to customize a skill, with real numbers from 289 skill updates.","author":{"@type":"Organization","name":"SkillRefit contributors","url":"https://github.com/haider1998/SkillRefit"},"about":{"@type":"SoftwareApplication","@id":"https://haider1998.github.io/SkillRefit/#plugin","name":"SkillRefit"}}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"How to customize a Claude skill and keep it when it updates","url":"https://haider1998.github.io/SkillRefit/skill-updates.html","description":"Edits to an installed Claude Code skill are replaced when its plugin updates. Compare five ways to customize a skill, with real numbers from 289 skill updates.","author":{"@type":"Person","@id":"https://haider1998.github.io/#person","name":"Syed Mohd Haider Rizvi","url":"https://haider1998.github.io/"},"datePublished":"2026-12-27","dateModified":"2026-12-30","about":{"@type":"SoftwareApplication","@id":"https://haider1998.github.io/SkillRefit/#plugin","name":"SkillRefit"}}
 </script>
 </head><body>
 <header><div class="wrap"><a class="brand" href="./"><img src="logo.svg" alt="" width="34" height="34">SkillRefit</a><a class="btn github" href="./#start">Try SkillRefit ↗</a></div></header>
@@ -22,6 +22,7 @@
 <small>Practical guide · December 2026</small>
 <h1>How do I customize a Claude skill and keep it when it updates?</h1>
 <p><strong>Keep your rule outside the skill file.</strong> When a plugin updates, Claude Code installs a new copy of its skills, and anything you typed into the old copy is gone. Put the rule in <code>CLAUDE.md</code> if it applies to everything you do. If it belongs to one skill, SkillRefit stores it separately and gives it to Claude when that skill runs.</p>
+<p>Using Anthropic’s design skill? See <a href="frontend-design-skill.html">how to customize frontend-design</a>.</p>
 <h2>Five ways to do it</h2>
 <div class="table"><table>
 <thead><tr><th scope="col">Way</th><th scope="col">When the skill updates</th><th scope="col">Choose it when</th></tr></thead>

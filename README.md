@@ -2,7 +2,7 @@
 
 **Correct Claude once. Your skills remember.**
 
-SkillRefit is a free Claude Code plugin that learns how you work while you work. Your next chat, your next project and the next skill update start with what it has learned.
+SkillRefit is a free, open-source Claude Code plugin for self-improving skills. It learns from your corrections while you work. Your next chat, your next project and the next skill update start with what it has learned.
 
 ```sh
 claude plugin install skillrefit --marketplace haider1998/SkillRefit
@@ -14,7 +14,7 @@ Open a new Claude Code session and work as usual. There is nothing to configure.
 >
 > **Friday, your blog project, new chat.** You say “Build a pricing page.” Claude already has both: start in Figma, use the company proxy.
 
-`python3 bench/keep_demo.py` runs this example without an account. [Watch the film (3:04)](https://haider1998.github.io/SkillRefit/film.mp4).
+`python3 bench/keep_demo.py` runs this example without an account. [Watch the film (3:04)](https://haider1998.github.io/SkillRefit/film.html).
 
 [![You work as usual. SkillRefit keeps your rules in a local SQLite file. When the skill runs again, Claude gets your rule and the skill line that differs. The installed skill is only read.](site/architecture.svg)](docs/architecture.md)
 
@@ -30,7 +30,7 @@ Open a new Claude Code session and work as usual. There is nothing to configure.
 
 [Compare with claude-mem, claude-reflect and claude-smart ↗](https://haider1998.github.io/SkillRefit/memory-comparison.html#others)
 
-[**Try the interactive demo ↗**](https://haider1998.github.io/SkillRefit/#demo)  ·  [Skill examples](docs/skills.md)  ·  [Setup options](#use-it-in-one-project)  ·  [Results](docs/results.md)  ·  [Feedback](https://github.com/haider1998/SkillRefit/issues/new?template=feedback.md)  ·  [Privacy](docs/usage.md#data-and-recovery)
+[**Try the interactive demo ↗**](https://haider1998.github.io/SkillRefit/#demo)  ·  [Skill examples](docs/skills.md)  ·  [Setup options](#use-it-in-one-project)  ·  [Research](https://haider1998.github.io/SkillRefit/research.html)  ·  [Results](docs/results.md)  ·  [Feedback](https://github.com/haider1998/SkillRefit/issues/new?template=feedback.md)  ·  [Privacy](docs/usage.md#data-and-recovery)
 
 <!-- sync:release -->
 

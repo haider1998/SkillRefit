@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: If you use SkillRefit or its tests in your work, please cite it.
+title: "SkillRefit: Claude Code skills that learn from corrections"
+type: software
+authors:
+  - family-names: Rizvi
+    given-names: Syed Mohd Haider
+    website: https://haider1998.github.io/
+repository-code: https://github.com/haider1998/SkillRefit
+url: https://haider1998.github.io/SkillRefit/
+license: Apache-2.0
+keywords: [Claude Code, agent skills, agent memory, human feedback, self-improving agents]

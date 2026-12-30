@@ -633,3 +633,21 @@ header{background:#fafbf7f5}
 .player[open] video{object-fit:contain}
 .player[open] .strip{min-height:0;padding:6px 12px max(6px,env(safe-area-inset-bottom));justify-content:space-between}
 }
+
+/* Guides, film page and research */
+.guide .byline{font-size:15px;margin:18px 0 28px}
+.guide ul{padding-left:22px;color:#495c51;font-size:clamp(16px,2vw,19px);line-height:1.6}.guide ul li{margin:12px 0}
+.guide ol{color:#495c51;font-size:clamp(16px,2vw,19px)}
+.guide #watch{display:block;width:100%;height:auto;margin:28px 0 12px;border-radius:14px;background:#f4f1e9}
+.guide .chapters{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 24px;font-size:16px}
+.guide .chapters li{margin:0}.guide .chapters li::marker{content:""}
+.guide .chapters a{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);color:var(--ink)}
+.guide .chapters span{font:14px/1.6 var(--mono);color:var(--muted)}
+footer .made{color:var(--muted);flex-basis:100%}footer .made a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:600px){
+.stack table{min-width:0}.stack thead{position:absolute;clip-path:inset(50%)}
+.stack tr,.stack th,.stack td{display:block;border:0;padding:0}
+.stack tbody tr{padding:16px 0;border-bottom:1px solid var(--line)}
+.stack tbody td{margin-top:8px}.stack td:before{content:attr(data-label);display:block;font-size:13px;color:var(--muted)}
+}
+.stack code{overflow-wrap:anywhere;white-space:normal}

@@ -80,3 +80,16 @@ Commit the source and generated files together. CI checks for drift. Site change
 Before publishing a new version, update both plugin and marketplace manifests, regenerate documentation and wait for GitHub's checks. For a release, also run `python3 tools/release_check.py --marketplace --loopback --latency` on a Mac, which GitHub does not test, from an environment that permits loopback listeners. This gate does not push, deploy or make paid calls. Only publish after checking failed or unverified integration tests and reviewing the versioned changes.
 
 For search maintenance, check the [public sitemap](https://haider1998.github.io/SkillRefit/sitemap.xml) after deployment. Only a verified property owner or authorized user can manage submission in [Google Search Console](https://search.google.com/search-console). This project lives under a subpath, so [host-level robots rules](https://developers.google.com/crawling/docs/robots-txt/create-robots-txt) are outside the project site. The optional llms.txt is a reading index. Follow [Google’s search guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) for visible content and discovery.
+
+## Bring SkillRefit to another agent
+
+SkillRefit works in Claude Code today. Codex is the next one we want. We checked the official hook documentation on December 30, 2026:
+
+| What SkillRefit needs | Claude Code | [Codex](https://learn.chatgpt.com/docs/hooks) | [GitHub Copilot CLI](https://docs.github.com/en/copilot/reference/hooks-reference) |
+|---|---|---|---|
+| Read each message | Yes | Yes | Yes |
+| Add a rule when a message is sent | Yes | Yes | No. The output of that hook is dropped |
+| Add a rule after a tool runs | Yes | Yes | Yes |
+| Know that a skill is running | Yes, the `Skill` tool | No skill event is documented | No skill event is documented |
+
+The last row is the open question. A good first contribution is a small test that shows what a Codex hook receives when a skill runs, both when you name the skill and when Codex picks it. Open an issue with the output and your Codex version. Please do that before writing an adapter.

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-improving Claude skills: four ways to build them, compared</title>
+<meta name="description" content="A self-improving Claude skill uses what earlier sessions taught. Compare four ways to do it: a learnings file, CLAUDE.md, evaluations with skill-creator, and a plugin.">
+<link rel="canonical" href="https://haider1998.github.io/SkillRefit/self-improving-skills.html">
+<meta property="og:title" content="Self-improving Claude skills: four ways to build them, compared">
+<meta property="og:description" content="A self-improving Claude skill uses what earlier sessions taught. Compare four ways to do it: a learnings file, CLAUDE.md, evaluations with skill-creator, and a plugin.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://haider1998.github.io/SkillRefit/self-improving-skills.html">
+<meta property="og:image" content="https://haider1998.github.io/SkillRefit/skillrefit-social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css?v=film">
+<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@type": "TechArticle",
+ "headline": "How do I make a Claude skill improve itself?",
+ "image": "https://haider1998.github.io/SkillRefit/skillrefit-social.png",
+ "url": "https://haider1998.github.io/SkillRefit/self-improving-skills.html",
+ "description": "A self-improving Claude skill uses what earlier sessions taught. Compare four ways to do it: a learnings file, CLAUDE.md, evaluations with skill-creator, and a plugin.",
+ "author": {
+  "@type": "Person",
+  "@id": "https://haider1998.github.io/#person",
+  "name": "Syed Mohd Haider Rizvi",
+  "url": "https://haider1998.github.io/"
+ },
+ "datePublished": "2026-12-30",
+ "dateModified": "2026-12-30"
+}</script>
+</head><body>
+<header><div class="wrap"><a class="brand" href="./"><img src="logo.svg" alt="" width="34" height="34">SkillRefit</a><a class="btn github" href="./#start">Try SkillRefit ↗</a></div></header>
+<main class="guide wrap">
+<small>Practical guide · December 2026</small>
+<h1>How do I make a Claude skill improve itself?</h1>
+<p class="byline">By <a href="https://haider1998.github.io/" rel="author">Syed Mohd Haider Rizvi</a> · December 30, 2026</p>
+<p><strong>Save what went wrong, and load it the next time the skill runs.</strong> That is all “self-improving” means here. The model does not change and nothing is trained. The improvement is text that Claude reads: a file, a memory or a row in a database.</p>
+<h2>Four ways to do it</h2>
+<div class="table stack"><table>
+<thead><tr><th scope="col">Way</th><th scope="col">How it learns</th><th scope="col">Watch out for</th><th scope="col">Best for</th></tr></thead>
+<tbody>
+<tr><th scope="row">A learnings file inside the skill</th><td data-label="How it learns">The skill tells Claude to add notes to a file and read them first</td><td data-label="Watch out for">If the skill came from a plugin, an update replaces the folder</td><td data-label="Best for">Skills you wrote yourself</td></tr>
+<tr><th scope="row">Corrections into <code>CLAUDE.md</code></th><td data-label="How it learns">You, or a tool such as <a href="https://github.com/BayramAnnakov/claude-reflect">claude-reflect</a>, turn corrections into rules</td><td data-label="Watch out for">It loads in every session, whichever skill runs. The docs suggest <a href="https://code.claude.com/docs/en/memory">under 200 lines</a></td><td data-label="Best for">A few rules for all your work</td></tr>
+<tr><th scope="row">Evaluations with <a href="https://claude.com/resources/articles/improving-skill-creator-test-measure-and-refine-agent-skills">skill-creator</a></th><td data-label="How it learns">You test versions of the skill and keep the better one</td><td data-label="Watch out for">You need test cases, and time to run them</td><td data-label="Best for">Skills you maintain for other people</td></tr>
+<tr><th scope="row"><a href="./">SkillRefit</a></th><td data-label="How it learns">It keeps corrections and working fixes from normal use, outside the skill</td><td data-label="Watch out for">Alpha, and only for Claude Code</td><td data-label="Best for">Skills other people maintain</td></tr>
+</tbody></table></div>
+<p>Looking for the “self-improving agent” skill? <a href="https://github.com/pskoett/self-improving-agent">That one</a> is for OpenClaw and records learnings and errors between sessions. Its author keeps <a href="https://github.com/pskoett/pskoett-ai-skills/tree/main/skills/self-improvement">another version</a> for Claude Code, Codex and GitHub Copilot.</p>
+<p>The ways above combine well. Use evaluations to make the skill good for everyone, and keep personal rules outside it.</p>
+<h2>What should it learn, and what should it ignore?</h2>
+<p>This is the hard part. A skill that remembers everything gets worse. Three rules held up in <a href="research.html">our tests</a>:</p>
+<ol>
+<li><strong>Keep the rule, drop the job.</strong> “From now on, three plans” is a rule. “Make this page for Friday” is not.</li>
+<li><strong>“Failed, then worked” is not a fix.</strong> The next command was usually a different one. In our replay, fixed rules had saved 49 such “fixes”, and none was useful.</li>
+<li><strong>Never learn to skip a safeguard on its own.</strong> <code>--force</code> and <code>curl -k</code> often make an error go away. SkillRefit holds fixes like these until you approve them.</li>
+</ol>
+<h2>What happens when the skill updates?</h2>
+<p>Popular skills change often. We counted 289 published updates across 27 of them. A note inside an installed skill is lost each time. A note outside it survives, but may now disagree with the new version, so Claude should see both lines. <a href="skill-updates.html">Five ways to keep your changes</a>.</p>
+<h2>Does a self-improving skill give better results?</h2>
+<p>We don’t know yet, and we would be careful with anyone who says so without a test. We measured what is saved and what survives updates. We have not measured whether Claude’s answers improve. <a href="research.html#open">That is the open question</a>.</p>
+<p><a class="btn" href="./#start">Install SkillRefit</a> · <a href="./#demo">Try the demo</a> · <a href="film.html">Watch the 3-minute film</a></p>
+</main>
+<footer class="wrap"><a class="brand" href="./"><img src="logo.svg" alt="" width="26" height="26">SkillRefit</a><a href="film.html">Film</a><a href="research.html">Research</a><a href="claude-code-memory.html">Claude Code memory</a><a href="self-improving-skills.html">Self-improving skills</a><a href="https://github.com/haider1998/SkillRefit">GitHub ↗</a></footer>
+</body></html>

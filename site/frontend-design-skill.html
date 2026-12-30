@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude’s frontend-design skill: install it and customize it</title>
+<meta name="description" content="What Anthropic’s frontend-design skill does, how to install it, how much each update changed, and where to put your brand rules so the next update keeps them.">
+<link rel="canonical" href="https://haider1998.github.io/SkillRefit/frontend-design-skill.html">
+<meta property="og:title" content="Claude’s frontend-design skill: install it and customize it">
+<meta property="og:description" content="What Anthropic’s frontend-design skill does, how to install it, how much each update changed, and where to put your brand rules so the next update keeps them.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://haider1998.github.io/SkillRefit/frontend-design-skill.html">
+<meta property="og:image" content="https://haider1998.github.io/SkillRefit/skillrefit-social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css?v=film">
+<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@type": "TechArticle",
+ "headline": "How do I customize Claude’s frontend-design skill?",
+ "image": "https://haider1998.github.io/SkillRefit/skillrefit-social.png",
+ "url": "https://haider1998.github.io/SkillRefit/frontend-design-skill.html",
+ "description": "What Anthropic’s frontend-design skill does, how to install it, how much each update changed, and where to put your brand rules so the next update keeps them.",
+ "author": {
+  "@type": "Person",
+  "@id": "https://haider1998.github.io/#person",
+  "name": "Syed Mohd Haider Rizvi",
+  "url": "https://haider1998.github.io/"
+ },
+ "datePublished": "2026-12-30",
+ "dateModified": "2026-12-30"
+}</script>
+</head><body>
+<header><div class="wrap"><a class="brand" href="./"><img src="logo.svg" alt="" width="34" height="34">SkillRefit</a><a class="btn github" href="./#start">Try SkillRefit ↗</a></div></header>
+<main class="guide wrap">
+<small>Practical guide · December 2026</small>
+<h1>How do I customize Claude’s frontend-design skill?</h1>
+<p class="byline">By <a href="https://haider1998.github.io/" rel="author">Syed Mohd Haider Rizvi</a> · December 30, 2026</p>
+<p><strong>Put your brand rules beside the skill, not inside it.</strong> Anthropic has rewritten frontend-design twice in 2026. The June rewrite kept 4 of the 30 lines before it. Anything you typed into the old file went with the rest.</p>
+<h2>What is the frontend-design skill?</h2>
+<p>It is a set of written instructions from Anthropic that Claude reads before it builds a page or an app screen. It tells Claude to pick type, color and layout for the subject, and to avoid the looks that make a page seem generated. You can read <a href="https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md">the whole skill on GitHub</a>.</p>
+<p>To install it in Claude Code:</p>
+<pre class="terminal"><code>claude plugin install frontend-design@claude-plugins-official</code></pre>
+<h2>How has it changed?</h2>
+<div class="table stack"><table>
+<thead><tr><th scope="col">Version</th><th scope="col">Length</th><th scope="col">Lines kept from the version before</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="https://github.com/anthropics/skills/commit/ef740771ac901e03fbca3ce4e1c453a96010f30a">December 1, 2025</a></th><td data-label="Length">562 words</td><td data-label="Lines kept">First version in this folder</td></tr>
+<tr><th scope="row"><a href="https://github.com/anthropics/skills/commit/00756142ab04c82a447693cf373c4e0c554d1005">December 4, 2025</a></th><td data-label="Length">583 words</td><td data-label="Lines kept">29 of 30</td></tr>
+<tr><th scope="row"><a href="https://github.com/anthropics/skills/commit/2235be7c60b551f5de82ade908fd3816455afcda">June 9, 2026</a></th><td data-label="Length">1,336 words</td><td data-label="Lines kept">4 of 30</td></tr>
+<tr><th scope="row"><a href="https://github.com/anthropics/skills/commit/41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f">September 3, 2026</a></th><td data-label="Length">1,516 words</td><td data-label="Lines kept">10 of 30</td></tr>
+</tbody></table></div>
+<p>We counted lines with text in <code>SKILL.md</code> that stayed exactly the same. These are the updates in Anthropic’s public skills repository. The copy in the plugin had the same text when we checked.</p>
+<h2>Which rules are worth adding?</h2>
+<p>The skill cannot know your brand. Short, specific rules work best:</p>
+<ul>
+<li><strong>Your components.</strong> “Use our BrandButton component instead of a plain button.”</li>
+<li><strong>Your process.</strong> “Design in Figma first and ask for approval before writing code.”</li>
+<li><strong>Your type and color.</strong> “Headings are in Söhne. The accent is #0B6E4F.”</li>
+<li><strong>Your limits.</strong> “No stock photos. No animation on checkout pages.”</li>
+</ul>
+<p>The skill tells Claude to follow the brief wherever it is specific, so rules like these do not fight it.</p>
+<h2>Where should the rules go?</h2>
+<div class="table stack"><table>
+<thead><tr><th scope="col">Your situation</th><th scope="col">Put them in</th></tr></thead>
+<tbody>
+<tr><th scope="row">One project with its own brand</th><td data-label="Put them in">That project’s <code>CLAUDE.md</code>, or a <code>DESIGN.md</code> it points to. Your team gets them too</td></tr>
+<tr><th scope="row">A few rules for all your work</th><td data-label="Put them in"><code>~/.claude/CLAUDE.md</code></td></tr>
+<tr><th scope="row">You correct Claude as you go and don’t want to maintain a file</th><td data-label="Put them in"><a href="./">SkillRefit</a>, a free plugin. It keeps the correction and gives it back when frontend-design runs, in any project</td></tr>
+<tr><th scope="row">You want to change the skill completely</th><td data-label="Put them in">Your own copy in <code>~/.claude/skills</code>. You will not get Anthropic’s updates</td></tr>
+</tbody></table></div>
+<p>None of these can force Claude to follow a rule. SkillRefit is in alpha, and we have not measured whether the designs get better. <a href="research.html">What we have measured</a>.</p>
+<p><a class="btn" href="./#start">Install SkillRefit</a> · <a href="skill-updates.html">Keep changes to any skill</a> · <a href="skills.html">More skill examples</a></p>
+</main>
+<footer class="wrap"><a class="brand" href="./"><img src="logo.svg" alt="" width="26" height="26">SkillRefit</a><a href="film.html">Film</a><a href="research.html">Research</a><a href="claude-code-memory.html">Claude Code memory</a><a href="self-improving-skills.html">Self-improving skills</a><a href="https://github.com/haider1998/SkillRefit">GitHub ↗</a></footer>
+</body></html>
