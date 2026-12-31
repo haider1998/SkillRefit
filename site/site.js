@@ -1,4 +1,4 @@
-for (const copy of document.querySelectorAll('#clipboard, .copy-command')) {
+for (const copy of document.querySelectorAll('.copy-command')) {
   let reset
   copy.onclick = async () => {
     const code = copy.closest('.bar').nextElementSibling.querySelector('code')
@@ -18,70 +18,10 @@ for (const copy of document.querySelectorAll('#clipboard, .copy-command')) {
   }
 }
 
-// Plain links work without JavaScript. Enhance them with a switchable comparison.
-const demo = document.querySelector('#examples')
-const links = [...document.querySelectorAll('.scenarios a')]
-const cases = [...document.querySelectorAll('.case')]
-const play = document.querySelector('#play')
-let current = 0
-let timer
-
-function pause() {
-  clearInterval(timer)
-  timer = null
-  play.textContent = '▶ Play all'
-}
-function showCase(index) {
-  current = index
-  links.forEach((link, i) => {
-    link.setAttribute('aria-current', String(i === index))
-    cases[i].hidden = i !== index
-    cases[i].querySelector('details').open = false
-  })
-}
-function readLocation() {
-  pause()
-  const index = links.findIndex(link => link.hash === location.hash)
-  if (index >= 0 || location.hash === '#examples' || location.hash === '#how') {
-    demo.open = true
-    showCase(Math.max(index, 0))
-    demo.scrollIntoView({behavior: 'instant'})
-  } else if (location.hash === '#offline') {
-    const offline = document.querySelector('#offline')
-    offline.open = true
-    offline.scrollIntoView({behavior: 'instant'})
-  }
-}
-function choose(index) {
-  pause()
-  showCase(index)
-  history.replaceState(null, '', links[index].hash)
-}
-links.forEach((link, i) => {
-  link.onclick = event => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    event.preventDefault()
-    choose(i)
-  }
-})
-cases.forEach(card => card.querySelector('summary').addEventListener('click', pause))
-document.querySelector('#next').onclick = () => choose((current + 1) % cases.length)
-play.onclick = () => {
-  if (timer) return pause()
-  choose(0)
-  play.textContent = 'Ⅱ Pause'
-  timer = setInterval(() => {
-    showCase(current + 1)
-    history.replaceState(null, '', links[current].hash)
-    if (current === cases.length - 1) pause()
-  }, 7500)
-}
-demo.addEventListener('toggle', () => { if (!demo.open) pause() })
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause() })
-window.addEventListener('hashchange', readLocation)
-showCase(0)
-readLocation()
-
+// These examples moved to their own page. Old links still arrive.
+const moved = location.hash.match(/^#demo-(habits|skills|models|projects)$/)
+if (moved) location.replace('examples.html#' + moved[1])
+if (location.hash === '#offline') document.querySelector('#offline').open = true
 
 const el = id => document.getElementById(id)
 const press = (a,b,on) => {
