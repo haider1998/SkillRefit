@@ -1,4 +1,4 @@
-// Two figures move: a passage in depth, and the real update history. The page reads the same without this file.
+// Two figures move: one window through three moments, and the real update history. The page reads the same without this file.
 {
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 const smooth = x => x * x * (3 - 2 * x)
@@ -18,59 +18,45 @@ function onScroll(element, draw) {
   return ask
 }
 
-// Figure 1: chats and skill versions fly past. The rule never moves.
+// Figure 1: one Claude Code window, three moments. Scrolling only picks the moment. The change itself
+// runs on its own clock, so it is equally smooth for a slow finger and a fast wheel.
 const passage = document.querySelector('#passage')
-const planes = [...passage.querySelectorAll('.plane')]
-const steps = [...passage.querySelectorAll('.tale li')]
-const rule = passage.querySelector('.rule')
-const slot = passage.querySelector('.slot')
-
-let measured = false
-function drawPassage() {
-  if (!passage.classList.contains('live')) return
-  if (!measured) {
-    // Find the empty place in the first plane, before any of them is turned.
-    measured = true
-    planes[0].style.transform = 'none'
-    rule.dataset.top = planes[0].offsetTop + slot.offsetTop
-    rule.style.height = slot.offsetHeight + 'px'
-  }
-  const room = passage.offsetHeight - innerHeight
-  const done = clamp(-passage.getBoundingClientRect().top / room) * 3
-  // Each stop holds still long enough to read.
-  const stop = Math.min(2, Math.floor(done))
-  const at = stop === 2 ? 2 : stop + smooth(clamp((done - stop - .45) / .55))
-  planes.forEach((plane, i) => {
-    const away = i - at
-    const gone = away < 0
-    plane.style.transform = gone
-      ? `translate3d(${away * 34}%, ${away * -10}%, ${-away * 620}px) rotateY(${-away * 16}deg)`
-      : `translate3d(${away * 9}%, ${away * -27}%, ${-away * 230}px) rotateY(${away * -9}deg)`
-    plane.style.opacity = gone ? clamp(1 + away * 2.4) : 1
-    plane.style.setProperty('--far', clamp(away / 2))
-    plane.style.setProperty('--near', clamp(1 - Math.abs(away) * 7))
-    plane.style.zIndex = 3 - i
-    plane.style.visibility = away <= -.5 ? 'hidden' : 'visible'
-  })
-  const lift = Math.sin(Math.PI * (at % 1))
-  rule.style.transform = `translate3d(0, ${rule.dataset.top}px, ${lift * 36}px)`
-  rule.style.zIndex = 4
-  steps.forEach((step, i) => step.classList.toggle('now', i === Math.round(at)))
+const steps = [...passage.querySelectorAll('.tale li')], planes = [...passage.querySelectorAll('.plane')]
+let moment = -1
+function follow() {
+  const {top, height} = passage.getBoundingClientRect()
+  const at = clamp(-top / (height - innerHeight)) * steps.length, next = Math.min(steps.length - 1, Math.floor(at))
+  steps.forEach((step, i) => step.style.setProperty('--gone', clamp(at - i)))
+  if (next === moment) return
+  moment = next
+  steps.forEach((step, i) => { step.classList.toggle('now', i === next); step.querySelector('button').ariaCurrent = i === next ? 'step' : null })
+  planes.forEach((plane, i) => { plane.classList.toggle('now', i === next); plane.ariaHidden = i === next ? null : 'true' })
 }
-let askPassage
-function setPassage() {
-  passage.classList.toggle('live', !still.matches && innerHeight > (innerWidth > 820 ? 560 : 540))
-  measured = false
-  askPassage?.()
+function pin() {
+  const live = !still.matches && innerHeight > 560
+  passage.classList.toggle('live', live)
+  if (live) { moment = -1; follow() }
+  else for (const plane of planes) plane.ariaHidden = null
 }
 if ('IntersectionObserver' in window) {
-  setPassage()
-  askPassage = onScroll(passage, drawPassage)
-  addEventListener('resize', setPassage)
-  still.addEventListener('change', setPassage)
-  document.fonts?.ready.then(setPassage)
-}
+  steps.forEach((step, i) => {
+    const title = step.querySelector('h3'), button = document.createElement('button')
+    button.append(...title.childNodes)
+    title.append(button)
+    button.onclick = () => passage.classList.contains('live') && scrollTo({
+      top: scrollY + passage.getBoundingClientRect().top + (passage.offsetHeight - innerHeight) * (i + .3) / steps.length, behavior: 'smooth'
+    })
+  })
+  pin()
+  onScroll(passage, () => passage.classList.contains('live') && follow())
+  addEventListener('resize', pin)
+  still.addEventListener('change', pin)
 
+  // The header shows which part of the page this is.
+  for (const link of document.querySelectorAll('header nav>a[href^="#"]:not(.btn,.brand,.carried)')) {
+    new IntersectionObserver(([entry]) => { link.ariaCurrent = entry.isIntersecting ? 'true' : null }, {rootMargin: '-35% 0px -64% 0px'}).observe(document.querySelector(link.hash))
+  }
+}
 // Figure 2: every published update as a column, in plain WebGL. Fetched only when the reader gets close.
 const flight = document.querySelector('#flight')
 const box = document.querySelector('#landscape')
@@ -78,7 +64,6 @@ const [counted, month] = flight.querySelectorAll('.count p:first-child :is(b, sp
 const canvas = box.querySelector('canvas')
 const marks = box.querySelector('.marks')
 const tip = box.querySelector('.tip')
-const caption = flight.querySelector('figcaption')
 const WIDE = 30, DEEP = 20, TALL = 7
 
 const vertex = `
@@ -197,11 +182,15 @@ async function landscape() {
     const [a, b, , w] = [0, 1, 2, 3].map(r => p.reduce((sum, v, c) => sum + camera[c * 4 + r] * v, 0))
     return w > 0 ? [(a / w + 1) / 2 * wide, (1 - b / w) / 2 * high] : [-999, -999]
   }
+  // The year plays once, on its own clock, when the picture is properly in view. The page scrolls on freely.
+  let begun = 0
+  const LONG = 3200
   const progress = () => {
     if (still.matches) return 1
-    const {top, height} = flight.getBoundingClientRect()
-    // Starts as the picture comes in, and ends a little before it lets go.
-    return clamp((innerHeight * .35 - top) / (height - innerHeight * .8))
+    if (!begun) return 0
+    const part = clamp((performance.now() - begun) / LONG)
+    if (part < 1) requestAnimationFrame(draw)
+    return 1 - (1 - part) ** 2
   }
   function draw() {
     const scale = Math.min(devicePixelRatio || 1, 2)
@@ -242,12 +231,11 @@ async function landscape() {
     gl.uniform1f(chosenAt, chosen)
     instanced.drawArraysInstancedANGLE(gl.TRIANGLES, 0, 36, numbers.length / 11)
     let reached = -Infinity
-    const below = flight.classList.contains('live') ? caption.offsetHeight + 30 : 0
     for (const {span, x} of labels) {
       const [left, top] = project(x, 0, DEEP + 1.1)
       span.style.transform = `translate(${left}px, ${top + 6}px) translateX(-50%)`
       const half = span.offsetWidth / 2
-      const fits = left - half > 8 && left + half < wide - 8 && left - half > reached + 12 && top < high - below
+      const fits = left - half > 8 && left + half < wide - 8 && left - half > reached + 12 && top < high - 24
       span.style.visibility = fits ? 'visible' : 'hidden'
       if (fits) reached = left + half
     }
@@ -255,6 +243,12 @@ async function landscape() {
   flight.classList.toggle('live', !still.matches)
   const ask = onScroll(flight, draw)
   draw()
+  new IntersectionObserver(([entry], watcher) => {
+    if (!entry.isIntersecting) return
+    watcher.disconnect()
+    begun = performance.now()
+    draw()
+  }, {threshold: .3}).observe(box)
   still.addEventListener('change', () => { flight.classList.toggle('live', !still.matches); ask() })
 
   function choose(event) {
@@ -312,7 +306,9 @@ if ('IntersectionObserver' in window) {
     if (!entry.isIntersecting) return
     watcher.disconnect()
     // The ledger and the table below say the same, so a browser without WebGL loses only the picture.
-    landscape().catch(leave)
-  }, {rootMargin: '600px'}).observe(box)
+    // Built well ahead, in a pause, so scrolling never waits for it.
+    const build = () => landscape().catch(leave)
+    'requestIdleCallback' in window ? requestIdleCallback(build, {timeout: 700}) : setTimeout(build)
+  }, {rootMargin: '1600px'}).observe(box)
 } else leave()
 }

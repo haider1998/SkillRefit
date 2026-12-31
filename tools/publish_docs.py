@@ -97,7 +97,7 @@ def markdown():
 
 def html():
     data = json.dumps({"@context": "https://schema.org", "@type": "TechArticle", "headline": TITLE,
-                       "url": PAGE, "description": INTRO, "image": URL + "skillrefit-social.png", "author": AUTHOR,
+                       "url": PAGE, "description": INTRO, "image": URL + "social.png", "author": AUTHOR,
                        "about": {"@type": "SoftwareApplication", "@id": URL + "#plugin", "name": "SkillRefit"},
                        "articleSection": [r["title"] for r in ROWS]}, ensure_ascii=False, indent=2)
     text = f"""<!doctype html>
@@ -112,15 +112,17 @@ def html():
 <meta property="og:type" content="article">
 <meta property="og:title" content="{TITLE}">
 <meta property="og:description" content="{INTRO}">
-<meta property="og:image" content="{URL}skillrefit-social.png">
+<meta property="og:image" content="{URL}social.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=3">
-<script src="guide.js" defer></script>
+<link rel="stylesheet" href="style.css?v=5">
+<script src="menu.js?v=1" defer></script>
+<script src="open.js?v=1" defer></script>
+<script src="guide.js?v=2" defer></script>
 <script type="application/ld+json">{data}</script>
 </head><body>
 <header><div class="wrap"><a class="brand" href="./"><img src="logo.svg" alt="" width="34" height="34">SkillRefit</a>
-<a class="btn github" href="./#demo">Try the demo ↗</a></div></header>
+<a class="btn github" href="./#demo">Try the demo ↗</a><details class="menu"><summary>Menu</summary><div><a href="./">Home</a><a href="./#demo">Demo</a><a href="film.html">Film</a><a href="research.html">Research</a><a href="skills.html">Skill guide</a><a href="examples.html">Examples</a><a href="./#questions">Questions</a><a href="https://github.com/haider1998/SkillRefit">GitHub ↗</a></div></details></div></header>
 <main class="guide wrap" id="top">
 <small>SkillRefit · Prompt guide</small>
 <h1>Claude Code skills. <em>Your preferences.</em></h1>

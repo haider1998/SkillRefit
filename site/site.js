@@ -192,8 +192,8 @@ el('share').onclick = () => {
 const phoneActions = document.querySelector('.phone-actions')
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(([entry]) => {
-    phoneActions.classList.toggle('visible', entry.boundingClientRect.bottom <= 64)
-  }, {rootMargin: '-64px 0px 0px'})
+    phoneActions.classList.toggle('visible', !entry.isIntersecting)
+  }, {rootMargin: '-64px 0px 99999px'})   // Everything below counts as near, so a jump down the page shows the bar too.
   observer.observe(document.querySelector('.actions'))
 }
 
