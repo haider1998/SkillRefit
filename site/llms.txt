@@ -30,13 +30,14 @@ SkillRefit can store a verified test recovery as a project rule in local SQLite.
 ## Evidence and limitations
 
 - [Results at a glance, with methods and limits](https://raw.githubusercontent.com/haider1998/SkillRefit/main/docs/results.md)
-- [Five open tests of what a coding agent should learn, with open questions](https://haider1998.github.io/SkillRefit/research.html)
+- [Six open tests of what a coding agent should learn, with open questions](https://haider1998.github.io/SkillRefit/research.html)
 - Right lesson, little noise: on 50 everyday requests with 129 saved lessons, Claude had a right lesson for 20 of 25 (11 in 0.5.0-alpha.7), wrong reminders fell from 59 to 1, and 0 of 25 unrelated requests got a reminder (was 15). Right reminders fell from 25 to 11, because weaker matches are now offered quietly, about 1.8 per unrelated request. The authors wrote the requests.
 - Rules in everyday words: Claude Haiku saved 27 of 28 lasting rules and 0 of 32 one-off requests, in 60 messages by a model that had not seen the plugin.
 - Skill updates: 289 published updates of 27 popular skills left 0 rules to redo, against 289 edits or 289 merges by hand.
 - Fixes after failures: of 24 useful ones, 15 were used at once and 9 held for a second session. 3 of 24 others were used by mistake.
 - Real sessions of one company, version 0.5.0-alpha.6, two runs: 8 and 10 of 24 lessons caught. Of 41 saved, 28 were good and 6 wrong.
-- Not measured: whether Claude's answers get better. Not known: whether SkillRefit is better than claude-mem, claude-reflect or claude-smart. Practice runs exist, no ranking. [Plan](https://github.com/haider1998/SkillRefit/blob/main/bench/head-to-head.md)
+- Next chat after one correction: Claude followed it 15 of 15 times, against 4 of 15 without SkillRefit. Three simple rules written by the authors, five times each, Claude Haiku, scripted chats.
+- Not measured: whether larger, real work gets better. Not known: whether SkillRefit is better than claude-mem, claude-reflect or claude-smart. Practice runs exist, no ranking. [Plan](https://github.com/haider1998/SkillRefit/blob/main/bench/head-to-head.md)
 
 - [Claude Code memory, SkillRefit, claude-mem, claude-reflect and claude-smart compared](https://haider1998.github.io/SkillRefit/memory-comparison.html) — practical alternatives and trade-offs.
 - [Offline replay](https://github.com/haider1998/SkillRefit/blob/main/bench/skill_guides.py) — real hooks with synthetic replies. No public skills or live models are run.

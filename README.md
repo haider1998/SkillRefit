@@ -95,12 +95,12 @@ On Windows, use `py -3 bench/demo.py`. The demo runs in a disposable project and
 
 | We asked | Result |
 |---|---|
+| Corrected once, does Claude get it right in the next chat? | **15 of 15**, against 4 of 15 without SkillRefit. Three simple rules, Claude Haiku |
 | Does Claude have the right lesson when it needs one? | **20 of 25** requests. It was 11 in 0.5.0-alpha.7 |
 | Does it stay quiet otherwise? | **0 of 25** unrelated requests got a reminder. It was 15 |
 | Does it notice a rule said in everyday words? | **27 of 28** saved, and none of 32 one-off requests |
 | Do your rules survive skill updates? | **0** to redo in 289 real updates |
 | What does it learn from real work? | **8 and 10 of 24** lessons in two runs. Of 41 saved, 28 were good and 6 wrong |
-| Do Claude's answers get better? | **Not measured yet** |
 
 Most of these are written test cases, not real users. [Methods, limits and how to check each one](docs/results.md)
 

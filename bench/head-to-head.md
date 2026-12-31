@@ -6,7 +6,7 @@
 
 You correct Claude once. In a later chat, does it do the right thing without being told again?
 
-[claude-smart's benchmark](https://github.com/ReflexioAI/claude-smart/blob/main/EXPERIMENT.md) asks a model to grade what each tool stored. This one checks what Claude then does. It also answers the first open question in our own [results](../docs/results.md): we have never measured that either.
+[claude-smart's benchmark](https://github.com/ReflexioAI/claude-smart/blob/main/EXPERIMENT.md) asks a model to grade what each tool stored. This one checks what Claude then does. We have [measured that once](../docs/results.md#in-the-next-chat), for three simple rules and without the other tools.
 
 ## Who takes part
 
