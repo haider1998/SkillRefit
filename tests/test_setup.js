@@ -36,3 +36,17 @@ test('Unix commands abort after failure instead of continuing with activation', 
   assert.notEqual(result.status,0)
   assert.doesNotMatch(result.stdout,/ACTIVATED/)
 })
+
+test('the website judges a rule the way the plugin does', {skip: process.platform === 'win32'}, () => {
+  const {judgeRule, tidyRule} = require('../site/rule.js')
+  const said = ['start in Figma', 'ask me before you push', 'use tabs just this time', 'use pnpm in this project', 'keep it short for now',
+    'no emoji in this chat', 'repo-only: use yarn', 'use blue until Friday', 'greet people today', "use today's date in titles",
+    'write tests first', 'use the staging key temporarily', 'reply in French this session only', 'use our codebase style', 'number the pages']
+    .map(text => `From now on, ${text}.`)
+  const python = `import sys, json; sys.path.insert(0, "plugins/skillrefit/scripts"); import lessons
+print(json.dumps(["now" if lessons.temporary(t) else "here" if lessons.HERE.search(t) else "kept" for t in json.load(sys.stdin)]))`
+  const {stdout, stderr} = spawnSync('python3', ['-c', python], {cwd: require('node:path').join(__dirname, '..'), input: JSON.stringify(said), encoding: 'utf8'})
+  assert.deepEqual(said.map(judgeRule), JSON.parse(stdout || JSON.stringify(stderr)))
+  assert.equal(tidyRule(' From now on, Start in Figma. '), 'start in Figma')
+  assert.equal(tidyRule('CSS stays in one file'), 'CSS stays in one file')
+})

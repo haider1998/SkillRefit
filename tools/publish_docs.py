@@ -115,7 +115,7 @@ def html():
 <meta property="og:image" content="{URL}skillrefit-social.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=results">
+<link rel="stylesheet" href="style.css?v=3">
 <script src="guide.js" defer></script>
 <script type="application/ld+json">{data}</script>
 </head><body>
