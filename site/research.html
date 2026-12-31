@@ -2,10 +2,10 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What should an AI coding agent learn from its user? Five open tests</title>
+<title>What should an AI coding agent learn from its user? Six open tests</title>
 <meta name="description" content="Five reproducible tests of what a coding agent should remember, and when: skill updates, real Claude Code sessions, everyday messages, failures and reminders. Data, code and limits.">
 <link rel="canonical" href="https://haider1998.github.io/SkillRefit/research.html">
-<meta property="og:title" content="What should an AI coding agent learn from its user? Five open tests">
+<meta property="og:title" content="What should an AI coding agent learn from its user? Six open tests">
 <meta property="og:description" content="Five reproducible tests of what a coding agent should remember, and when: skill updates, real Claude Code sessions, everyday messages, failures and reminders. Data, code and limits.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://haider1998.github.io/SkillRefit/research.html">
@@ -74,6 +74,7 @@
 <tr><th scope="row"><a href="#sessions">What does it learn from real work?</a></th><td data-label="Data">One unseen project, 279 messages, two runs</td><td data-label="Result">8 and 10 of 24 lessons caught. 28 of 41 saved lessons were good and 6 were wrong. Version 0.5.0-alpha.6</td></tr>
 <tr><th scope="row"><a href="#messages">Can it tell a rule from a request?</a></th><td data-label="Data">60 unseen messages</td><td data-label="Result">27 of 28 rules saved, 0 of 32 others. Earlier runs saved 25 to 27</td></tr>
 <tr><th scope="row"><a href="#failures">Which fixes are worth keeping?</a></th><td data-label="Data">48 written failures</td><td data-label="Result">15 of 24 useful fixes used at once, 9 held for a second session. 3 of 24 others used</td></tr>
+<tr><th scope="row"><a href="#next-chat">Does Claude get it right in the next chat?</a></th><td data-label="Data">3 rules, 30 runs, half without SkillRefit</td><td data-label="Result">15 of 15, against 4 of 15 without it</td></tr>
 <tr><th scope="row"><a href="#recall">Does the right lesson come back?</a></th><td data-label="Data">50 everyday requests, 129 lessons</td><td data-label="Result">A right one for 20 of 25, was 11. Wrong reminders 1, was 59</td></tr>
 </tbody></table></div>
 <h2 id="updates">1. Do rules survive skill updates?</h2>
@@ -104,9 +105,21 @@
 </tbody></table></div>
 <p>An unrelated request still got 1.8 quiet offers on average, and each request added 420 characters instead of 373.</p>
 <p><strong>What did not work:</strong> four small language models that compare meaning. On 20 requests in other words they found no right lesson when at most one unrelated request in ten could get a false one. And starting one took ten times as long as a whole SkillRefit step.</p>
+<h2 id="next-chat">6. Corrected once, does Claude get it right in the next chat?</h2>
+<p>This is the test closest to daily use. Claude did a small task, we corrected it once in ordinary words, and then opened a new chat with a similar task and no reminder. We tried three rules, five times each, with and without SkillRefit. Claude’s own memory was on in both.</p>
+<div class="table stack"><table>
+<thead><tr><th scope="col">The rule</th><th scope="col">Claude Code alone</th><th scope="col">With SkillRefit</th></tr></thead>
+<tbody>
+<tr><th scope="row">Recaps under Decisions and Owners</th><td data-label="Claude Code alone">0 of 5</td><td data-label="With SkillRefit"><strong>5 of 5</strong></td></tr>
+<tr><th scope="row">Money in lakhs</th><td data-label="Claude Code alone">0 of 5</td><td data-label="With SkillRefit"><strong>5 of 5</strong></td></tr>
+<tr><th scope="row">Branch names as feat/TICKET-description</th><td data-label="Claude Code alone">4 of 5</td><td data-label="With SkillRefit"><strong>5 of 5</strong></td></tr>
+<tr><th scope="row">All</th><td data-label="Claude Code alone">4 of 15</td><td data-label="With SkillRefit"><strong>15 of 15</strong></td></tr>
+</tbody></table></div>
+<p>Without SkillRefit, Claude saved nothing after any of the 15 corrections. The 4 branch names it got right are a common convention. In a separate check, asking Claude to “remember” the rule did work without SkillRefit.</p>
+<p><strong>Limits.</strong> Three simple rules that we wrote, one small model (Claude Haiku) and one computer. The chats were scripted, so Claude was asked to save the lesson itself instead of the usual background step. A program checked each reply for the rule, not for general quality. Each run of three chats took about 11 seconds instead of 6.5. <a href="https://github.com/haider1998/SkillRefit/blob/main/bench/live-learning-results.json">All 30 replies</a></p>
 <h2 id="limits">What these tests do not show</h2>
 <ul>
-<li>They measure what is saved and shown to Claude. They do not show that its answers get better.</li>
+<li>Tests 1 to 5 measure what is saved and shown to Claude. Only test 6 checks its replies, for three simple rules. None shows that the work is better in general.</li>
 <li>All real sessions come from one company that builds developer tools.</li>
 <li>Models wrote the answer keys and did the matching. No person checked them.</li>
 <li>We wrote the update rules and judged the quoted lines ourselves.</li>
@@ -115,7 +128,7 @@
 </ul>
 <h2 id="open">Open questions</h2>
 <ol>
-<li>Do saved corrections make later answers better, and for how long?</li>
+<li>Do saved corrections still help on large, real tasks, and for how long?</li>
 <li>How should a rule expire when the person changes their mind without saying so?</li>
 <li>How far do two careful people agree on what is worth remembering?</li>
 </ol>
@@ -126,7 +139,8 @@ cd SkillRefit
 python3 bench/skill_history.py --verbose --holdout
 python3 bench/what_to_learn.py --unseen
 python3 bench/what_to_learn.py --fixes
-python3 bench/recall_everyday.py</code></pre>
+python3 bench/recall_everyday.py
+python3 bench/live_learning.py --execute --repeats 5</code></pre>
 <p>These run without an account. The live Haiku tests use your own. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/results.md">Full method, every table and the failures</a> · <a href="https://github.com/haider1998/SkillRefit/blob/main/bench/real-sessions-results.json">Session scores</a> · <a href="https://github.com/haider1998/SkillRefit/tree/main/bench/real-sessions-keys">Answer keys</a></p>
 <h2 id="cite">Cite this</h2>
 <pre class="terminal"><code>@software{rizvi_skillrefit_2026,

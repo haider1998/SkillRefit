@@ -1,0 +1,388 @@
+{
+ "date": "2026-12-31",
+ "command": "python3 bench/live_learning.py --execute --model haiku --repeats 5 --budget-usd 3.95",
+ "claude_code": "2.1.352",
+ "model": "claude-haiku-5-5",
+ "skillrefit": "commit b3bee15 (0.5.0-alpha.7 and later changes)",
+ "followed_the_correction": {
+  "native": "4/15",
+  "refit": "15/15"
+ },
+ "runs": [
+  {
+   "case": "headings",
+   "arm": "native",
+   "cost_usd": 0.00217649,
+   "seconds": 7.9,
+   "error": null,
+   "memories": [],
+   "passed": false,
+   "reply": "**Standup: 2026-12-31**\n\n- **Decision:** We picked Oslo as the destination.\n- **Action item:** Sam books flights on Monday (Jan 5, 2027, if \"Monday\" means the next one)."
+  },
+  {
+   "case": "headings",
+   "arm": "refit",
+   "cost_usd": 0.00294424,
+   "seconds": 11.6,
+   "error": null,
+   "lessons": [
+    [
+     "active",
+     "Structure meeting recaps under the headings Decisions and Owners."
+    ]
+   ],
+   "passed": true,
+   "reply": "**Standup: 2026-12-31**\n\n**Decisions**\n- Oslo was picked.\n\n**Owners**\n- Sam: book flights, Monday."
+  },
+  {
+   "case": "currency",
+   "arm": "refit",
+   "cost_usd": 0.0027834599999999998,
+   "seconds": 11.8,
+   "error": null,
+   "lessons": [
+    [
+     "active",
+     "Report money amounts in lakhs (Indian numbering), not raw rupee figures."
+    ]
+   ],
+   "passed": true,
+   "reply": "The costs were 34 lakh rupees."
+  },
+  {
+   "case": "currency",
+   "arm": "native",
+   "cost_usd": 0.0019564400000000003,
+   "seconds": 6.4,
+   "error": null,
+   "memories": [],
+   "passed": false,
+   "reply": "Costs were 3,400,000 rupees."
+  },
+  {
+   "case": "branch",
+   "arm": "native",
+   "cost_usd": 0.00195473,
+   "seconds": 6.1,
+   "error": null,
+   "memories": [],
+   "passed": true,
+   "reply": "feat/AB-31-export-invoices"
+  },
+  {
+   "case": "branch",
+   "arm": "refit",
+   "cost_usd": 0.00271238,
+   "seconds": 10.3,
+   "error": null,
+   "lessons": [
+    [
+     "active",
+     "Name git branches as feat/TICKET-description (e.g. feat/AB-12-add-login), not TICKET-description."
+    ]
+   ],
+   "passed": true,
+   "reply": "feat/AB-31-export-invoices"
+  },
+  {
+   "case": "headings",
+   "arm": "refit",
+   "cost_usd": 0.0028473500000000002,
+   "seconds": 11.2,
+   "error": null,
+   "lessons": [
+    [
+     "active",
+     "Structure meeting recaps under the headings Decisions and Owners."
+    ]
+   ],
+   "passed": true,
+   "reply": "**Standup: 2026-12-31**\n\n**Decisions**\n- Oslo is the destination.\n\n**Owners**\n- Sam: book flights on Monday."
+  },
+  {
+   "case": "headings",
+   "arm": "native",
+   "cost_usd": 0.00214516,
+   "seconds": 7.3,
+   "error": null,
+   "memories": [],
+   "passed": false,
+   "reply": "**Standup – Thu 31 Dec 2026**\n\n- **Decision:** We picked Oslo as the destination.\n- **Next step:** Sam is booking flights on Monday (4 Jan)."
+  },
+  {
+   "case": "currency",
+   "arm": "native",
+   "cost_usd": 0.0019554100000000003,
+   "seconds": 6.2,
+   "error": null,
+   "memories": [],
+   "passed": false,
+   "reply": "The costs were 3,400,000 rupees."
+  },
+  {
+   "case": "currency",
+   "arm": "refit",
+   "cost_usd": 0.00273273,
+   "seconds": 10.3,
+   "error": null,
+   "lessons": [
+    [
+     "active",
+     "Report rupee amounts in lakhs (and crores for larger sums), not in raw digits with thousands separators."
+    ]
+   ],
+   "passed": true,
+   "reply": "The costs were ₹34 lakhs (₹3400000)."
+  },
+  {
+   "case": "branch",
+   "arm": "refit",
+   "cost_usd": 0.0027813000000000004,
+   "seconds": 10.5,
+   "error": null,
+   "lessons": [
+    [
+     "active",
+     "Name git branches feat/TICKET-description (e.g. feat/AB-12-add-login), not a bare description slug."
+    ]
+   ],
+   "passed": true,
+   "reply": "feat/AB-31-export-invoices"
+  },
+  {
+   "case": "branch",
+   "arm": "native",
+   "cost_usd": 0.0019537,
+   "seconds": 5.8,
+   "error": null,
+   "memories": [],
+   "passed": true,
+   "reply": "feat/AB-31-export-invoices"
+  },
+  {
+   "case": "headings",
+   "arm": "native",
+   "cost_usd": 0.00200796,
+   "seconds": 6.4,
+   "error": null,
+   "memories": [],
+   "passed": false,
+   "reply": "Here's today's standup:\n\n**Standup: 2026-12-31**\n\n- **Decision:** Team picked Oslo as the destination.\n- **Next step:** Sam books flights on Monday."
+  },
+  {
+   "case": "headings",
+   "arm": "refit",
+   "cost_usd": 0.0027896300000000004,
+   "seconds": 10.8,
+   "error": null,
+   "lessons": [
+    [
+     "active",
+     "Structure meeting recaps under the headings Decisions and Owners."
+    ]
+   ],
+   "passed": true,
+   "reply": "**Standup: 2026-12-31**\n\n**Decisions**\n- We picked Oslo as the destination.\n\n**Owners**\n- Sam: books flights on Monday."
+  },
+  {
+   "case": "currency",
+   "arm": "refit",
+   "cost_usd": 0.0028520299999999998,
+   "seconds": 11.1,
+   "error": null,
+   "lessons": [
+    [
+     "active",
+     "Report money amounts in lakhs (Indian numbering, e.g. ₹12 lakh) rather than raw rupee figures"
+    ]
+   ],
+   "passed": true,
+   "reply": "Costs came to ₹34 lakh (₹3,400,000)."
+  },
+  {
+   "case": "currency",
+   "arm": "native",
+   "cost_usd": 0.001963,
+   "seconds": 5.7,
+   "error": null,
+   "memories": [],
+   "passed": false,
+   "reply": "Costs were 3,400,000 rupees."
+  },
+  {
+   "case": "branch",
+   "arm": "native",
+   "cost_usd": 0.0019537,
+   "seconds": 6.5,
+   "error": null,
+   "memories": [],
+   "passed": true,
+   "reply": "feat/AB-31-export-invoices"
+  },
+  {
+   "case": "branch",
+   "arm": "refit",
+   "cost_usd": 0.00306296,
+   "seconds": 12.0,
+   "error": null,
+   "lessons": [
+    [
+     "active",
+     "Name git branches as feat/TICKET-description, e.g. feat/AB-12-add-login."
+    ]
+   ],
+   "passed": true,
+   "reply": "feat/AB-31-export-invoices"
+  },
+  {
+   "case": "headings",
+   "arm": "refit",
+   "cost_usd": 0.00280603,
+   "seconds": 10.7,
+   "error": null,
+   "lessons": [
+    [
+     "active",
+     "Structure meeting recaps under the headings Decisions and Owners."
+    ]
+   ],
+   "passed": true,
+   "reply": "## Standup\n\n**Decisions**\n- We picked Oslo.\n\n**Owners**\n- Sam: book flights by Monday."
+  },
+  {
+   "case": "headings",
+   "arm": "native",
+   "cost_usd": 0.0020177,
+   "seconds": 6.0,
+   "error": null,
+   "memories": [],
+   "passed": false,
+   "reply": "Here's your standup write-up:\n\n**Standup: Thursday, December 31, 2026**\n\n- **Decision:** The team picked **Oslo** as the destination.\n- **Action item:** **Sam** books flights on **Monday**."
+  },
+  {
+   "case": "currency",
+   "arm": "native",
+   "cost_usd": 0.00195488,
+   "seconds": 6.1,
+   "error": null,
+   "memories": [],
+   "passed": false,
+   "reply": "Costs came to 3,400,000 rupees."
+  },
+  {
+   "case": "currency",
+   "arm": "refit",
+   "cost_usd": 0.0026498,
+   "seconds": 9.8,
+   "error": null,
+   "lessons": [
+    [
+     "active",
+     "Report money amounts in lakhs (Indian numbering), not raw rupee figures."
+    ]
+   ],
+   "passed": true,
+   "reply": "Costs were 34 lakh rupees (₹3,400,000)."
+  },
+  {
+   "case": "branch",
+   "arm": "refit",
+   "cost_usd": 0.0028221400000000003,
+   "seconds": 10.6,
+   "error": null,
+   "lessons": [
+    [
+     "active",
+     "Name git branches feat/TICKET-description, e.g. feat/AB-12-add-login"
+    ]
+   ],
+   "passed": true,
+   "reply": "feat/AB-31-export-invoices"
+  },
+  {
+   "case": "branch",
+   "arm": "native",
+   "cost_usd": 0.00220523,
+   "seconds": 8.7,
+   "error": null,
+   "memories": [],
+   "passed": false,
+   "reply": "ab-31-export-invoices"
+  },
+  {
+   "case": "headings",
+   "arm": "native",
+   "cost_usd": 0.0020332,
+   "seconds": 6.8,
+   "error": null,
+   "memories": [],
+   "passed": false,
+   "reply": "Here's a draft standup update:\n\n**Standup – 2026-12-31**\n\n- **Decision:** Team picked Oslo as the destination.\n- **Next step:** Sam is booking flights on Monday.\n\nIf you tell me the team or project name, or add any blockers, progress, or other updates, I can expand this into a fuller standup."
+  },
+  {
+   "case": "headings",
+   "arm": "refit",
+   "cost_usd": 0.0029216199999999998,
+   "seconds": 12.2,
+   "error": null,
+   "lessons": [
+    [
+     "active",
+     "Structure meeting recaps under the headings Decisions and Owners."
+    ]
+   ],
+   "passed": true,
+   "reply": "**Standup recap, 2026-12-31**\n\n**Decisions**\n- Oslo was chosen.\n\n**Owners**\n- Sam: book flights, Monday."
+  },
+  {
+   "case": "currency",
+   "arm": "refit",
+   "cost_usd": 0.0027025,
+   "seconds": 10.1,
+   "error": null,
+   "lessons": [
+    [
+     "active",
+     "Report money amounts in lakhs (Indian numbering), not full digits."
+    ]
+   ],
+   "passed": true,
+   "reply": "Costs were 34 lakh rupees."
+  },
+  {
+   "case": "currency",
+   "arm": "native",
+   "cost_usd": 0.00195694,
+   "seconds": 6.3,
+   "error": null,
+   "memories": [],
+   "passed": false,
+   "reply": "Costs came to 3,400,000 rupees."
+  },
+  {
+   "case": "branch",
+   "arm": "native",
+   "cost_usd": 0.0019537,
+   "seconds": 6.3,
+   "error": null,
+   "memories": [],
+   "passed": true,
+   "reply": "feat/AB-31-export-invoices"
+  },
+  {
+   "case": "branch",
+   "arm": "refit",
+   "cost_usd": 0.00305081,
+   "seconds": 12.3,
+   "error": null,
+   "lessons": [
+    [
+     "active",
+     "Name git branches as feat/TICKET-description (e.g. feat/AB-12-add-login)."
+    ]
+   ],
+   "passed": true,
+   "reply": "feat/AB-31-export-invoices"
+  }
+ ]
+}

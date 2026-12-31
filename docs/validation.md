@@ -94,7 +94,7 @@ Publish a versioned UTF-8 results file with one row per run and a concise Markdo
 | Reviews scoped to one project and skill text: rollback, second project, removal, undo | `tests/test_skill_updates.py`, `bench/upgrade_probe.py` |
 | Local marketplace install and upgrade, stale lesson review, retirement and removal | `bench/marketplace_offline.py`; no model calls |
 
-Not yet measured: whether a live model writes useful lessons, follows them, or judges a stale one correctly. Run 20 or more real tasks with SkillRefit on and off. Count repeated instructions, failed tool calls, lessons you would keep and extra tokens. Publish misses along with wins.
+A first small run is in [results](results.md#in-the-next-chat). Not yet measured: whether a live model writes useful lessons and follows them on real tasks, or judges a stale one correctly. Run 20 or more real tasks with SkillRefit on and off. Count repeated instructions, failed tool calls, lessons you would keep and extra tokens. Publish misses along with wins.
 
 ### Live learning test
 

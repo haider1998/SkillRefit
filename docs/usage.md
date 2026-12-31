@@ -30,7 +30,7 @@ You can add SkillRefit to your Claude account, with no terminal:
 2. Choose **Add**, then **Add marketplace**, and enter `haider1998/SkillRefit`.
 3. Install SkillRefit.
 
-[Claude's documentation](https://claude.com/docs/plugins/platform-support) says an account plugin also reaches Cowork, and Claude Code when you sign in with the same account. We have not tested this route yet.
+[Claude's documentation](https://claude.com/docs/plugins/platform-support) says an account plugin also reaches Cowork, and Claude Code when you sign in with the same account. We tested installing it from a phone. Cowork is not tested yet.
 
 | Where | What works |
 |---|---|

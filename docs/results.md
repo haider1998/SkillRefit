@@ -6,6 +6,7 @@ What we tested, what came out, and what we still do not know. Every number links
 
 | Question | Result | Tested on |
 |---|---|---|
+| [Corrected once, does Claude get it right in the next chat?](#in-the-next-chat) | **15 of 15**, against 4 of 15 without SkillRefit | 3 simple rules we wrote, 5 times each, Claude Haiku |
 | [Does Claude have the right lesson when it needs one?](#does-the-right-lesson-come-back) | **20 of 25** requests. It was 11 | 50 everyday requests we wrote, 129 lessons |
 | [Does it stay quiet otherwise?](#does-the-right-lesson-come-back) | **0 of 25** unrelated requests got a reminder. It was 15 | the same |
 | [Does it notice a rule said in everyday words?](#from-what-you-say) | **27 of 28** saved, and 0 of 32 one-off requests | 60 messages by a model that had not seen the plugin |
@@ -13,7 +14,7 @@ What we tested, what came out, and what we still do not know. Every number links
 | [Does it keep fixes worth keeping?](#from-what-failed) | **15 of 24** used at once, 9 held for a second session. 3 of 24 others used by mistake | 48 failures written by a model |
 | [What does it learn from real work?](#on-real-sessions) | **8 and 10 of 24** lessons caught. Of 41 saved, 28 good and 6 wrong | published sessions of one company, two runs, 0.5.0-alpha.6 |
 | [How long does it take?](#cost-and-speed) | about **60 ms** per message, 85 ms with 500 lessons | one Mac |
-| Do Claude's answers get better? | **Not measured yet** | |
+| Does larger, real work get better? | **Not measured yet** | |
 | Is it better than claude-mem, claude-reflect or claude-smart? | **Not known yet.** We have [a plan](../bench/head-to-head.md), and only practice runs so far | |
 
 **How to read this.** Most tests use written cases, not real users. We wrote some of them and built the plugin. “It was” means 0.5.0-alpha.7.
@@ -61,6 +62,23 @@ When a skill runs, SkillRefit looks for a line about the same subject as your ru
 **What still goes wrong.** The held-out result is weaker: one quoted line in five was no use. We did not tune the comparison afterwards. It counts shared words, so it can miss a clash in other words. Your rule still reaches Claude either way.
 
 **Limits.** We wrote the rules and judged the lines ourselves. This shows upkeep and what Claude is told, not whether its work improves. Only `SKILL.md` is compared, not the files beside it. Skills above 256 KB are ignored. The limit was 64 KB before, which silently skipped `claude-api` (112 KB). Run `python3 bench/skill_history.py --verbose`, and add `--holdout` for the second column.
+
+## In the next chat
+
+One task, one correction in ordinary words, then a new chat with a similar task and no reminder. December 31, 2026, Claude Code 2.1.352, Claude Haiku. Claude's own memory was on in both arms.
+
+| Rule | Claude Code alone | With SkillRefit |
+|---|---|---|
+| Recaps under Decisions and Owners | 0 of 5 | 5 of 5 |
+| Money in lakhs | 0 of 5 | 5 of 5 |
+| Branch names as `feat/TICKET-description` | 4 of 5 | 5 of 5 |
+| **All** | **4 of 15** | **15 of 15** |
+
+Alone, Claude saved nothing after any of the 15 corrections. The 4 branch names are a common convention. In a separate check, asking it to “remember” the rule worked without SkillRefit.
+
+**Limits.** Three simple rules that we wrote, one small model, one computer. The chats were scripted (`claude -p`), where SkillRefit does not normally learn, so the test asks Claude to save the lesson itself and turns the background Haiku step off. A program checks each reply for the rule, not for general quality. A run of three chats took about 11 seconds instead of 6.5. All 90 chats cost $0.07 at list prices. This says nothing about larger work or other memory tools.
+
+[All 30 replies](../bench/live-learning-results.json). Reproduce with `python3 bench/live_learning.py --execute --repeats 5`.
 
 ## On real sessions
 
