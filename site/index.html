@@ -12,15 +12,17 @@
 <meta property="og:url" content="https://haider1998.github.io/SkillRefit/">
 <meta property="og:title" content="SkillRefit: Claude skills that learn from your corrections">
 <meta property="og:description" content="Correct Claude once and your skills remember, in new chats, new projects and after skill updates. Free and open source.">
-<meta property="og:image" content="https://haider1998.github.io/SkillRefit/skillrefit-social.png">
-<meta property="og:image:alt" content="SkillRefit brings a Figma preference from a checkout task into a new pricing page chat.">
+<meta property="og:image" content="https://haider1998.github.io/SkillRefit/social.png">
+<meta property="og:image:alt" content="You already told Claude that. Now your skills remember. SkillRefit, a free plugin for Claude Code.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:title" content="SkillRefit: Claude skills that learn from your corrections">
 <meta name="twitter:description" content="Correct Claude once and your skills remember, in new chats, new projects and after skill updates. Free and open source.">
-<meta name="twitter:image" content="https://haider1998.github.io/SkillRefit/skillrefit-social.png">
-<meta name="twitter:image:alt" content="SkillRefit brings a Figma preference from a checkout task into a new pricing page chat.">
+<meta name="twitter:image" content="https://haider1998.github.io/SkillRefit/social.png">
+<meta name="twitter:image:alt" content="You already told Claude that. Now your skills remember. SkillRefit, a free plugin for Claude Code.">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="film-phone-poster.webp" type="image/webp" media="(max-width:600px)" fetchpriority="high">
+<link rel="preload" as="image" href="film-poster.webp" type="image/webp" media="(min-width:600.02px)" fetchpriority="high">
 <link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">
 {
@@ -33,8 +35,15 @@
       ],
       "name": "SkillRefit",
       "url": "https://haider1998.github.io/SkillRefit/",
-      "image": "https://haider1998.github.io/SkillRefit/skillrefit-social.png",
+      "image": "https://haider1998.github.io/SkillRefit/social.png",
       "applicationCategory": "DeveloperApplication",
+      "dateModified": "2026-12-31",
+      "featureList": [
+        "Keeps a rule you say once and links it to the skill in use",
+        "Gives the rule back in new chats and new projects",
+        "Keeps rules when an installed skill is updated",
+        "Learns the option that worked after a command failed"
+      ],
       "operatingSystem": "macOS, Linux, Windows",
       "softwareRequirements": "Claude Code CLI and Python 3.9 or later",
       "description": "Free Claude Code plugin that learns your preferences and working fixes, and gives them back when a skill runs, in every project and after skill updates.",
@@ -96,6 +105,14 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Not yet. Learning works only in Claude Code. You can export your lessons as an Agent Skill or to AGENTS.md for other tools. Codex is next, and you can help."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I install SkillRefit from my phone?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, through your Claude account. Open Claude’s plugin page, choose Add, then Add marketplace, and enter haider1998/SkillRefit. Claude Code in a terminal downloads the plugin the next time it starts with the same account, as Claude’s documentation describes. No link can do all of this in one tap yet. We have not tested this route."
           }
         },
         {
@@ -200,12 +217,15 @@
 }
 </script>
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="home.css?v=2">
+<link rel="stylesheet" href="home.css?v=6">
 <script src="setup.js?v=1" defer></script>
-<script src="site.js?v=2" defer></script>
-<script src="motion.js?v=2" defer></script>
+<script src="site.js?v=3" defer></script>
+<script src="menu.js?v=1" defer></script>
+<script src="motion.js?v=5" defer></script>
+<script src="card.js?v=1" defer></script>
 <script src="rule.js?v=1" defer></script>
-<script src="start.js?v=1" defer></script>
+<script src="open.js?v=2" defer></script>
+<script src="start.js?v=4" defer></script>
 <noscript><style>.interactive,.copy-command,#clipboard,.controls{display:none!important}.replay+.replay{margin-top:32px}</style></noscript>
 </head><body id="top">
 <a class="skip" href="#main">Skip to content</a>
@@ -215,6 +235,7 @@
 <a href="#passage">How it works</a><a href="#evidence">Evidence</a><a href="research.html">Research</a><a href="skills.html">Skill guide</a>
 <a href="https://github.com/haider1998/SkillRefit" class="repo"><img src="github.svg" alt="" width="18" height="18">GitHub</a>
 <a class="btn" href="#start">Install</a>
+<details class="menu"><summary>Menu</summary><div><a href="#passage">How it works</a><a href="#demo">Demo</a><a href="#evidence">Evidence</a><a href="#facts">At a glance</a><a href="#questions">Questions</a><a href="research.html">Research</a><a href="skills.html">Skill guide</a><a href="https://github.com/haider1998/SkillRefit">GitHub</a></div></details>
 </nav></header>
 <main id="main">
 <div class="hero"><div class="wrap">
@@ -236,11 +257,11 @@
 <label for="say">What do you keep telling Claude?</label>
 <div class="say"><span aria-hidden="true">From now on,</span><input id="say" type="text" maxlength="56" autocomplete="off" enterkeyhint="done" placeholder="start in Figma"><button class="btn lime">Keep it</button></div>
 <div class="chips" role="group" aria-label="Things people repeat"><button type="button">start in Figma</button><button type="button">ask me before you push</button><button type="button">no stock photos</button></div>
-<div class="held" id="held" hidden><p class="slot"><img src="figma.svg" width="22" height="22" alt=""><span data-rule>From now on, start in Figma.</span></p><button type="button" class="link" id="change">Change</button><button type="button" class="link" id="forget">Forget</button></div>
+<div class="held" id="held" hidden><p class="slot"><img src="figma.svg" width="22" height="22" alt=""><span data-rule>From now on, start in Figma.</span></p><button type="button" class="link" id="change">Change</button><button type="button" class="link" id="forget">Forget</button><a class="link" href="#card">Make a card</a></div>
 <p class="said" id="said" role="status">Say it once here and watch where it goes. It stays in your browser.</p>
 </form>
 <div class="begin">
-<div class="actions"><button class="btn lime desk interactive" data-open="install">Install in Claude Code ↗</button><button class="btn lime send interactive">Send to my computer ↗</button><button class="link desk interactive" data-copy="shell">Copy terminal command</button><a href="#demo" class="link">Try it without installing</a></div>
+<div class="actions"><button class="btn lime desk interactive" data-open="install">Install with Claude ↗</button><a class="btn lime send" href="#add">Set it up from this phone</a><button class="link desk interactive" data-copy="shell">Copy terminal command</button><a href="#demo" class="link">Try it without installing</a></div>
 <p class="sub"><img src="claude.svg" width="18" height="18" alt=""> Free and open source, for Claude Code 2.1.292+. Alpha. Python 3.9+ on macOS, Windows and Linux.</p>
 </div>
 </div>
@@ -277,18 +298,17 @@
 </div>
 <div class="scene">
 <div class="plane" data-plane="0"><div class="top"><b>Shop project</b><span>Monday</span></div>
-<p class="ask">Build a checkout page.</p><small>You add</small>
+<p class="ask">Build a checkout page.</p><p class="opens">Claude opens the <code>frontend-design</code> skill</p><small>You add</small>
 <p class="slot"><img src="figma.svg" width="22" height="22" alt=""><span data-rule>From now on, start in Figma.</span></p>
 <p class="after"><b>Kept</b> for <code>frontend-design</code>, in every project</p></div>
-<div class="plane" data-plane="1"><div class="top"><b>frontend-design / SKILL.md</b><span>September 3, 2026</span></div>
+<div class="plane" data-plane="1"><div class="top"><b>frontend-design</b><span>September 3, 2026</span></div>
 <p class="diff"><b>36 lines added</b><span aria-hidden="true" class="ticks add"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>20 lines removed</b><span aria-hidden="true" class="ticks cut"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></p><small>Your rule, kept outside the file</small>
 <p class="slot"><img src="figma.svg" width="22" height="22" alt=""><span data-rule>From now on, start in Figma.</span></p>
 <p class="after"><b>Nothing to redo</b> after the update</p></div>
 <div class="plane" data-plane="2"><div class="top"><b>Blog project, new chat</b><span>Friday</span></div>
-<p class="ask">Build a pricing page.</p><small>Claude already has</small>
+<p class="ask">Build a pricing page.</p><p class="opens">Claude opens the <code>frontend-design</code> skill</p><small>Claude already has</small>
 <p class="slot"><img src="figma.svg" width="22" height="22" alt=""><span data-rule>From now on, start in Figma.</span></p>
 <p class="after"><b>You did not repeat it.</b> <span id="aside">Say “skip Figma” and it steps aside</span></p></div>
-<p class="rule" aria-hidden="true"><img src="figma.svg" width="22" height="22" alt=""><span data-rule>From now on, start in Figma.</span></p>
 </div>
 <p class="caption"><b>Figure 1.</b> The chats are an example you can <a href="https://github.com/haider1998/SkillRefit/blob/main/bench/keep_demo.py">run without an account</a>. The update is real: <a href="https://github.com/anthropics/skills/commit/41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f">Anthropic’s frontend-design, September 3</a>.</p>
 </div>
@@ -346,7 +366,7 @@
 </section>
 
 <section class="wrap" id="demo">
-<div class="split"><h2>It knows when to stay quiet.</h2><p>A memory that speaks up at the wrong time is worse than none. Pick a task, then change the request and watch the reminder step aside.</p></div>
+<div class="split"><h2>It knows when to stay quiet.</h2><p>In our test of 50 everyday requests, <a href="#results">none of the 25 unrelated ones</a> got a reminder. Pick a task, change the request and watch it step aside.</p></div>
 <div class="bench">
 <div class="switch interactive" role="group" aria-label="Example">
 <button id="figma" aria-pressed="true">Figma first</button>
@@ -527,7 +547,7 @@
 <section class="wrap" id="evidence">
 <div class="split"><h2>What we measured. What we haven’t.</h2>
 <p>Every number has its test, its size and its limits. You can rerun all of them. <a href="research.html">Read the research</a></p></div>
-<div class="board">
+<div class="board" tabindex="0" role="group" aria-label="Six results">
 <div><h3>Does it notice a rule said in everyday words?</h3><p class="big">27 <span>of 28</span></p><p>And none of 32 one-off requests was saved. 60 messages by a model that had not seen the plugin.</p></div>
 <div><h3>Do your rules survive skill updates?</h3><p class="big">0 <span>to redo</span></p><p>In 289 published updates of 27 popular skills.</p></div>
 <div><h3>Does it keep the right fixes?</h3><p class="big">15 <span>of 24</span></p><p>Used at once. The other 9 waited for a second session. 3 of 24 others were used by mistake. 48 failures written by a model.</p></div>
@@ -572,14 +592,18 @@
 <section class="install-band" id="start">
 <div class="wrap">
 <div class="split"><h2>Say it one last time.</h2>
-<p class="interactive">Three short steps to a Claude that remembers. Each button opens Claude Code with the words ready. You read them and press Enter.</p></div>
+<p class="hand">Add it here once. Claude Code on your computer gets it the next time it starts.</p>
+<p class="interactive desk">Three short steps to a Claude that remembers. Each button opens Claude with the words ready, in your terminal or the Claude app. No app yet? Claude guides you in a new tab.</p></div>
 <div class="run" id="run" data-install="/plugin install skillrefit --marketplace https://haider1998.github.io/SkillRefit/marketplace.json">
-<div class="meter interactive"><p id="runDone" role="status">0 of 3 steps opened</p><span aria-hidden="true"><i></i></span><button class="link" id="again" hidden>Start over</button></div>
+<div class="meter interactive desk"><p id="runDone" role="status">0 of 3 steps opened</p><span aria-hidden="true"><i></i></span><button class="link" id="again" hidden>Start over</button></div>
 <ol>
-<li data-step="install"><h3>Install it</h3><p>Once, for all your projects. Claude asks you to confirm.</p>
-<div class="oneline"><div class="bar"><small>Or in your terminal</small><button class="copy-command"><span aria-live="polite">Copy</span></button></div><pre><code>claude plugin install skillrefit <span class="keep-together">--marketplace</span> https://haider1998.github.io/SkillRefit/marketplace.json</code></pre></div>
-<div class="go interactive"><button class="btn lime desk" data-open="install">Install in Claude Code ↗</button><button class="btn lime send">Send to my computer ↗</button></div></li>
-<li data-step="tell"><h3>Say your rule</h3><p>In a new chat, in your own words. This is the one you gave the page, or our example.</p>
+<li data-step="install" id="add"><h3>Install it</h3><p class="desk">Once, for all your projects. Claude asks you to confirm.</p>
+<div class="hand"><div class="taps"><p><span>Tap the button. It copies the name and opens Claude’s plugin page.</span></p><p><span>There, choose <b>Add</b>, then <b>Add marketplace</b>, and paste.</span></p><p><span>Turn on <b>skillrefit</b>.</span></p></div>
+<div class="name"><code id="repo">haider1998/SkillRefit</code><button class="link" data-copy="repo">Copy</button></div></div>
+<div class="oneline desk"><div class="bar"><small>Or in your terminal</small><button class="copy-command"><span aria-live="polite">Copy</span></button></div><pre><code>claude plugin install skillrefit <span class="keep-together">--marketplace</span> https://haider1998.github.io/SkillRefit/marketplace.json</code></pre></div>
+<div class="go interactive"><button class="btn lime desk" data-open="install">Install with Claude ↗</button><a class="btn lime send" data-add href="https://claude.ai/customize/plugins" target="_blank" rel="noopener">Copy name and open Claude ↗</a><button class="link send" id="send">Send to my computer instead</button></div>
+<p class="hand fine">Use the same Claude account on your computer. These steps follow <a href="https://claude.com/docs/plugins/overview">Claude’s plugin guide</a>. We have not tested this route yet.</p></li>
+<li data-step="tell"><h3>Say your rule</h3><p><span class="hand">On your computer. </span>In a new chat, in your own words. This is the one you gave the page, or our example.</p>
 <p class="slot"><img src="figma.svg" width="22" height="22" alt=""><span data-rule>From now on, start in Figma.</span></p>
 <div class="go interactive desk"><button class="btn" data-open="tell">Open with my rule ↗</button><button class="link" data-copy="tell">Copy</button></div></li>
 <li data-step="ask"><h3>Ask in a new chat</h3><p>It never saw the first one.</p>
@@ -587,7 +611,7 @@
 <div class="go interactive desk"><button class="btn" data-open="ask">Open a new chat ↗</button><button class="link" data-copy="ask">Copy</button></div></li>
 </ol>
 <p class="help" id="runHelp" role="status"></p>
-<div class="result interactive"><p><b>Did it remember?</b> Your answer opens a GitHub report with the version, system and time already filled in. Your rule is left out. You check it and send it.</p><div><button class="btn" data-result="yes">Yes, it did</button><button class="btn" data-result="no">No, it didn’t</button></div></div>
+<div class="result interactive desk"><p><b>Did it remember?</b> Your answer opens a GitHub report with the version, system and time already filled in. Your rule is left out. You check it and send it.</p><div><button class="btn" data-result="yes">Yes, it did</button><button class="btn" data-result="no">No, it didn’t</button></div></div>
 </div>
 <p>You need Claude Code 2.1.292 or newer and Python 3.9+. Type <code>/skillrefit:manage</code> to check that it runs, and <code>/lessons</code> to see what it learned. Usage and diagnostics are off for new installations. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#analytics">Data and reporting</a></p>
 <div class="actions"><a class="btn secondary install" href="#start" aria-haspopup="dialog">Setup for one project</a><a class="link" href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md">Setup and controls</a></div>
@@ -600,6 +624,15 @@ cd SkillRefit
 python3 bench/scenarios.py</code></pre></details>
 </div>
 </div>
+</section>
+
+<section class="wrap yours interactive" id="card">
+<canvas width="1600" height="900" role="img" aria-label="A card that says: What I keep telling Claude. From now on, start in Figma."></canvas>
+<div><h2>What does yours say?</h2>
+<p>Put the thing you repeat most on a card, and ask your team for theirs. The picture is made in your browser and goes nowhere until you share it.</p>
+<form><div class="say"><span aria-hidden="true">From now on,</span><input type="text" maxlength="56" autocomplete="off" enterkeyhint="done" aria-label="Your rule, after “From now on”" placeholder="write tests first"><button class="btn lime">Make it</button></div></form>
+<div class="actions"><button class="btn" data-card="share">Share</button><button class="btn secondary" data-card="copy">Copy picture</button><button class="btn secondary" data-card="save">Save picture</button></div>
+<p class="said" role="status"></p></div>
 </section>
 
 <section class="wrap library" id="skills">
@@ -620,6 +653,21 @@ python3 bench/scenarios.py</code></pre></details>
 <!-- /sync:cards -->
 </section>
 
+<section class="wrap" id="facts">
+<div class="split"><h2>SkillRefit at a glance.</h2><p>SkillRefit is a free, open-source plugin for Claude Code. It keeps what you tell a skill and gives it back when that skill runs again.</p></div>
+<dl class="facts">
+<div><dt>Works in</dt><dd>Claude Code 2.1.292 or newer, on macOS, Windows and Linux</dd></div>
+<div><dt>Needs</dt><dd>Python 3.9 or newer. No extra account or key</dd></div>
+<div><dt>Price</dt><dd>Free, under the Apache 2.0 license</dd></div>
+<div><dt>Learns from</dt><dd>What you say, and commands that fail before something else works</dd></div>
+<div><dt>Remembers across</dt><dd>New chats, new projects and skill updates</dd></div>
+<div><dt>Stores</dt><dd>One SQLite file on your computer, unencrypted</dd></div>
+<div><dt>Sends</dt><dd>Some messages to Claude Haiku, through your own Claude account. You can turn this off</dd></div>
+<div><dt>Changes in your skills</dt><dd>None. It never edits a skill or <code>CLAUDE.md</code></dd></div>
+<div><dt>Status</dt><dd>Alpha. Whether Claude’s answers get better is <a href="#evidence">not measured yet</a></dd></div>
+</dl>
+</section>
+
 <section class="wrap faq" id="questions">
 <h2>Common questions</h2>
 <div class="groups">
@@ -628,6 +676,7 @@ python3 bench/scenarios.py</code></pre></details>
 <details><summary>How do I customize a Claude skill without losing it on update?</summary><p>Keep your rule outside the skill file. An update to an installed plugin replaces that file, and your edit with it. SkillRefit stores the rule separately and gives it to Claude when the skill runs. <a href="skill-updates.html">Compare all the ways to do it.</a></p></details>
 <details><summary>What is a self-improving Claude skill?</summary><p>A skill that uses what earlier sessions taught. SkillRefit does this without changing the skill or the model. It adds your rules when the skill runs. <a href="self-improving-skills.html">Compare four ways to build one.</a></p></details>
 <details><summary>Does it work with Codex, GitHub Copilot or Cursor?</summary><p>Not yet. Learning works only in Claude Code. You can export your lessons as an Agent Skill or to <code>AGENTS.md</code> for other tools. Codex is next, and <a href="https://github.com/haider1998/SkillRefit/blob/main/CONTRIBUTING.md#bring-skillrefit-to-another-agent">you can help</a>.</p></details>
+<details><summary>Can I install SkillRefit from my phone?</summary><p>Yes, through your Claude account. Open Claude’s <a href="https://claude.ai/customize/plugins">plugin page</a>, choose Add, then Add marketplace, and enter <code>haider1998/SkillRefit</code>. Claude Code in a terminal downloads the plugin the next time it starts with the same account, <a href="https://code.claude.com/docs/en/plugins/loading">as Claude’s documentation describes</a>. No link can do all of this in one tap yet. We have not tested this route.</p></details>
 <details><summary>Does SkillRefit work in the Claude app?</summary><p>You can add it on Claude’s <a href="https://claude.ai/customize/plugins">plugin page</a> with <code>haider1998/SkillRefit</code>. Automatic learning needs hooks, which Claude Code and Cowork run and ordinary chat does not. There, ask Claude to remember a rule. We have not tested this route yet. <a href="https://github.com/haider1998/SkillRefit/blob/main/docs/usage.md#use-it-in-the-claude-apps">Steps and limits ↗</a></p></details>
 </div>
 <div><h3>How it learns</h3>
@@ -695,7 +744,7 @@ python3 bench/scenarios.py</code></pre></details>
 </details>
 </dialog>
 </main>
-<div class="phone-actions interactive"><a class="btn secondary" href="#demo">Try the demo</a><a class="btn" href="#start">Install</a></div>
+<div class="phone-actions interactive"><a class="btn secondary" href="#demo">Try the demo</a><a class="btn" href="#add">Install</a></div>
 <footer><div class="wrap">
 <div class="who"><a href="#top" class="brand"><img src="logo.svg" alt="" width="26" height="26">SkillRefit</a>
 <p>Made by <a href="https://haider1998.github.io/" rel="author">Syed Mohd Haider Rizvi</a></p></div>

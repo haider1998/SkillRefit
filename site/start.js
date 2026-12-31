@@ -20,7 +20,7 @@ function show(text) {
   }
   $('[data-short]').textContent = text
   $('#aside').textContent = text === FIRST ? 'Say “skip Figma” and it steps aside' : 'What you ask for now still comes first'
-  dispatchEvent(new Event('resize'))   // The figure measures its rule again.
+  dispatchEvent(new CustomEvent('rule', {detail: `From now on, ${text}.`}))   // The figures engrave it.
 }
 function keep(text, note) {
   show(text)
@@ -39,20 +39,21 @@ form.onsubmit = event => {
   else {
     store.set('myRule', {text, on: Date.now()})
     keep(text, 'Kept, in this browser only. Scroll on, it comes along.')
-    $('#change').focus({preventScroll: true})
+    if (form.contains(document.activeElement)) $('#change').focus({preventScroll: true})
   }
 }
 for (const chip of form.querySelectorAll('.chips button')) chip.onclick = () => {
   input.value = chip.textContent
   form.requestSubmit()
 }
-function open() {
+// Not "open": a page-level function with that name replaces window.open.
+function edit() {
   form.classList.remove('kept')
   held.hidden = true
   carried.hidden = true
 }
 $('#change').onclick = () => {
-  open()
+  edit()
   input.value = rule
   said.textContent = 'Change it and keep it again.'
   input.focus()
@@ -60,7 +61,7 @@ $('#change').onclick = () => {
 }
 $('#forget').onclick = () => {
   store.set('myRule')
-  open()
+  edit()
   input.value = ''
   show(FIRST)
   said.textContent = 'Forgotten.'
@@ -90,6 +91,7 @@ const asks = {
   install: () => run.dataset.install,
   shell: () => run.querySelector('pre').textContent,
   tell: () => `From now on, ${rule}.`,
+  repo: () => $('#repo').textContent,
   ask: () => 'What do you already know about how I like to work?'
 }
 const names = ['install', 'tell', 'ask']
@@ -108,30 +110,74 @@ function finish(name) {
   store.set('firstRun', done)
   progress()
 }
-function launch(name) {
-  // Documented at code.claude.com/docs/en/deep-links. The words wait in the box until Enter is pressed.
-  location.href = 'claude-cli://open?q=' + encodeURIComponent(asks[name]())
-  finish(name)
-  help.textContent = 'Claude Code opens in your terminal. Read the text, then press Enter. If nothing opened, use Copy and paste it into Claude.'
+const command = asks.shell().trim()
+// The terminal understands the slash command. In the app, Claude runs the command itself. Without either, Claude explains.
+const words = name => name === 'install' ? {
+  terminal: asks.install(),
+  app: `Install the SkillRefit plugin for Claude Code. Run this command, then tell me if it worked: ${command}`,
+  web: `Help me set up SkillRefit, a free plugin that makes Claude Code skills learn from my corrections: https://github.com/haider1998/SkillRefit\n\nFirst ask which computer I use and whether Claude Code is installed. Then guide me one step at a time. It needs Claude Code 2.1.292 or newer and Python 3.9 or newer. The install command is:\n${command}`
+} : {terminal: asks[name](), app: asks[name]()}
+const PLACE = {terminal: 'your terminal', app: 'the Claude app'}
+function tell(text, name, link) {
+  help.replaceChildren(text + ' ')
+  if (link) {
+    const open = document.createElement('a')
+    open.href = 'https://claude.ai/new?q=' + encodeURIComponent(link)
+    open.target = '_blank'
+    open.rel = 'noopener'
+    open.textContent = 'Open Claude in a tab'
+    help.append(open, ' ')
+  }
+  if (matchMedia('(hover: none) and (pointer: coarse)').matches) return
+  const other = document.createElement('button')
+  other.className = 'link'
+  other.textContent = 'Choose another way'
+  other.onclick = () => launch(name, true)
+  help.append(other)
+}
+async function launch(name, again = false, away = false) {
+  const all = words(name), result = await openClaude(all, again)
+  if (!result) return
+  if (away) $('#start').scrollIntoView()   // The next steps, for when the person comes back.
+  const {place, opened, missed} = result
+  if (opened) finish(name)
+  if (place === 'web') {
+    const why = missed ? `Nothing opened in ${PLACE[missed]}. ` : ''
+    opened ? tell(why + 'Claude is in a new tab, ready to guide you. Read the text, then send it.', name)
+      : tell(why + 'Your browser blocked the new tab.', name, all.web)
+  } else if (opened) tell(`Look in ${PLACE[place]}. Read the text, then press Enter. Nothing there?`, name)
+  else {
+    let copied = true
+    try { await navigator.clipboard.writeText(all[place]) } catch { copied = false }
+    tell(`Nothing opened in ${PLACE[place]}. ${copied ? 'The text is copied, so you can paste it into Claude Code.' : 'Use Copy, then paste it into Claude Code.'}`, name)
+  }
 }
 async function copy(name, button) {
   const label = button.textContent
   try {
     await navigator.clipboard.writeText(asks[name]())
     button.textContent = 'Copied'
-    finish(name === 'shell' ? 'install' : name)
+    if (name !== 'repo') finish(name === 'shell' ? 'install' : name)
   } catch { help.textContent = asks[name]() }
   setTimeout(() => { button.textContent = label }, 2200)
 }
 for (const button of document.querySelectorAll('[data-open]')) button.onclick = () => {
-  if (!run.contains(button)) $('#start').scrollIntoView()
-  launch(button.dataset.open)
+  launch(button.dataset.open, false, !run.contains(button))
 }
 for (const button of document.querySelectorAll('[data-copy]')) button.onclick = () => copy(button.dataset.copy, button)
 $('#again').onclick = () => { done = {}; store.set('firstRun'); help.textContent = ''; progress() }
 progress()
 
-for (const button of document.querySelectorAll('.send')) button.onclick = async () => {
+// From a phone: the link opens Claude's plugin page by itself, so nothing can block it. The name is copied on the way.
+$('[data-add]').onclick = () => {
+  // The new tab takes the focus at once, which cancels the modern clipboard. Selecting and copying is immediate.
+  getSelection().selectAllChildren($('#repo'))
+  if (!document.execCommand('copy')) navigator.clipboard?.writeText(asks.repo()).catch(() => {})
+  getSelection().removeAllRanges()
+  finish('install')
+  help.textContent = 'Added it? Start Claude Code on your computer, in the same account. SkillRefit is there.'
+}
+$('#send').onclick = async ({target: button}) => {
   const url = 'https://haider1998.github.io/SkillRefit/#start'
   try {
     if (navigator.share) await navigator.share({title: 'Set up SkillRefit on my computer', url})
